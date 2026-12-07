@@ -1,0 +1,46 @@
+{% extends "layouts/caf-738.html" %}
+
+{% set includeStepNav = true %}
+{% set signInHref = "/webcaf/tip/current/sign-in" %}
+{% set pageName = "Stage 5: Create a Targeted Improvement Plan (TIP)" %}
+
+{% block pageTitle %}
+  {{ pageName }} - GOV.UK
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-xl">Complete a WebCAF assessment</span>
+      <h1 class="govuk-heading-xl">{{ pageName }}</h1>
+      <p class="govuk-body">In the fifth step of the GovAssure process, you will create a Targeted Improvement Plan (TIP) for your organisation using the WebCAF service. You will do this by recording actions that address the recommendations in your stage 4 review.</p>
+      <p class="govuk-body">You will create a separate TIP for each system that has been assessed and independently or peer reviewed.</p>
+      <p class="govuk-body">
+        <a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-5-final-assessment-and-targeted-improvement-plan-get-well-plan/" rel="noreferrer noopener" target="_blank">Get help with creating a TIP in WebCAF following an IARR (opens in new tab)</a>.
+      </p>
+      <p class="govuk-body">
+        <a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-5-create-a-targeted-improvement-plan-tip-peer-review-report/" rel="noreferrer noopener" target="_blank">Get help with creating a TIP in WebCAF following a Peer Review (opens in new tab)</a>.
+      </p>
+
+      {% include "webcaf/caf-738/_timeout.html" %}
+
+      <h2 class="govuk-heading-m">Before you start</h2>
+      <p class="govuk-body">To complete your TIP, you must have completed stages 3 and 4. This means you already have had either:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>a Peer Review with a finalised report</li>
+        <li>an Independent Assurance Review with a finalised report</li>
+      </ul>
+
+      {{ govukButton({
+        text: "Sign in",
+        href: signInHref,
+        isStartButton: true
+      }) }}
+    </div>
+    <div class="govuk-grid-column-one-third">
+      {% set inSidebar = true %}
+      {% set currentStep = "5" %}
+      {% include "webcaf/caf-738/_step-by-step.html" %}
+    </div>
+  </div>
+{% endblock %}

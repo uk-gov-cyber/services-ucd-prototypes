@@ -1,0 +1,56 @@
+{% extends "layouts/main.html" %}
+
+{% set pageName = "CAF-738 design history" %}
+
+{% block pageTitle %}
+  {{ pageName }} - GOV.UK Prototype Kit
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukBackLink({
+        text: "Back",
+        href: "/"
+      }) }}
+
+      <span class="govuk-caption-xl">Documentation</span>
+      <h1 class="govuk-heading-xl">CAF-738 design history</h1>
+      <p class="govuk-body">WebCAF year 4 start pages. This prototype does not replace the current journeys. The written note is in <span class="govuk-body">documentation/CAF-738/index.md</span>.</p>
+      <p class="govuk-body"><a class="govuk-link" href="/documentation/CAF-655">CAF-655 requirements</a> records what this prototype meets and what is still open.</p>
+
+      {{ govukButton({
+        text: "Open the prototype",
+        href: "/webcaf/caf-738/",
+        isStartButton: true
+      }) }}
+
+      <h2 class="govuk-heading-m">Prototype pages</h2>
+      <ul class="govuk-list govuk-list--bullet">
+        <li><a class="govuk-link" href="/webcaf/caf-738/">Home step by step</a></li>
+        <li><a class="govuk-link" href="/webcaf/caf-738/self-assessment">Stage 3 self-assessment</a></li>
+        <li><a class="govuk-link" href="/webcaf/caf-738/have-an-iarr">Stage 4 independent assurance review</a></li>
+        <li><a class="govuk-link" href="/webcaf/caf-738/have-a-peer-review">Stage 4 peer review</a></li>
+        <li><a class="govuk-link" href="/webcaf/caf-738/tip">Stage 5 targeted improvement plan</a></li>
+        <li><a class="govuk-link" href="/webcaf/caf-738/review">Reviewer start page</a></li>
+        <li><a class="govuk-link" href="/webcaf/caf-738/peer-review">Peer reviewer start page</a></li>
+      </ul>
+
+      <h2 class="govuk-heading-m">Design System</h2>
+      <ul class="govuk-list govuk-list--bullet">
+        <li><a class="govuk-link" href="https://design-system.service.gov.uk/patterns/step-by-step-navigation/" rel="noreferrer noopener" target="_blank">Step-by-step navigation (opens in new tab)</a></li>
+        <li><a class="govuk-link" href="https://design-system.service.gov.uk/components/details/" rel="noreferrer noopener" target="_blank">Details (opens in new tab)</a></li>
+        <li><a class="govuk-link" href="https://design-system.service.gov.uk/components/inset-text/" rel="noreferrer noopener" target="_blank">Inset text (opens in new tab)</a></li>
+      </ul>
+
+      <h2 class="govuk-heading-m">GovAssure guidance</h2>
+      <ul class="govuk-list govuk-list--bullet">
+        <li><a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/" rel="noreferrer noopener" target="_blank">GovAssure guidance (opens in new tab)</a></li>
+        <li><a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-3-self-assessment/" rel="noreferrer noopener" target="_blank">Stage 3 self-assessment (opens in new tab)</a></li>
+        <li><a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-4-independent-assurance-review/" rel="noreferrer noopener" target="_blank">Stage 4 independent assurance review (opens in new tab)</a></li>
+        <li><a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/govassure-guidance/stage-4-have-a-peer-review/" rel="noreferrer noopener" target="_blank">Stage 4 peer review (opens in new tab)</a></li>
+        <li><a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-5-final-assessment-and-targeted-improvement-plan-get-well-plan/" rel="noreferrer noopener" target="_blank">Stage 5 targeted improvement plan (opens in new tab)</a></li>
+      </ul>
+    </div>
+  </div>
+{% endblock %}

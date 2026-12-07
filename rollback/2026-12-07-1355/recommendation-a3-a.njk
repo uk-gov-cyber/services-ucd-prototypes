@@ -1,0 +1,583 @@
+{% extends "layouts/webcaf.html" %}
+
+{% block pageTitle %}
+  A3.a – Asset management - Add risks and recommendations
+{% endblock %}
+
+{% block beforeContent %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+  {{ govukPhaseBanner({
+    tag: { text: "Prototype", classes: "govuk-tag--blue" },
+      html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/caf-738/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
+  }) }}
+
+    {{ govukBreadcrumbs({
+    items: [
+      {
+        text: "My account",
+        href: "/webcaf/review/current/my-account"
+      },
+      {
+        text: "Edit draft review",
+        href: "/webcaf/review/current/draft-review"
+      },
+      {
+        text: "Objective A - Managing security risk",
+        href: "/webcaf/review/current/task/7/outcome-review-a"
+      },
+      {
+        text: "A3.a – Asset management - Add risks and recommendations"
+      }
+    ]
+  }) }}
+  <div class="proto-admin">
+    <p id="progress-pages"><strong>You have completed 26% of your review</strong></p>
+      <div class="progress-inactive">
+        <div class="progress-active" style="width: 26%">
+        </div>
+      </div>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+<div class="govuk-grid-column-two-thirds">
+
+<style>
+  #rec-form .copy-error[hidden] {
+    display: none !important;
+  }
+
+  #rec-form [data-action="remove-action"],
+  #rec-form [data-action="copy-rec"],
+  #rec-form [data-action="remove-rec"],
+  #rec-form [data-action="remove-risk"] {
+    display: inline-block;
+  }
+
+  #rec-form [data-action="remove-action"] {
+    margin-bottom: 10px;
+  }
+
+  #rec-form .risk-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #rec-form .risk-heading .govuk-heading-m {
+    margin-bottom: 0;
+  }
+
+  #rec-form [data-action="copy-rec"] {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    margin-right: 20px;
+    font-size: 19px;
+    line-height: 19px;
+    vertical-align: middle;
+  }
+
+  #rec-form [data-action="remove-risk"] {
+    margin-left: 20px;
+    font-size: 19px;
+    line-height: 1.25;
+  }
+
+  #demo-status[hidden] {
+    display: none !important;
+  }
+</style>
+
+<span class="govuk-caption-l">A3.a – Asset management</span>
+<h1 class="govuk-heading-l">Add risks and recommendations</h1>
+
+<p class="govuk-body">Each recommendation must address a risk that you have identified.</p>
+<p class="govuk-body">You can add more than one recommendation to the same risk. You can add more than one action to the same recommendation.</p>
+<p class="govuk-body">To use the same recommendation on another risk, copy it. The copy includes the actions. You can then change the copy.</p>
+<p class="govuk-body">Use <a href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-4-independent-assurance-review/" class="govuk-link govuk-link--no-visited-state" rel="noreferrer noopener" target="_blank">stage 4 guidance (opens in new tab)</a> to support you.</p>
+
+<div id="demo-status" class="govuk-inset-text" hidden></div>
+
+<form id="rec-form" action="/webcaf/review/current/task/recommendations/check-a3-a" method="post">
+
+  <div id="recommendation-list"></div>
+
+  <button class="govuk-button govuk-button--secondary" type="button" id="add-risk-btn">
+    Add another risk
+  </button>
+
+  <div class="govuk-button-group govuk-!-margin-top-6">
+    {{ govukButton({ text: "Save and continue" }) }}
+  </div>
+
+</form>
+
+</div>
+</div>
+
+<script>
+const STORAGE_KEY = "recs-A1-a";
+const COUNT_KEY = "recs-count-A1-a";
+const ACTION_WORD_LIMIT = 1500;
+
+const list = document.getElementById("recommendation-list");
+const addRiskBtn = document.getElementById("add-risk-btn");
+
+function blankRecommendation() {
+  return { detail: "", actions: [""] };
+}
+
+function blankRisk() {
+  return { risk: "", recommendations: [blankRecommendation()] };
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function wordCount(value) {
+  const trimmed = String(value || "").trim();
+  if (!trimmed) return 0;
+  return trimmed.split(/\s+/).length;
+}
+
+function formatNumber(value) {
+  return value.toLocaleString("en-GB");
+}
+
+function wordLimitMessage(count) {
+  const remaining = ACTION_WORD_LIMIT - count;
+  if (remaining >= 0) {
+    const noun = remaining === 1 ? "word" : "words";
+    return "You have " + formatNumber(remaining) + " " + noun + " remaining";
+  }
+  const over = Math.abs(remaining);
+  const noun = over === 1 ? "word" : "words";
+  return "You have " + formatNumber(over) + " " + noun + " too many";
+}
+
+function normalise(saved) {
+  if (!Array.isArray(saved) || saved.length === 0) {
+    return [blankRisk()];
+  }
+
+  if (Array.isArray(saved[0].recommendations)) {
+    return saved.map(function (risk) {
+      const recommendations = Array.isArray(risk.recommendations) && risk.recommendations.length
+        ? risk.recommendations
+        : [blankRecommendation()];
+      return {
+        risk: risk.risk || "",
+        recommendations: recommendations.map(function (rec) {
+          const actions = Array.isArray(rec.actions) && rec.actions.length ? rec.actions : [""];
+          return {
+            detail: rec.detail || "",
+            actions: actions.map(function (action) { return action || ""; })
+          };
+        })
+      };
+    });
+  }
+
+  return saved.map(function (item) {
+    return {
+      risk: item.title || "",
+      recommendations: [{
+        detail: item.detail || "",
+        actions: [""]
+      }]
+    };
+  });
+}
+
+let risks = normalise(JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "[]"));
+
+function readForm() {
+  const next = [];
+  list.querySelectorAll(".risk-item").forEach(function (riskEl) {
+    const recommendations = [];
+    riskEl.querySelectorAll(".recommendation-item").forEach(function (recEl) {
+      const actions = [];
+      recEl.querySelectorAll(".action-text").forEach(function (actionEl) {
+        actions.push(actionEl.value);
+      });
+      recommendations.push({
+        detail: recEl.querySelector(".rec-text").value,
+        actions: actions.length ? actions : [""]
+      });
+    });
+    next.push({
+      risk: riskEl.querySelector(".risk-text").value,
+      recommendations: recommendations.length ? recommendations : [blankRecommendation()]
+    });
+  });
+  if (next.length) risks = next;
+}
+
+function riskOptionLabel(risk, index) {
+  const text = String(risk.risk || "").trim().replace(/\s+/g, " ");
+  const excerpt = text ? text.slice(0, 48) : "No description yet";
+  return "Risk " + (index + 1) + " – " + excerpt;
+}
+
+function render(focusSelector) {
+  list.innerHTML = risks.map(function (risk, riskIndex) {
+    const recommendations = risk.recommendations.map(function (rec, recIndex) {
+      const actions = rec.actions.map(function (action, actionIndex) {
+        const count = wordCount(action);
+        const over = count > ACTION_WORD_LIMIT;
+        const removeAction = rec.actions.length > 1
+          ? '<a class="govuk-link govuk-link--no-visited-state" href="#" data-action="remove-action" data-risk="' + riskIndex + '" data-rec="' + recIndex + '" data-action-index="' + actionIndex + '">Remove this action</a>'
+          : "";
+        return '' +
+          '<div class="action-item govuk-!-margin-bottom-4">' +
+            '<h4 class="govuk-heading-s">Action ' + (actionIndex + 1) + '</h4>' +
+            '<div class="govuk-form-group' + (over ? " govuk-form-group--error" : "") + '">' +
+              '<label class="govuk-label" for="action-' + riskIndex + '-' + recIndex + '-' + actionIndex + '">Action</label>' +
+              '<div class="govuk-hint">You can enter up to 1,500 words</div>' +
+              '<textarea class="govuk-textarea action-text' + (over ? " govuk-textarea--error" : "") + '" id="action-' + riskIndex + '-' + recIndex + '-' + actionIndex + '" name="action-' + riskIndex + '-' + recIndex + '-' + actionIndex + '" rows="5">' + escapeHtml(action) + '</textarea>' +
+              '<div class="' + (over ? "govuk-error-message" : "govuk-hint") + ' govuk-character-count__message" aria-live="polite">' + wordLimitMessage(count) + '</div>' +
+            '</div>' +
+            removeAction +
+          '</div>';
+      }).join("");
+
+      const otherRisks = risks.map(function (otherRisk, otherIndex) {
+        if (otherIndex === riskIndex) return "";
+        return '<option value="' + otherIndex + '">' + escapeHtml(riskOptionLabel(otherRisk, otherIndex)) + '</option>';
+      }).join("");
+
+      const removeRec = risk.recommendations.length > 1
+        ? '<a class="govuk-link govuk-link--no-visited-state" href="#" data-action="remove-rec" data-risk="' + riskIndex + '" data-rec="' + recIndex + '">Remove this recommendation</a>'
+        : "";
+
+      return '' +
+        '<div class="recommendation-item govuk-!-margin-bottom-6" data-rec-index="' + recIndex + '">' +
+          '<h3 class="govuk-heading-m">Recommendation ' + (recIndex + 1) + '</h3>' +
+          '<div class="govuk-form-group">' +
+            '<label class="govuk-label" for="rec-' + riskIndex + '-' + recIndex + '">Recommendation details. If appropriate, you should use language from the relevant IGP(s).</label>' +
+            '<textarea class="govuk-textarea rec-text" id="rec-' + riskIndex + '-' + recIndex + '" name="rec-' + riskIndex + '-' + recIndex + '" rows="5">' + escapeHtml(rec.detail) + '</textarea>' +
+            '<div class="govuk-hint govuk-character-count__message">You can enter up to 750 words</div>' +
+          '</div>' +
+          actions +
+          '<button type="button" class="govuk-button govuk-button--secondary" data-action="add-action" data-risk="' + riskIndex + '" data-rec="' + recIndex + '">Add another action</button>' +
+          '<div class="govuk-form-group govuk-!-margin-top-4">' +
+            '<label class="govuk-label" for="copy-' + riskIndex + '-' + recIndex + '">Copy this recommendation to</label>' +
+            '<div class="govuk-hint">This copies the recommendation and its actions.</div>' +
+            '<select class="govuk-select copy-target" id="copy-' + riskIndex + '-' + recIndex + '" data-risk="' + riskIndex + '" data-rec="' + recIndex + '">' +
+              '<option value="">Select a risk</option>' +
+              '<option value="new">A new risk</option>' +
+              otherRisks +
+            '</select>' +
+            '<p class="govuk-error-message copy-error" hidden>Select a risk to copy this recommendation to</p>' +
+          '</div>' +
+          '<a class="govuk-link govuk-link--no-visited-state" href="#" data-action="copy-rec" data-risk="' + riskIndex + '" data-rec="' + recIndex + '">Copy recommendation</a>' +
+          removeRec +
+        '</div>';
+    }).join("");
+
+    const removeRisk = risks.length > 1
+      ? '<a class="govuk-link govuk-link--no-visited-state" href="#" data-action="remove-risk" data-risk="' + riskIndex + '">Remove this risk</a>'
+      : "";
+
+    return '' +
+      '<div class="risk-item" data-risk-index="' + riskIndex + '">' +
+        '<div class="risk-heading govuk-!-margin-bottom-3">' +
+          '<h2 class="govuk-heading-m">Risk ' + (riskIndex + 1) + '</h2>' +
+          removeRisk +
+        '</div>' +
+        '<div class="govuk-form-group">' +
+          '<label class="govuk-label" for="risk-' + riskIndex + '">Risk</label>' +
+          '<textarea class="govuk-textarea risk-text" id="risk-' + riskIndex + '" name="risk-' + riskIndex + '" rows="3">' + escapeHtml(risk.risk) + '</textarea>' +
+          '<div class="govuk-hint govuk-character-count__message">You can enter up to 250 words</div>' +
+        '</div>' +
+        recommendations +
+        '<button type="button" class="govuk-button govuk-button--secondary" data-action="add-rec" data-risk="' + riskIndex + '">Add another recommendation</button>' +
+        '<hr class="govuk-section-break govuk-section-break--visible govuk-section-break--l">' +
+      '</div>';
+  }).join("");
+
+  if (focusSelector) {
+    const focusTarget = list.querySelector(focusSelector);
+    if (focusTarget) focusTarget.focus();
+  }
+}
+
+function cloneRecommendation(rec) {
+  return {
+    detail: rec.detail,
+    actions: rec.actions.slice()
+  };
+}
+
+function persistable(items) {
+  return items.map(function (risk) {
+    const recommendations = risk.recommendations.map(function (rec) {
+      return {
+        detail: rec.detail,
+        actions: rec.actions.map(function (action) { return action.trim(); }).filter(Boolean)
+      };
+    }).filter(function (rec) {
+      return rec.detail.trim() || rec.actions.length;
+    });
+    return {
+      risk: risk.risk,
+      recommendations: recommendations
+    };
+  }).filter(function (risk) {
+    return risk.risk.trim() || risk.recommendations.length;
+  });
+}
+
+list.addEventListener("input", function (event) {
+  if (!event.target.classList.contains("action-text")) return;
+  const count = wordCount(event.target.value);
+  const over = count > ACTION_WORD_LIMIT;
+  const group = event.target.closest(".govuk-form-group");
+  const message = group.querySelector(".govuk-character-count__message");
+  event.target.classList.toggle("govuk-textarea--error", over);
+  group.classList.toggle("govuk-form-group--error", over);
+  message.className = (over ? "govuk-error-message" : "govuk-hint") + " govuk-character-count__message";
+  message.textContent = wordLimitMessage(count);
+});
+
+list.addEventListener("change", function (event) {
+  if (!event.target.classList.contains("copy-target")) return;
+  const error = event.target.parentElement.querySelector(".copy-error");
+  if (error) error.hidden = true;
+});
+
+list.addEventListener("click", function (event) {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  event.preventDefault();
+  readForm();
+
+  const riskIndex = Number(button.dataset.risk);
+  const recIndex = Number(button.dataset.rec);
+  const actionIndex = Number(button.dataset.actionIndex);
+  let focusSelector = "";
+
+  if (button.dataset.action === "add-action") {
+    risks[riskIndex].recommendations[recIndex].actions.push("");
+    const nextIndex = risks[riskIndex].recommendations[recIndex].actions.length - 1;
+    focusSelector = "#action-" + riskIndex + "-" + recIndex + "-" + nextIndex;
+  }
+
+  if (button.dataset.action === "remove-action") {
+    const actions = risks[riskIndex].recommendations[recIndex].actions;
+    if (actions.length > 1) actions.splice(actionIndex, 1);
+  }
+
+  if (button.dataset.action === "add-rec") {
+    risks[riskIndex].recommendations.push(blankRecommendation());
+    const nextIndex = risks[riskIndex].recommendations.length - 1;
+    focusSelector = "#rec-" + riskIndex + "-" + nextIndex;
+  }
+
+  if (button.dataset.action === "remove-rec") {
+    const recommendations = risks[riskIndex].recommendations;
+    if (recommendations.length > 1) recommendations.splice(recIndex, 1);
+  }
+
+  if (button.dataset.action === "remove-risk") {
+    if (risks.length > 1) risks.splice(riskIndex, 1);
+  }
+
+  if (button.dataset.action === "copy-rec") {
+    const select = document.getElementById("copy-" + riskIndex + "-" + recIndex);
+    const error = select.parentElement.querySelector(".copy-error");
+    if (!select.value) {
+      error.hidden = false;
+      select.focus();
+      return;
+    }
+    const copy = cloneRecommendation(risks[riskIndex].recommendations[recIndex]);
+    if (select.value === "new") {
+      const created = blankRisk();
+      created.recommendations = [copy];
+      risks.push(created);
+      focusSelector = "#risk-" + (risks.length - 1);
+    } else {
+      const targetIndex = Number(select.value);
+      risks[targetIndex].recommendations.push(copy);
+      const nextIndex = risks[targetIndex].recommendations.length - 1;
+      focusSelector = "#rec-" + targetIndex + "-" + nextIndex;
+    }
+  }
+
+  render(focusSelector);
+});
+
+addRiskBtn.addEventListener("click", function () {
+  readForm();
+  risks.push(blankRisk());
+  render("#risk-" + (risks.length - 1));
+});
+
+document.getElementById("rec-form").addEventListener("submit", function () {
+  readForm();
+  const saved = persistable(risks);
+  const count = saved.reduce(function (sum, risk) {
+    return sum + risk.recommendations.length;
+  }, 0);
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  sessionStorage.setItem(COUNT_KEY, String(count));
+});
+
+render();
+
+const DEMO_STEP_MS = 1600;
+let demoTimer = null;
+
+function showDemoStatus(text) {
+  const status = document.getElementById("demo-status");
+  status.hidden = false;
+  status.textContent = text;
+}
+
+function setDemoField(selector, value) {
+  const field = document.querySelector(selector);
+  if (!field) return;
+  field.value = value;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  field.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function clickDemoControl(selector) {
+  const control = document.querySelector(selector);
+  if (!control) return;
+  control.scrollIntoView({ block: "center", behavior: "smooth" });
+  control.click();
+}
+
+function playDemo() {
+  if (demoTimer) {
+    clearTimeout(demoTimer);
+    demoTimer = null;
+  }
+
+  risks = [blankRisk()];
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  const steps = [
+    function () {
+      showDemoStatus("Adding a risk, a recommendation and an action.");
+      setDemoField("#risk-0", "Legacy and integration assets are not fully inventoried or owned.");
+      setDemoField("#rec-0-0", "Complete the inventory for legacy and integration assets and assign an accountable owner, with a review at least every 12 months.");
+      setDemoField("#action-0-0-0", "Name an owner for each legacy system and record them in the asset inventory.");
+    },
+    function () {
+      showDemoStatus("Adding another action to the same recommendation.");
+      clickDemoControl('[data-risk="0"][data-rec="0"][data-action="add-action"]');
+      setDemoField("#action-0-0-1", "Set a 12-month review date and report overdue reviews to the GovAssure lead.");
+    },
+    function () {
+      showDemoStatus("Adding another recommendation to the same risk.");
+      clickDemoControl('[data-risk="0"][data-action="add-rec"]');
+      setDemoField("#rec-0-1", "Include integration middleware in the same inventory and ownership model.");
+      setDemoField("#action-0-1-0", "Add middleware assets to the inventory and assign the same review cadence.");
+    },
+    function () {
+      showDemoStatus("Choosing Copy recommendation without a risk shows an error.");
+      clickDemoControl('[data-risk="0"][data-rec="0"][data-action="copy-rec"]');
+    },
+    function () {
+      showDemoStatus("Copying that recommendation and both actions onto a new risk.");
+      document.querySelector("#copy-0-0").value = "new";
+      clickDemoControl('[data-risk="0"][data-rec="0"][data-action="copy-rec"]');
+    },
+    function () {
+      showDemoStatus("Adding another risk.");
+      clickDemoControl("#add-risk-btn");
+      setDemoField("#risk-2", "Supplier-managed assets have no named owner in the organisation.");
+    },
+    function () {
+      showDemoStatus("Removing that risk.");
+      clickDemoControl('[data-risk="2"][data-action="remove-risk"]');
+    },
+    function () {
+      showDemoStatus("Removing the second recommendation.");
+      clickDemoControl('[data-risk="0"][data-rec="1"][data-action="remove-rec"]');
+    },
+    function () {
+      showDemoStatus("Removing an action from the copied recommendation.");
+      clickDemoControl('[data-risk="1"][data-rec="0"][data-action-index="1"][data-action="remove-action"]');
+    },
+    function () {
+      showDemoStatus("An action over 1,500 words shows an error.");
+      const action = document.querySelector("#action-0-0-0");
+      action.value = new Array(1501).fill("word").join(" ");
+      action.dispatchEvent(new Event("input", { bubbles: true }));
+      action.scrollIntoView({ block: "center", behavior: "smooth" });
+    },
+    function () {
+      showDemoStatus("The action is back within 1,500 words.");
+      setDemoField("#action-0-0-0", "Name an owner for each legacy system and record them in the asset inventory.");
+    },
+    function () {
+      showDemoStatus("Copying the same recommendation onto an existing risk.");
+      document.querySelector("#copy-1-0").value = "0";
+      clickDemoControl('[data-risk="1"][data-rec="0"][data-action="copy-rec"]');
+    },
+    function () {
+      showDemoStatus("Removing that copied recommendation.");
+      clickDemoControl('[data-risk="0"][data-rec="1"][data-action="remove-rec"]');
+    },
+    function () {
+      showDemoStatus("Demo finished. The first risk has one recommendation and two actions. The second risk has the copied recommendation and one action.");
+    }
+  ];
+
+  let index = 0;
+  function runNext() {
+    try {
+      steps[index]();
+    } catch (error) {
+      showDemoStatus("Demo stopped: " + error.message);
+      demoTimer = null;
+      return;
+    }
+    index += 1;
+    if (index < steps.length) {
+      demoTimer = setTimeout(runNext, DEMO_STEP_MS);
+    } else {
+      demoTimer = null;
+    }
+  }
+  runNext();
+}
+
+function addDemoLink() {
+  const footerList = document.querySelector(".govuk-footer__inline-list");
+  if (!footerList || document.getElementById("play-caf1321-demo")) return;
+  const item = document.createElement("li");
+  item.className = "govuk-footer__inline-list-item";
+  item.innerHTML = '<a class="govuk-footer__link" href="#play-demo" id="play-caf1321-demo">Play demo</a>';
+  const clearData = footerList.querySelector('a[href="/manage-prototype/clear-data"]');
+  if (clearData) {
+    clearData.parentElement.insertAdjacentElement("afterend", item);
+  } else {
+    footerList.appendChild(item);
+  }
+  item.querySelector("a").addEventListener("click", function (event) {
+    event.preventDefault();
+    playDemo();
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", addDemoLink);
+} else {
+  addDemoLink();
+}
+</script>
+
+{% endblock %}

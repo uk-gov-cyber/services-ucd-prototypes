@@ -1,0 +1,53 @@
+{% extends "layouts/main.html" %}
+
+{% set pageName = "CAF-655 requirements" %}
+
+{% block pageTitle %}
+  {{ pageName }} - GOV.UK Prototype Kit
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukBackLink({
+        text: "Back",
+        href: "/"
+      }) }}
+
+      <span class="govuk-caption-xl">Documentation</span>
+      <h1 class="govuk-heading-xl">CAF-655 requirements</h1>
+      <p class="govuk-body">The start-page prototype meets the pages and point-of-need guidance that can be built in this repo. It does not meet the live-service definition of done, and the sign-off dates are blank.</p>
+      <p class="govuk-body">The screens are the CAF-738 prototype. The written check is in documentation/CAF-655/index.md. The screen note is in <a class="govuk-link" href="/documentation/CAF-738">CAF-738 documentation</a>.</p>
+
+      {{ govukButton({
+        text: "Open the year 4 start pages",
+        href: "/webcaf/caf-738/",
+        isStartButton: true
+      }) }}
+
+      <h2 class="govuk-heading-m">Met in the prototype</h2>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Pre-journey page at <a class="govuk-link" href="/webcaf/caf-738/">/webcaf/caf-738/</a></li>
+        <li>Stage 3 at <a class="govuk-link" href="/webcaf/caf-738/self-assessment">self-assessment</a></li>
+        <li>Stage 4 at <a class="govuk-link" href="/webcaf/caf-738/have-an-iarr">independent review</a> and <a class="govuk-link" href="/webcaf/caf-738/have-a-peer-review">peer review</a></li>
+        <li>Stage 5 at <a class="govuk-link" href="/webcaf/caf-738/tip">TIP</a></li>
+        <li>Guidance sits in the step-by-step and on each landing page</li>
+        <li>Profiles say Basic or Enhanced</li>
+        <li>UX and user research sign-off are not required</li>
+      </ul>
+
+      <h2 class="govuk-heading-m">Still open</h2>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Existing WebCAF journeys and the live service are unchanged</li>
+        <li>Some guidance links still open a page from the top, because the section address in the content PDF was cut off</li>
+        <li>The content wording check, the 2-eye review, the product 3-eye review and clearance to publish have no date</li>
+        <li>The pages do not name CAF 4.0</li>
+        <li>Newsletter comms and the live pull request are outside this prototype</li>
+      </ul>
+
+      {{ govukInsetText({
+        text: "Stage 3 preparing, completing and submitting all open the stage 3 guidance page from the top. Stage 1 template download and stage 4 “working with your independent reviewer” do the same."
+      }) }}
+    </div>
+  </div>
+{% endblock %}

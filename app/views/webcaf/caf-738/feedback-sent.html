@@ -1,0 +1,22 @@
+{% extends "layouts/caf-738.html" %}
+
+{% set pageName = "Feedback sent" %}
+
+{% block pageTitle %}
+  {{ pageName }} - GOV.UK
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukPanel({
+        titleText: pageName,
+        html: "Thank you. Your feedback will help us improve this service."
+      }) }}
+
+      <p class="govuk-body">
+        <a class="govuk-link" href="/webcaf/caf-738/">Return to the WebCAF start page</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

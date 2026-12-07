@@ -1,0 +1,46 @@
+{% extends "layouts/caf-738.html" %}
+
+{% set includeStepNav = true %}
+{% set signInHref = "/webcaf/complete/current/sign-in" %}
+{% set pageName = "Stage 3: Complete a WebCAF self-assessment" %}
+
+{% block pageTitle %}
+  {{ pageName }} - GOV.UK
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-xl">Complete a WebCAF assessment</span>
+      <h1 class="govuk-heading-xl">{{ pageName }}</h1>
+      <p class="govuk-body">During stage 3 of the GovAssure process, you will assess your systems, gather supporting evidence and complete your self-assessment against the Cyber Assessment Framework (CAF).</p>
+      <p class="govuk-body">Your independent or peer reviewer will use the WebCAF service in stage 4 to read your responses and verify your assessment.</p>
+      <p class="govuk-body">
+        <a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-3-self-assessment/" rel="noreferrer noopener" target="_blank">Get help with completing your self-assessment using WebCAF (opens in new tab)</a>.
+      </p>
+
+      {% include "webcaf/caf-738/_timeout.html" %}
+
+      <h2 class="govuk-heading-m">Before you start</h2>
+      <p class="govuk-body">You must have completed stage 1 and stage 2. This means your organisation will have:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>completed a scoping document</li>
+        <li>identified which systems to assess</li>
+        <li>chosen the Basic or Enhanced CAF Profile for each system being assessed</li>
+        <li>nominated a GovAssure lead to complete the self-assessment</li>
+        <li>created a secure evidence repository within your organisation</li>
+      </ul>
+
+      {{ govukButton({
+        text: "Sign in",
+        href: signInHref,
+        isStartButton: true
+      }) }}
+    </div>
+    <div class="govuk-grid-column-one-third">
+      {% set inSidebar = true %}
+      {% set currentStep = "3" %}
+      {% include "webcaf/caf-738/_step-by-step.html" %}
+    </div>
+  </div>
+{% endblock %}

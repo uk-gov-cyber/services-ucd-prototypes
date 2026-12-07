@@ -30,6 +30,18 @@ Cyber and Domains Protection Team prototypes    </h1>
           </tr>
         </thead>
         <tbody class="govuk-table__body">
+
+          <tr class="govuk-table__row">
+            <td class="govuk-table__cell"><a href="/webcaf/caf-738/" class="govuk-link govuk-link--no-visited-state">WebCAF start pages for year 4 (CAF-738)</a>
+            </td>
+            <td class="govuk-table__cell">CAF-738<br><span class="govuk-body govuk-!-font-size-14"> on 7 December 2026</span></td>
+            <td class="govuk-table__cell">
+              {{ govukTag({
+                text: "Design",
+                classes: "govuk-tag--yellow"
+              }) }}
+            </td>
+          </tr>
           
           <tr class="govuk-table__row">
             <td class="govuk-table__cell"><a href="webcaf/tip-pr/current/" class="govuk-lik govuk-link--no-visited-state">Create a Targeted Improvement Plan (TIP): Peer Review</a>
@@ -112,7 +124,29 @@ Cyber and Domains Protection Team prototypes    </h1>
           </tr>
           
         </tbody>
-      </table>    
+      </table>
+
+      <h2 class="govuk-heading-l">Documentation</h2>
+      {{ govukDetails({
+        summaryText: "CAF-738 WebCAF year 4 start pages",
+        html: '<ul class="govuk-list govuk-list--bullet">
+          <li><a class="govuk-link" href="/webcaf/caf-738/">Open the prototype</a></li>
+          <li><a class="govuk-link" href="/documentation/CAF-738">CAF-738 documentation</a></li>
+          <li><a class="govuk-link" href="/documentation/CAF-655">CAF-655 requirements</a></li>
+          <li><a class="govuk-link" href="https://design-system.service.gov.uk/patterns/step-by-step-navigation/" target="_blank">Step-by-step navigation (opens in new tab)</a></li>
+          <li><a class="govuk-link" href="https://design-system.service.gov.uk/components/details/" target="_blank">Details component (opens in new tab)</a></li>
+          <li><a class="govuk-link" href="https://design-system.service.gov.uk/components/inset-text/" target="_blank">Inset text (opens in new tab)</a></li>
+          <li><a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/" target="_blank">GovAssure guidance (opens in new tab)</a></li>
+        </ul>'
+      }) }}
+
+      {{ govukDetails({
+        summaryText: "CAF-1321 stage 4 recommendations and actions",
+        html: '<ul class="govuk-list govuk-list--bullet">
+          <li><a class="govuk-link" href="/webcaf/review/current/task/recommendations/recommendation-a3-a">Open the A3.a page</a></li>
+          <li><a class="govuk-link" href="/documentation/CAF-1321">CAF-1321 documentation</a></li>
+        </ul>'
+      }) }}
       
   </div>
 </div>

@@ -1,0 +1,32 @@
+{% extends "layouts/caf-738.html" %}
+
+{% set pageName = "Give feedback" %}
+
+{% block pageTitle %}
+  {{ pageName }} - GOV.UK
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <form method="post" action="/webcaf/caf-738/feedback" novalidate>
+        {{ govukTextarea({
+          name: "feedback",
+          id: "feedback",
+          label: {
+            text: pageName,
+            classes: "govuk-label--xl",
+            isPageHeading: true
+          },
+          hint: {
+            text: "Do not include personal or sensitive information."
+          }
+        }) }}
+
+        {{ govukButton({
+          text: "Send feedback"
+        }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

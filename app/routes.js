@@ -46,4 +46,8 @@ router.use('/webcaf/tip/v3', require('./views/webcaf/tip/v3/routes/routes'))
 // Webcaf TIP Peer Review
 router.use('/webcaf/tip-pr/current', require('./views/webcaf/tip-pr/current/routes/routes'))
 
+router.post('/webcaf/caf-738/feedback', (req, res) => {
+  res.redirect('/webcaf/caf-738/feedback-sent')
+})
+
 module.exports = router

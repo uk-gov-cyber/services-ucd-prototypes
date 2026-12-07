@@ -1,0 +1,26 @@
+{% extends "layouts/caf-738.html" %}
+
+{% set includeStepNav = true %}
+{% set pageName = "Assess your cyber security and resilience with WebCAF: step by step" %}
+
+{% block pageTitle %}
+  {{ pageName }} - GOV.UK
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-xl">{{ pageName }}</h1>
+      <p class="govuk-body">GovAssure is a 5-stage cyber assurance process used to understand the level of cyber resilience across government.</p>
+      <p class="govuk-body">You will use this WebCAF service to complete stages 3, 4 and 5.</p>
+
+      {{ govukDetails({
+        summaryText: "If you are a reviewer",
+        html: '<p class="govuk-body">If you are an independent assurance reviewer, <a class="govuk-link" href="/webcaf/caf-738/review">sign in to review a WebCAF self-assessment</a>.</p><p class="govuk-body">If you are a peer reviewer, <a class="govuk-link" href="/webcaf/caf-738/peer-review">sign in to peer review a WebCAF self-assessment</a>.</p>'
+      }) }}
+
+      {% set inSidebar = false %}
+      {% include "webcaf/caf-738/_step-by-step.html" %}
+    </div>
+  </div>
+{% endblock %}

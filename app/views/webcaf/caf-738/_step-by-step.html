@@ -1,0 +1,127 @@
+{% macro stepHeading(position, title, marker) %}
+<div class="app-step-nav__header js-toggle-panel" data-position="{{ position }}">
+  {% if inSidebar %}
+  <h3 class="app-step-nav__title">
+  {% else %}
+  <h2 class="app-step-nav__title">
+  {% endif %}
+    {% if marker == "or" %}
+    <span class="app-step-nav__circle app-step-nav__circle--logic">
+      <span class="app-step-nav__circle-inner">
+        <span class="app-step-nav__circle-background">
+          <span class="govuk-visually-hidden">or</span>
+          <span aria-hidden="true">or</span>
+        </span>
+      </span>
+    </span>
+    {% else %}
+    <span class="app-step-nav__circle app-step-nav__circle--number">
+      <span class="app-step-nav__circle-inner">
+        <span class="app-step-nav__circle-background">
+          <span class="govuk-visually-hidden govuk-!-display-none-print">Step</span> {{ marker }}<span class="govuk-visually-hidden govuk-!-display-none-print" aria-hidden="true">:</span>
+        </span>
+      </span>
+    </span>
+    {% endif %}
+    <span class="js-step-title">{{ title }}</span>
+  {% if inSidebar %}
+  </h3>
+  {% else %}
+  </h2>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro linkItem(position, href, text) %}
+<li class="app-step-nav__list-item js-list-item">
+  <a data-position="{{ position }}" class="app-step-nav__link js-link" href="{{ href }}"{% if "http" in href %} rel="external"{% endif %}>{{ text }}</a>
+</li>
+{% endmacro %}
+
+{% if inSidebar %}
+<div class="app-step-nav-related app-step-nav-related--singular">
+  <h2 class="app-step-nav-related__heading">
+    <span class="app-step-nav-related__pretitle">Part of</span>
+    <a class="govuk-link" href="/webcaf/caf-738/">Assess your cyber security and resilience with WebCAF: step by step</a>
+  </h2>
+</div>
+{% endif %}
+
+<div id="step-by-step-navigation" class="app-step-nav js-hidden govuk-!-display-none-print{% if not inSidebar %} app-step-nav--large{% endif %}" data-module="appstepnav" data-show-text="Show" data-hide-text="Hide" data-show-all-text="Show all steps" data-hide-all-text="Hide all steps">
+  <ol class="app-step-nav__steps">
+    <li class="app-step-nav__step js-step" id="stage-1">
+      {{ stepHeading("1", "Stage 1: Define your organisation’s context and services", "1") }}
+      <div class="app-step-nav__panel js-panel" id="step-panel-stage-1">
+        <p class="app-step-nav__paragraph">Create your scoping document.</p>
+        <ol class="app-step-nav__list" data-length="4">
+          {{ linkItem("1.1", "https://www.security.gov.uk/policy-and-guidance/govassure/templates-and-downloads/", "Download the scoping document template and 5 Lens Model") }}
+          {{ linkItem("1.2", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-1-organisational-context-essential-services-and-mission/#section_3_completing-the-scoping-document-", "Complete the scoping document") }}
+          {{ linkItem("1.3", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-1-organisational-context-essential-services-and-mission/#section_4_categorising-essential-services", "Categorise essential services") }}
+          {{ linkItem("1.4", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-1-organisational-context-essential-services-and-mission/#section_5_get-help-to-identify-your-essential-services-", "Get help to identify your essential services") }}
+        </ol>
+      </div>
+    </li>
+
+    <li class="app-step-nav__step js-step" id="stage-2">
+      {{ stepHeading("2", "Stage 2: Identify your in-scope systems and assign Government CAF Profiles", "2") }}
+      <div class="app-step-nav__panel js-panel" id="step-panel-stage-2">
+        <p class="app-step-nav__paragraph">Use your scoping document to identify critical systems, decide which to assess and assign a Basic or Enhanced Government CAF Profile.</p>
+        <ol class="app-step-nav__list" data-length="4">
+          {{ linkItem("2.1", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-2-in-scope-systems-and-assigning-target-caf-profile/#section_3_decide-the-systems-you-will-assess", "Decide the systems you will assess") }}
+          {{ linkItem("2.2", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-2-in-scope-systems-and-assigning-target-caf-profile/#section_4_document-the-systems-for-assessment", "Document the systems for assessment") }}
+          {{ linkItem("2.3", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-2-in-scope-systems-and-assigning-target-caf-profile/#section_5_assign-government-caf-profiles-to-critical-systems", "Choose a Basic or Enhanced Profile") }}
+          {{ linkItem("2.4", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-2-in-scope-systems-and-assigning-target-caf-profile/#section_6_get-your-scoping-document-approved", "Get your scoping document approved") }}
+        </ol>
+      </div>
+    </li>
+
+    <li class="app-step-nav__step js-step" id="stage-3"{% if currentStep == "3" %} aria-current="step"{% endif %}>
+      {{ stepHeading("3", "Stage 3: Complete a self-assessment", "3") }}
+      <div class="app-step-nav__panel js-panel" id="step-panel-stage-3">
+        <p class="app-step-nav__paragraph">Assess each system against the CAF and gather supporting evidence. An organisation lead must create and start the self-assessment before other users can contribute.</p>
+        <ol class="app-step-nav__list" data-length="4">
+          {{ linkItem("3.1", "/webcaf/caf-738/self-assessment", "Start or continue a self-assessment in WebCAF") }}
+          {{ linkItem("3.2", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-3-self-assessment/#section_3_preparing-for-your-webcaf-self-assessment", "Preparing for your self-assessment") }}
+          {{ linkItem("3.3", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-3-self-assessment/#section_4_completing-your-webcaf-self-assessment", "Completing your self-assessment") }}
+          {{ linkItem("3.4", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-3-self-assessment/#section_5_submitting-your-webcaf-self-assessment", "Submitting your self-assessment") }}
+        </ol>
+      </div>
+    </li>
+
+    <li class="app-step-nav__step js-step" id="stage-4-iar"{% if currentStep == "4-iar" %} aria-current="step"{% endif %}>
+      {{ stepHeading("4", "Stage 4: Have an Independent Assurance Review", "4") }}
+      <div class="app-step-nav__panel js-panel" id="step-panel-stage-4-iar">
+        <p class="app-step-nav__paragraph">Work with an independent CRA-accredited third-party reviewer to create your Independent Assurance Review (IAR).</p>
+        <ol class="app-step-nav__list" data-length="3">
+          {{ linkItem("4.1", "/webcaf/caf-738/have-an-iarr", "Manage IARs in WebCAF") }}
+          {{ linkItem("4.2", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-4-independent-assurance-review/", "Working with your independent reviewer") }}
+          {{ linkItem("4.3", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-4-independent-assurance-review/stage-4-complete-an-independent-assurance-review", "How your independent reviewer will verify your self-assessment") }}
+        </ol>
+      </div>
+    </li>
+
+    <li class="app-step-nav__step js-step" id="stage-4-peer"{% if currentStep == "4-peer" %} aria-current="step"{% endif %}>
+      {{ stepHeading("5", "Stage 4: Have a Peer Review", "or") }}
+      <div class="app-step-nav__panel js-panel" id="step-panel-stage-4-peer">
+        <p class="app-step-nav__paragraph">Work with a third-party peer reviewer to create your Peer Review.</p>
+        <ol class="app-step-nav__list" data-length="3">
+          {{ linkItem("5.1", "/webcaf/caf-738/have-a-peer-review", "Manage Peer Reviews in WebCAF") }}
+          {{ linkItem("5.2", "https://www.security.gov.uk/policy-and-guidance/govassure/govassure-guidance/stage-4-have-a-peer-review/#section_1_working-with-your-reviewer", "Working with your peer reviewer") }}
+          {{ linkItem("5.3", "https://www.security.gov.uk/policy-and-guidance/govassure/govassure-guidance/stage-4-complete-a-peer-review-using-webcaf/", "How your peer reviewer will verify your self-assessment") }}
+        </ol>
+      </div>
+    </li>
+
+    <li class="app-step-nav__step js-step" id="stage-5"{% if currentStep == "5" %} aria-current="step"{% endif %}>
+      {{ stepHeading("6", "Stage 5: Create a Targeted Improvement Plan", "5") }}
+      <div class="app-step-nav__panel js-panel" id="step-panel-stage-5">
+        <p class="app-step-nav__paragraph">Create and submit your Targeted Improvement Plan (TIP).</p>
+        <ol class="app-step-nav__list" data-length="3">
+          {{ linkItem("6.1", "/webcaf/caf-738/tip", "Start or continue your TIP in WebCAF") }}
+          {{ linkItem("6.2", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-5-final-assessment-and-targeted-improvement-plan-get-well-plan/#section_2_start-creating-your-tip", "How to create and complete your TIP") }}
+          {{ linkItem("6.3", "https://www.security.gov.uk/policy-and-guidance/govassure/stage-5-final-assessment-and-targeted-improvement-plan-get-well-plan/#section_6_what-happens-next", "What happens when you’ve submitted your TIP") }}
+        </ol>
+      </div>
+    </li>
+  </ol>
+</div>

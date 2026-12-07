@@ -1,0 +1,46 @@
+{#
+For guidance on how to use layouts see:
+https://prototype-kit.service.gov.uk/docs/how-to-use-layouts
+#}
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0BGZRYCHLW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-0BGZRYCHLW');
+</script>
+
+
+{% extends "govuk-prototype-kit/layouts/govuk-branded.njk" %}
+
+{% block header %}
+  {% include "includes/service-header.njk" %}
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Prototype",
+      classes: "govuk-tag--blue"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/caf-738/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
+  }) }}
+{% endblock %}
+
+{% block pageScripts %}
+  {% if includeStepNav %}
+    <script>
+      var stepByStepElement = document.querySelector("#step-by-step-navigation")
+      if (stepByStepElement && window.GOVUK && GOVUK.Modules && GOVUK.Modules.AppStepNav) {
+        new GOVUK.Modules.AppStepNav(stepByStepElement).init()
+      }
+    </script>
+  {% endif %}
+{% endblock %}
+
+
+
+
+
