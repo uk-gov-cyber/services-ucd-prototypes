@@ -10,7 +10,7 @@ The A3.a page asked the reviewer to type the risk again for every recommendation
 
 ## To-be, after this change
 
-The same page with mock data. Each risk is a summary card at the full page width. Each recommendation is a summary card inside the risk. Actions are a summary list. Remove risk and Remove recommendation sit on the right of the card title. Remove sits on the right of an action row when that recommendation has more than one action. Copy recommendation is a link. On a desktop, those links are 19px. Add another action, Add another recommendation and Add another risk stay as buttons. Risk, recommendation and action fields use the GOV.UK character count.
+The same page with mock data. Each risk is a summary card at the full page width. Each recommendation is a summary card inside the risk. Actions are a summary list. Remove risk and Remove recommendation sit on the right of the card title. Remove sits on the right of an action row when that recommendation has more than one action. Copy recommendation is a link. Add another action, Add another recommendation and Add another risk stay as buttons. Risk, recommendation and action fields use the GOV.UK character count.
 
 In this example, Risk 1 has two recommendations. The first has two actions. Risk 2 has its own risk text and a copy of the first recommendation, including both actions.
 

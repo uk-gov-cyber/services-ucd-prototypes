@@ -13,3 +13,5 @@ usage-data-config.json
 
 # Local AI context
 ai-context.md
+ucd-context/
+service-design.md

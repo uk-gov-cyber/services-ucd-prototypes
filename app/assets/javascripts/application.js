@@ -122,3 +122,86 @@ window.GOVUKPrototypeKit.documentReady(() => {
 
   populateOutcomeFilter();
 });
+
+window.GOVUKPrototypeKit.documentReady(() => {
+  const $ = window.jQuery
+  if (!$) {
+    return
+  }
+
+  const $blueprint = $('.app-blueprint')
+  if (!$blueprint.length) {
+    return
+  }
+
+  const $form = $('#blueprint-filters')
+  const $count = $('#blueprint-count')
+
+  function selectedActors () {
+    const actors = []
+    $form.find('input[name="actor"]:checked').each(function () {
+      actors.push($(this).val())
+    })
+    return actors
+  }
+
+  function applyBlueprintFilters () {
+    const actors = selectedActors()
+    const stage = $form.find('#blueprint-stage').val() || ''
+    const painOnly = $form.find('input[name="pain"]:checked').length > 0
+    let visible = 0
+    let total = 0
+
+    $blueprint.find('.app-blueprint-card').each(function () {
+      const $card = $(this)
+      const actor = $card.attr('data-actor')
+      const cardStage = $card.attr('data-stage')
+      const isPain = $card.attr('data-pain') === 'true'
+      let match = true
+
+      if (actors.length && actors.indexOf(actor) === -1) {
+        match = false
+      }
+      if (stage && cardStage !== stage) {
+        match = false
+      }
+      if (painOnly && !isPain) {
+        match = false
+      }
+
+      $card.prop('hidden', !match)
+      total += 1
+      if (match) {
+        visible += 1
+      }
+    })
+
+    // Board notes have no actor, so hide them while an actor or pain point filter is on.
+    $blueprint.find('[data-note]').prop('hidden', actors.length > 0 || painOnly)
+
+    $blueprint.find('[data-stage-col]').each(function () {
+      const column = $(this).attr('data-stage-col')
+      $(this).prop('hidden', Boolean(stage) && column !== stage)
+    })
+
+    $blueprint.find('.app-blueprint-cell').each(function () {
+      const $cell = $(this)
+      const $cards = $cell.find('.app-blueprint-card')
+      const visibleCards = $cards.filter(function () {
+        return !this.hidden
+      }).length
+      const $empty = $cell.find('.app-blueprint-empty')
+      const boardEmpty = $empty.attr('data-board-empty') === 'true'
+
+      $empty.prop('hidden', visibleCards > 0)
+      if (visibleCards === 0) {
+        $empty.text(boardEmpty ? 'Nothing on the board.' : 'No items match these filters.')
+      }
+    })
+
+    $count.text('Showing ' + visible + ' of ' + total + ' items')
+  }
+
+  $form.on('change', 'input, select', applyBlueprintFilters)
+  applyBlueprintFilters()
+});

@@ -160,6 +160,56 @@ function blankRisk() {
   return { risk: "", recommendations: [blankRecommendation()] };
 }
 
+const MOCK_RISKS = [
+  "Legacy and integration assets are not fully inventoried or owned.",
+  "Supplier-managed assets have no named owner in the organisation.",
+  "Unsupported assets remain in use without a recorded exception or replacement date."
+];
+
+const MOCK_RECOMMENDATIONS = [
+  "Complete the inventory for legacy and integration assets and assign an accountable owner, with a review at least every 12 months.",
+  "Include integration middleware in the same inventory and ownership model.",
+  "Record an exception and a replacement date for every unsupported asset."
+];
+
+const MOCK_ACTIONS = [
+  "Name an owner for each legacy system and record them in the asset inventory.",
+  "Set a 12-month review date and report overdue reviews to the GovAssure lead.",
+  "Add middleware assets to the inventory and assign the same review cadence.",
+  "List unsupported assets and agree a replacement date with the system owner."
+];
+
+function unusedMock(samples, used) {
+  const usedText = used.map(function (value) { return String(value || "").trim(); });
+  for (let index = 0; index < samples.length; index++) {
+    if (usedText.indexOf(samples[index]) === -1) return samples[index];
+  }
+  return samples[usedText.length % samples.length];
+}
+
+function sampleRecommendation(usedDetails, usedActions) {
+  return {
+    detail: unusedMock(MOCK_RECOMMENDATIONS, usedDetails),
+    actions: [unusedMock(MOCK_ACTIONS, usedActions)]
+  };
+}
+
+function sampleRisk(existing) {
+  const risksSoFar = existing || [];
+  const usedDetails = [];
+  const usedActions = [];
+  risksSoFar.forEach(function (risk) {
+    risk.recommendations.forEach(function (rec) {
+      usedDetails.push(rec.detail);
+      rec.actions.forEach(function (action) { usedActions.push(action); });
+    });
+  });
+  return {
+    risk: unusedMock(MOCK_RISKS, risksSoFar.map(function (risk) { return risk.risk; })),
+    recommendations: [sampleRecommendation(usedDetails, usedActions)]
+  };
+}
+
 function escapeHtml(value) {
   return String(value)
     .replace(/&/g, "&amp;")
@@ -170,7 +220,7 @@ function escapeHtml(value) {
 
 function normalise(saved) {
   if (!Array.isArray(saved) || saved.length === 0) {
-    return [blankRisk()];
+    return [sampleRisk()];
   }
 
   if (Array.isArray(saved[0].recommendations)) {
@@ -203,6 +253,20 @@ function normalise(saved) {
 }
 
 let risks = normalise(JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "[]"));
+
+function isEntirelyEmpty(items) {
+  return items.every(function (risk) {
+    if (String(risk.risk || "").trim()) return false;
+    return risk.recommendations.every(function (rec) {
+      if (String(rec.detail || "").trim()) return false;
+      return rec.actions.every(function (action) { return !String(action || "").trim(); });
+    });
+  });
+}
+
+if (isEntirelyEmpty(risks)) {
+  risks = [sampleRisk()];
+}
 
 function readForm() {
   const next = [];
@@ -455,8 +519,9 @@ list.addEventListener("click", function (event) {
   let focusSelector = "";
 
   if (button.dataset.action === "add-action") {
-    risks[riskIndex].recommendations[recIndex].actions.push("");
-    const nextIndex = risks[riskIndex].recommendations[recIndex].actions.length - 1;
+    const actions = risks[riskIndex].recommendations[recIndex].actions;
+    actions.push(unusedMock(MOCK_ACTIONS, actions));
+    const nextIndex = actions.length - 1;
     focusSelector = "#action-" + riskIndex + "-" + recIndex + "-" + nextIndex;
   }
 
@@ -470,8 +535,14 @@ list.addEventListener("click", function (event) {
   }
 
   if (button.dataset.action === "add-rec") {
-    risks[riskIndex].recommendations.push(blankRecommendation());
-    const nextIndex = risks[riskIndex].recommendations.length - 1;
+    const recommendations = risks[riskIndex].recommendations;
+    const usedDetails = recommendations.map(function (rec) { return rec.detail; });
+    const usedActions = [];
+    recommendations.forEach(function (rec) {
+      rec.actions.forEach(function (action) { usedActions.push(action); });
+    });
+    recommendations.push(sampleRecommendation(usedDetails, usedActions));
+    const nextIndex = recommendations.length - 1;
     focusSelector = "#rec-" + riskIndex + "-" + nextIndex;
   }
 
@@ -519,7 +590,7 @@ list.addEventListener("click", function (event) {
 
 addRiskBtn.addEventListener("click", function () {
   readForm();
-  risks.push(blankRisk());
+  risks.push(sampleRisk(risks));
   render("#risk-" + (risks.length - 1));
 });
 
