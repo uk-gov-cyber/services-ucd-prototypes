@@ -1,0 +1,156 @@
+{% extends "layouts/main.html" %}
+
+{% set pageName = "CAF-1025 recommendations, risks and IGPs" %}
+
+{% block pageTitle %}
+  {{ pageName }} - GOV.UK Prototype Kit
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukBackLink({
+        text: "Back",
+        href: "/"
+      }) }}
+
+      <span class="govuk-caption-xl">Documentation</span>
+      <h1 class="govuk-heading-xl">CAF-1025 recommendations, risks and IGPs</h1>
+      <p class="govuk-body">Proposal for stage 4 independent review and peer review. The ticket says this must go live by mid February 2027.</p>
+      <p class="govuk-body">The ticket asks for two changes that belong together. A reviewer can attach several recommendations to one risk. A reviewer can also link each recommendation to the indicator of good practice (IGP) statements it addresses.</p>
+      <p class="govuk-body"><a class="govuk-link" href="/documentation/CAF-1321">CAF-1321</a> already lets an independent reviewer put several recommendations, and several actions, on one risk. That pattern is on A3.a only. The small change on this page adds the IGP checkboxes to that A3.a page.</p>
+
+      {{ govukButton({
+        text: "Open the A3.a page",
+        href: "/webcaf/review/current/task/recommendations/recommendation-a3-a-v2",
+        isStartButton: true
+      }) }}
+    </div>
+  </div>
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <style>
+        .app-doc-snapshot img {
+          display: block;
+          width: 100%;
+          height: auto;
+          max-height: none;
+          border: 1px solid #b1b4b6;
+        }
+
+        .app-doc-snapshot:fullscreen {
+          box-sizing: border-box;
+          overflow: auto;
+          padding: 20px;
+          background: #ffffff;
+        }
+
+        .app-doc-snapshot:fullscreen img {
+          width: auto;
+          max-width: 100%;
+          height: auto;
+          margin: 0 auto;
+        }
+      </style>
+
+      <h2 class="govuk-heading-l">As-is</h2>
+      <p class="govuk-body">Review and recommendations are separate tasks. On Objective A, each contributing outcome has a Review link and an Add recommendation link. The IGP statements are answered on the review page. The recommendation is written later, on another page. Nothing joins a recommendation to the statements that prompted it.</p>
+
+      <h3 class="govuk-heading-m">Objective A</h3>
+      <p class="govuk-body">Independent review, Objective A. Add recommendation is a separate link from Review.</p>
+      <div class="app-doc-snapshot" id="snapshot-outcomes">
+        <img src="/public/images/caf-1025-outcome-table.png" alt="Objective A table. Each outcome has a Review link and an Add recommendation link.">
+      </div>
+      <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-top-2" data-expand="snapshot-outcomes">View full screen</button>
+
+      <h3 class="govuk-heading-m">IGP statements</h3>
+      <p class="govuk-body">Independent review, A3.a asset management review. The reviewer answers Yes or No to each IGP statement. There is no recommendation on this page.</p>
+      <div class="app-doc-snapshot" id="snapshot-igp">
+        <img src="/public/images/caf-1025-igp-review.png" alt="A3.a asset management review. The page shows the organisation summary and the first IGP statements, each with Yes and No.">
+      </div>
+      <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-top-2" data-expand="snapshot-igp">View full screen</button>
+
+      <h3 class="govuk-heading-m">Independent review recommendations</h3>
+      <p class="govuk-body">Independent review, A3.a add risks and recommendations. The risk is a summary card. Recommendations and actions sit inside it. The only mention of IGPs is the hint “If appropriate, you should use language from the relevant IGP(s).” The reviewer cannot select a statement.</p>
+      <div class="app-doc-snapshot" id="snapshot-review">
+        <img src="/public/images/caf-1025-review-recommendations.png" alt="Independent review A3.a. Risk 1 contains recommendation 1. The recommendation hint mentions IGPs. There is no list of statements.">
+      </div>
+      <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-top-2" data-expand="snapshot-review">View full screen</button>
+
+      <h3 class="govuk-heading-m">Peer review recommendations</h3>
+      <p class="govuk-body">Peer review, A3.a add recommendations. There is no risk field. Each recommendation is a title and a details box. Add another recommendation starts another block. The details label says to use language from the relevant IGPs. The reviewer types that information again for every recommendation.</p>
+      <div class="app-doc-snapshot" id="snapshot-peer">
+        <img src="/public/images/caf-1025-peer-recommendations.png" alt="Peer review A3.a. Recommendation 1 has a title and details. There is no risk and no list of IGP statements.">
+      </div>
+      <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-top-2" data-expand="snapshot-peer">View full screen</button>
+
+      <h2 class="govuk-heading-l">To-be</h2>
+      <p class="govuk-body">Independent review, A3.a, after the small change. The risk is still typed once. Under each recommendation, the reviewer ticks the IGP statements that recommendation addresses. In this example, Achieved statement 1 and Not achieved statement 1 are selected. The statement text is the hint under each checkbox. Check your answers lists the selected statements under that recommendation.</p>
+      <div class="app-doc-snapshot" id="snapshot-to-be">
+        <img src="/public/images/caf-1025-to-be-recommendations.png" alt="To-be A3.a page. Recommendation 1 has IGP checkboxes. Achieved statement 1 and Not achieved statement 1 are selected.">
+      </div>
+      <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-top-2 govuk-!-margin-bottom-6" data-expand="snapshot-to-be">View full screen</button>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h2 class="govuk-heading-l">Design</h2>
+      <p class="govuk-body">The reviewer types the risk once. They add one or more recommendations under that risk. On each recommendation they tick the IGP statements that recommendation addresses. The options are the statements already shown on the review page for that outcome. They still write the recommendation in their own words.</p>
+      <p class="govuk-body">Use the GOV.UK checkboxes component. The legend is “Which IGP statements does this recommendation address?” The hint is “Select all that apply.” A recommendation can address more than one statement. A statement can be linked from more than one recommendation. The statements are the ones for that contributing outcome.</p>
+      <p class="govuk-body">Check your answers shows the risk, then each recommendation, then the statements ticked under that recommendation.</p>
+
+      <h2 class="govuk-heading-m">Small change</h2>
+      <p class="govuk-body">Independent review, A3.a only. This is the change on the to-be screenshot.</p>
+      <p class="govuk-body">The checkboxes sit inside each recommendation card. The options are the IGP statements from the A3.a review page. Check your answers lists the selected statements under that recommendation. Peer review stays as it is. No new page.</p>
+      <p class="govuk-body">This does not meet the whole ticket. Peer reviewers still have no risk, and the other outcomes stay as they are.</p>
+
+      <h2 class="govuk-heading-m">Medium change</h2>
+      <p class="govuk-body">Use the same pattern on every contributing outcome, in independent review and in peer review.</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Independent review already has the risk card on A3.a. Copy that card, the recommendation card and the IGP checkboxes to the other outcomes.</li>
+        <li>Peer review A3.a has no risk field. Give it the same risk card, so several recommendations sit under one risk, and add the IGP checkboxes. The ticket includes peer reviewers. Confirm this with the team before building it, because the current peer review screens do not ask for a risk.</li>
+        <li>Objective A still counts recommendations. Two recommendations on one risk count as 2.</li>
+      </ul>
+
+      <h2 class="govuk-heading-m">Large change</h2>
+      <p class="govuk-body">Show the same grouping after the review is submitted.</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>The independent assurance review report shows the risk once, the recommendations under it, and the IGP statements each recommendation is linked to.</li>
+        <li>The peer review report shows the same grouping.</li>
+        <li>A GovAssure lead sees that grouping.</li>
+        <li>Stage 5 targeted improvement plan receives it, so the organisation does not type the link again.</li>
+      </ul>
+      <p class="govuk-body">The report samples in this prototype do not show what the reviewer just typed. That work is separate from the A3.a form.</p>
+
+      <h2 class="govuk-heading-m">Pages</h2>
+      <ul class="govuk-list govuk-list--bullet">
+        <li><a class="govuk-link" href="/webcaf/review/current/task/7/outcome-review-a">Independent review, Objective A</a></li>
+        <li><a class="govuk-link" href="/webcaf/review/current/task/7/review-a3-a">Independent review, A3.a IGP statements</a></li>
+        <li><a class="govuk-link" href="/webcaf/review/current/task/recommendations/recommendation-a3-a">Independent review, add risks and recommendations (CAF-1321)</a></li>
+        <li><a class="govuk-link" href="/webcaf/review/current/task/recommendations/recommendation-a3-a-v2">Independent review, add risks and recommendations (CAF-1025)</a></li>
+        <li><a class="govuk-link" href="/webcaf/review/current/task/recommendations/check-a3-a?v2">Independent review, check your answers (CAF-1025)</a></li>
+        <li><a class="govuk-link" href="/webcaf/peer-review/current/task/recommendations/recommendation-A3-a">Peer review, add recommendations</a></li>
+      </ul>
+
+      <h2 class="govuk-heading-m">Still to agree</h2>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Whether every recommendation must have at least one IGP statement selected</li>
+        <li>Whether peer review should gain a risk field. The ticket includes peer reviewers. The current peer review page has no risk</li>
+        <li>Whether a recommendation can link only to statements on the same contributing outcome</li>
+        <li>The report and targeted improvement plan wording. Those screens are the large change</li>
+      </ul>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll("[data-expand]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var panel = document.getElementById(button.getAttribute("data-expand"));
+        if (panel.requestFullscreen) {
+          panel.requestFullscreen();
+        }
+      });
+    });
+  </script>
+{% endblock %}

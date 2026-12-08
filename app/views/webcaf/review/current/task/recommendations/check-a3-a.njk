@@ -49,8 +49,8 @@ Outcome A1.a Board direction
 <span class="govuk-caption-l">A3.a – Asset management</span>
 <h1 class="govuk-heading-l">Check your outcome-level recommendations</h1>
 
-<p class="govuk-body">
-Please check your risks, recommendations and actions. You can change them before confirming.
+<p class="govuk-body" id="check-intro">
+Check your risks, recommendations and actions before confirming.
 </p>
 
 <div id="recommendations-summary"></div>
@@ -64,9 +64,15 @@ Please check your risks, recommendations and actions. You can change them before
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+  const CAF_1025 = new URLSearchParams(window.location.search).has("v2");
+  if (CAF_1025) {
+    document.getElementById("check-intro").textContent = "Check your risks, recommendations, IGP statements and actions before confirming.";
+  }
   const recs = JSON.parse(sessionStorage.getItem("recs-A1-a") || "[]");
   const container = document.getElementById("recommendations-summary");
-  const changeHref = "/webcaf/review/current/task/recommendations/recommendation-a3-a";
+  const changeHref = CAF_1025
+    ? "/webcaf/review/current/task/recommendations/recommendation-a3-a-v2"
+    : "/webcaf/review/current/task/recommendations/recommendation-a3-a";
 
   function escapeHtml(value) {
     return String(value)
@@ -103,6 +109,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 <dt class="govuk-summary-list__key">Actions</dt>
                 <dd class="govuk-summary-list__value">No actions added</dd>
               </div>`;
+        const igpLabels = {
+          "achieved-1": "Achieved statement 1",
+          "achieved-2": "Achieved statement 2",
+          "achieved-3": "Achieved statement 3",
+          "achieved-4": "Achieved statement 4",
+          "achieved-5": "Achieved statement 5",
+          "not-achieved-1": "Not achieved statement 1",
+          "not-achieved-2": "Not achieved statement 2",
+          "not-achieved-3": "Not achieved statement 3",
+          "not-achieved-4": "Not achieved statement 4",
+          "not-achieved-5": "Not achieved statement 5"
+        };
+        const igpText = rec.igps && rec.igps.length
+          ? rec.igps.map((value) => "[" + escapeHtml(igpLabels[value] || value) + "]").join("<br>")
+          : "None selected";
+        const igpRow = CAF_1025 ? `
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">IGP statements</dt>
+              <dd class="govuk-summary-list__value">${igpText}</dd>
+            </div>` : "";
         return `
           <h3 class="govuk-heading-s">Recommendation ${recIndex + 1}</h3>
           <dl class="govuk-summary-list">
@@ -110,6 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <dt class="govuk-summary-list__key">Recommendation</dt>
               <dd class="govuk-summary-list__value">${escapeHtml(rec.detail || "")}</dd>
             </div>
+            ${igpRow}
             ${actions}
           </dl>`;
       }).join("");

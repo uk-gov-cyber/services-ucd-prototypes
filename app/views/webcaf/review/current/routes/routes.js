@@ -65,7 +65,15 @@ router.get('/webcaf/review/current/draft-review', function (req, res) {
 
 
  
-//End of Routes.js
+// CAF-1025 is the same A3.a page as CAF-1321, with IGP statement checkboxes.
+router.get('/webcaf/review/current/task/recommendations/recommendation-a3-a-v2', function (req, res) {
+  res.render('webcaf/review/current/task/recommendations/recommendation-a3-a', { cafVersion: 'v2' })
+})
+
+router.get('/webcaf/review/current/task/recommendations/check-a3-a-v2', function (req, res) {
+  res.redirect('/webcaf/review/current/task/recommendations/check-a3-a?v2')
+})
+
 module.exports = router
 
   

@@ -117,6 +117,7 @@
 <p class="govuk-body">Each recommendation must address a risk that you have identified.</p>
 <p class="govuk-body">You can add more than one recommendation to the same risk. You can add more than one action to the same recommendation.</p>
 <p class="govuk-body">To use the same recommendation on another risk, copy it. The copy includes the actions. You can then change the copy.</p>
+<p class="govuk-body" id="caf-1025-intro" hidden>For each recommendation, select the IGP statements it addresses.</p>
 <p class="govuk-body">Use <a href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-4-independent-assurance-review/" class="govuk-link govuk-link--no-visited-state" rel="noreferrer noopener" target="_blank">stage 4 guidance (opens in new tab)</a> to support you.</p>
 
 </div>
@@ -145,6 +146,12 @@
 </div>
 
 <script>
+const CAF_1025 = {{ "true" if cafVersion == "v2" else "false" }} || new URLSearchParams(window.location.search).has("v2");
+if (CAF_1025) {
+  document.getElementById("caf-1025-intro").hidden = false;
+  document.getElementById("rec-form").action = "/webcaf/review/current/task/recommendations/check-a3-a?v2";
+}
+
 const STORAGE_KEY = "recs-A1-a";
 const COUNT_KEY = "recs-count-A1-a";
 const ACTION_WORD_LIMIT = 1500;
@@ -152,8 +159,27 @@ const ACTION_WORD_LIMIT = 1500;
 const list = document.getElementById("recommendation-list");
 const addRiskBtn = document.getElementById("add-risk-btn");
 
+const IGP_STATEMENTS = [
+  { value: "achieved-1", label: "Achieved statement 1", text: "All assets relevant to the secure operation of essential function(s) are identified and inventoried (at a suitable level of detail). The inventory is kept up-to-date." },
+  { value: "achieved-2", label: "Achieved statement 2", text: "Dependencies on supporting infrastructure (e.g. power, cooling etc) are recognised and recorded." },
+  { value: "achieved-3", label: "Achieved statement 3", text: "You have prioritised your assets according to their importance to the operation of the essential function(s)." },
+  { value: "achieved-4", label: "Achieved statement 4", text: "You have assigned responsibility for managing all assets, including physical assets, relevant to the operation of the essential function(s)." },
+  { value: "achieved-5", label: "Achieved statement 5", text: "Assets relevant to the essential function(s) are managed with cyber security in mind throughout their lifecycle, from creation through to eventual decommissioning or disposal." },
+  { value: "not-achieved-1", label: "Not achieved statement 1", text: "Inventories of assets relevant to the essential function(s) are incomplete, non-existent, or inadequately detailed." },
+  { value: "not-achieved-2", label: "Not achieved statement 2", text: "Only certain domains or types of asset are documented and understood. Dependencies between assets are not understood (such as the dependencies between IT and OT)." },
+  { value: "not-achieved-3", label: "Not achieved statement 3", text: "Information assets, which could include personally identifiable information and / or important / critical data, are stored for long periods of time with no clear business need or retention policy." },
+  { value: "not-achieved-4", label: "Not achieved statement 4", text: "Knowledge critical to the management, operation, or recovery of the essential function(s) is held by one or two key individuals with no succession plan." },
+  { value: "not-achieved-5", label: "Not achieved statement 5", text: "Asset inventories are neglected and out of date." }
+];
+
+const MOCK_IGPS = [
+  ["achieved-1", "not-achieved-1"],
+  ["achieved-4", "achieved-5"],
+  ["not-achieved-5"]
+];
+
 function blankRecommendation() {
-  return { detail: "", actions: [""] };
+  return { detail: "", actions: [""], igps: [] };
 }
 
 function blankRisk() {
@@ -188,9 +214,13 @@ function unusedMock(samples, used) {
 }
 
 function sampleRecommendation(usedDetails, usedActions) {
+  const detail = unusedMock(MOCK_RECOMMENDATIONS, usedDetails);
+  const detailIndex = MOCK_RECOMMENDATIONS.indexOf(detail);
+  const igps = MOCK_IGPS[detailIndex] || MOCK_IGPS[0];
   return {
-    detail: unusedMock(MOCK_RECOMMENDATIONS, usedDetails),
-    actions: [unusedMock(MOCK_ACTIONS, usedActions)]
+    detail: detail,
+    actions: [unusedMock(MOCK_ACTIONS, usedActions)],
+    igps: CAF_1025 ? igps.slice() : []
   };
 }
 
@@ -234,7 +264,8 @@ function normalise(saved) {
           const actions = Array.isArray(rec.actions) && rec.actions.length ? rec.actions : [""];
           return {
             detail: rec.detail || "",
-            actions: actions.map(function (action) { return action || ""; })
+            actions: actions.map(function (action) { return action || ""; }),
+            igps: Array.isArray(rec.igps) ? rec.igps : []
           };
         })
       };
@@ -246,7 +277,8 @@ function normalise(saved) {
       risk: item.title || "",
       recommendations: [{
         detail: item.detail || "",
-        actions: [""]
+        actions: [""],
+        igps: []
       }]
     };
   });
@@ -277,9 +309,16 @@ function readForm() {
       recEl.querySelectorAll(".action-text").forEach(function (actionEl) {
         actions.push(actionEl.value);
       });
+      const igps = [];
+      recEl.querySelectorAll(".igp-choice:checked").forEach(function (input) {
+        igps.push(input.value);
+      });
+      const previousRisk = risks[next.length];
+      const previousRec = previousRisk && previousRisk.recommendations[recommendations.length];
       recommendations.push({
         detail: recEl.querySelector(".rec-text").value,
-        actions: actions.length ? actions : [""]
+        actions: actions.length ? actions : [""],
+        igps: CAF_1025 ? igps : ((previousRec && previousRec.igps) || [])
       });
     });
     next.push({
@@ -406,6 +445,7 @@ function render(focusSelector) {
                 "</dd>" +
               "</div>" +
             "</dl>" +
+            (CAF_1025 ? igpCheckboxes(riskIndex, recIndex, rec.igps || []) : "") +
             '<h4 class="govuk-heading-s govuk-!-margin-bottom-2">Actions</h4>' +
             '<dl class="govuk-summary-list action-list">' +
               actions +
@@ -413,7 +453,7 @@ function render(focusSelector) {
             '<button type="button" class="govuk-button govuk-button--secondary" data-action="add-action" data-risk="' + riskIndex + '" data-rec="' + recIndex + '">Add another action</button>' +
             '<div class="govuk-form-group govuk-!-margin-top-2">' +
               '<label class="govuk-label" for="copy-' + riskIndex + '-' + recIndex + '">Copy this recommendation to</label>' +
-              '<div class="govuk-hint">This copies the recommendation and its actions.</div>' +
+              '<div class="govuk-hint">' + (CAF_1025 ? "This copies the recommendation, its actions and the selected IGP statements." : "This copies the recommendation and its actions.") + "</div>" +
               '<select class="govuk-select copy-target" id="copy-' + riskIndex + '-' + recIndex + '" data-risk="' + riskIndex + '" data-rec="' + recIndex + '">' +
                 '<option value="">Select a risk</option>' +
                 '<option value="new">A new risk</option>' +
@@ -475,10 +515,43 @@ function render(focusSelector) {
   }
 }
 
+function igpLabel(value) {
+  for (let index = 0; index < IGP_STATEMENTS.length; index++) {
+    if (IGP_STATEMENTS[index].value === value) return IGP_STATEMENTS[index].label;
+  }
+  return value;
+}
+
+function igpCheckboxes(riskIndex, recIndex, selected) {
+  const hintId = "igp-" + riskIndex + "-" + recIndex + "-hint";
+  const selectedValues = selected || [];
+  const items = IGP_STATEMENTS.map(function (statement) {
+    const id = "igp-" + riskIndex + "-" + recIndex + "-" + statement.value;
+    const checked = selectedValues.indexOf(statement.value) !== -1 ? " checked" : "";
+    return '' +
+      '<div class="govuk-checkboxes__item">' +
+        '<input class="govuk-checkboxes__input igp-choice" id="' + id + '" name="igp-' + riskIndex + '-' + recIndex + '" type="checkbox" value="' + statement.value + '" aria-describedby="' + id + '-hint"' + checked + '>' +
+        '<label class="govuk-label govuk-checkboxes__label" for="' + id + '">[' + escapeHtml(statement.label) + "]</label>" +
+        '<div id="' + id + '-hint" class="govuk-hint govuk-checkboxes__hint">[' + escapeHtml(statement.text) + "]</div>" +
+      "</div>";
+  }).join("");
+  return '' +
+    '<div class="govuk-form-group">' +
+      '<fieldset class="govuk-fieldset" aria-describedby="' + hintId + '">' +
+        '<legend class="govuk-fieldset__legend govuk-fieldset__legend--s">Which IGP statements does this recommendation address?</legend>' +
+        '<div id="' + hintId + '" class="govuk-hint">Select all that apply.</div>' +
+        '<div class="govuk-checkboxes" data-module="govuk-checkboxes">' +
+          items +
+        "</div>" +
+      "</fieldset>" +
+    "</div>";
+}
+
 function cloneRecommendation(rec) {
   return {
     detail: rec.detail,
-    actions: rec.actions.slice()
+    actions: rec.actions.slice(),
+    igps: (rec.igps || []).slice()
   };
 }
 
@@ -487,7 +560,8 @@ function persistable(items) {
     const recommendations = risk.recommendations.map(function (rec) {
       return {
         detail: rec.detail,
-        actions: rec.actions.map(function (action) { return action.trim(); }).filter(Boolean)
+        actions: rec.actions.map(function (action) { return action.trim(); }).filter(Boolean),
+        igps: rec.igps || []
       };
     }).filter(function (rec) {
       return rec.detail.trim() || rec.actions.length;
