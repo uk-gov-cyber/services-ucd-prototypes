@@ -1,6 +1,6 @@
 # CAF-1025: Link recommendations to one risk, and to IGP statements
 
-Proposal for stage 4 independent review and peer review. The ticket says this must go live by mid February 2027.
+Proposal for stage 4 independent review and peer review.
 
 The ticket asks for two changes that belong together. A reviewer can attach several recommendations to one risk. A reviewer can also link each recommendation to the indicator of good practice (IGP) statements it addresses.
 

@@ -15,3 +15,6 @@ usage-data-config.json
 ai-context.md
 ucd-context/
 service-design.md
+
+# Local Cursor rules
+.cursor/rules/
