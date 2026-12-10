@@ -1,7 +1,8 @@
 {% extends "layouts/webcaf-start.html" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
 
 {% block pageTitle %}
-  Sign in  – {{ serviceName }} – GOV.UK Prototype Kit
+  Enter your email address – {{ serviceName }} – GOV.UK Prototype Kit
 {% endblock %}
 
 {% block beforeContent %}
@@ -16,33 +17,29 @@
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
 
-      <h1 class="govuk-heading-l">
-        Sign in
-
-      </h1>
-      {{ govukWarningText({
-          html: "You're signing in to www.security.gov.uk",
-          iconFallbackText: "Warning"
-        }) }}
-{% from "govuk/components/input/macro.njk" import govukInput %}
-
+<form class="form" action="enter-one-time-code" method="post">
 {{ govukInput({
   label: {
-    text: "Email address",
-    classes: "govuk-body",
-    isPageHeading: false
+    text: "Enter your email address",
+    isPageHeading: true,
+    classes: "govuk-label--l"
+  },
+  hint: {
+    text: "We'll use this to verify your email address"
   },
   id: "email",
-  name: "email"
+  name: "email",
+  type: "email",
+  autocomplete: "email",
+  spellcheck: false
 }) }}
 
 {{ govukCheckboxes({
   name: "waste",
   fieldset: {
     legend: {
-      text: "",
-      isPageHeading: true,
-      classes: "govuk-fieldset__legend--l"
+      text: "Remember me",
+      classes: "govuk-visually-hidden"
     }
   },
   items: [
@@ -52,7 +49,6 @@
     }
   ]
 }) }}
-<form class="form" action="my-account-dept" method="post">
 <div class="govuk-button-group">
   {{ govukButton({
     text: "Continue"
@@ -63,7 +59,6 @@
     classes: "govuk-button--secondary"
   }) }}
 </div>
-
 </form>
     </div>
   </div>

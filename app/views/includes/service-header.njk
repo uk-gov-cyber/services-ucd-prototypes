@@ -23,11 +23,18 @@
                   Guidance
                 </a>
               </li>
+              {% if not headerSignedOut %}
               <li class="govuk-header__navigation-item">
                 <a class="govuk-header__link" href="{{ headerAccountHref | default(accountHref) | default('/webcaf/complete/current/sign-in') }}">
                   My account
                 </a>
               </li>
+              <li class="govuk-header__navigation-item">
+                <a class="govuk-header__link" href="{{ headerSignOutHref | default('/webcaf/complete/current/sign-in') }}">
+                  Sign out
+                </a>
+              </li>
+              {% endif %}
             </ul>
           </nav>
         </div>

@@ -1,0 +1,70 @@
+{% extends "layouts/webcaf-start.html" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+
+{% block pageTitle %}
+  Set up an authenticator app – {{ serviceName }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <form class="form" action="my-account-dept" method="post">
+        <h1 class="govuk-heading-l">Set up an authenticator app</h1>
+
+        <p class="govuk-body">You will use an authenticator app to get a security code each time you sign in.</p>
+
+        <p class="govuk-body">
+          <a class="govuk-link" href="enter-authenticator-code">I already have an authenticator app</a>
+        </p>
+
+        <ol class="govuk-list govuk-list--number">
+          <li>
+            <p class="govuk-body">Open your authenticator app.</p>
+            {{ govukDetails({
+              summaryText: "I don't have an authenticator app",
+              html: '<p class="govuk-body">You can use any authenticator app. Download one for your phone, tablet or computer if you do not have one.</p><p class="govuk-body">You can use:</p><ul class="govuk-list govuk-list--bullet"><li>Microsoft Authenticator</li><li>Okta Verify</li><li>Ente Authenticator</li><li>AEGIS Authenticator</li></ul>'
+            }) }}
+          </li>
+          <li>
+            <p class="govuk-body">Scan the QR code with your authenticator app.</p>
+            <img src="/public/images/authenticator-qr.svg" width="200" height="200" alt="Prototype QR code for this authenticator setup. It is not a real code.">
+            <p class="govuk-body">This QR code is a sample for the prototype.</p>
+            {{ govukDetails({
+              summaryText: "I cannot scan the QR code",
+              classes: "govuk-!-margin-top-4",
+              html: '<p class="govuk-body">Enter this secret key in your authenticator app.</p><p class="govuk-body">Secret key:</p><p class="govuk-body"><strong>WCAF PROT OTYP EKEY 4K7M 9Q2L</strong></p><p class="govuk-body">Your app may call this a setup key.</p><p class="govuk-body">This key is for the prototype. It is not a real secret. Do not add it to a live account.</p>'
+            }) }}
+          </li>
+          <li>
+            <p class="govuk-body">Your authenticator app will show a 6-digit security code.</p>
+          </li>
+        </ol>
+
+        {{ govukInput({
+          label: {
+            text: "Enter the security code",
+            classes: "govuk-!-font-weight-bold"
+          },
+          hint: {
+            text: "This is the 6-digit number shown in your authenticator app"
+          },
+          id: "authenticator-code",
+          name: "authenticator-code",
+          classes: "govuk-input--width-5",
+          inputmode: "numeric",
+          autocomplete: "one-time-code",
+          spellcheck: false
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+
+        <p class="govuk-body govuk-!-margin-top-4">
+          <a class="govuk-link" href="sign-in">Cancel</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

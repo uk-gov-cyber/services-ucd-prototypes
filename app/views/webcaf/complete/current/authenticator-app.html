@@ -1,0 +1,51 @@
+{% extends "layouts/webcaf-start.html" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+
+{% block pageTitle %}
+  Choose how to get security codes – {{ serviceName }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "enter-one-time-code"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <form class="form" action="set-up-authenticator" method="post">
+        {{ govukRadios({
+          name: "security-codes",
+          fieldset: {
+            legend: {
+              text: "Choose how to get security codes",
+              isPageHeading: true,
+              classes: "govuk-fieldset__legend--l"
+            }
+          },
+          items: [
+            {
+              value: "authenticator-app",
+              text: "Authenticator app",
+              hint: {
+                text: "You can use any authenticator app to create security codes when you sign in"
+              }
+            }
+          ]
+        }) }}
+
+        {{ govukDetails({
+          summaryText: "What is an authenticator app?",
+          html: '<p class="govuk-body">An authenticator app creates a security code that helps confirm it is you when you sign in.</p><p class="govuk-body">You can use an authenticator app on your smartphone, tablet or desktop computer.</p><p class="govuk-body">You can use Microsoft Authenticator, Okta Verify, Ente Authenticator or AEGIS Authenticator.</p>'
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

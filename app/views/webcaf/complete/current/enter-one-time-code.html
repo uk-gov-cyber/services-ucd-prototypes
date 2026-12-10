@@ -1,0 +1,42 @@
+{% extends "layouts/webcaf-start.html" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block pageTitle %}
+  Enter your one-time code – {{ serviceName }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <form class="form" action="enter-authenticator-code" method="post">
+        <h1 class="govuk-heading-l">Enter your one-time code</h1>
+        <p class="govuk-body">We have sent a one-time code to {{ data.email or "[email address]" }}.</p>
+        <p class="govuk-body">The code may take a few minutes to arrive. It expires after 10 minutes.</p>
+
+        {{ govukInput({
+          label: {
+            text: "Enter your one-time code",
+            classes: "govuk-!-font-weight-bold"
+          },
+          hint: {
+            text: "For example, 123-456-789"
+          },
+          id: "one-time-code",
+          name: "one-time-code",
+          classes: "govuk-input--width-10",
+          inputmode: "numeric",
+          autocomplete: "one-time-code",
+          spellcheck: false
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+
+        <p class="govuk-body govuk-!-margin-top-4">
+          <a class="govuk-link" href="sign-in">Cancel</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

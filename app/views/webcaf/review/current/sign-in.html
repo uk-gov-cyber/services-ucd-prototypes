@@ -1,7 +1,8 @@
 {% extends "layouts/review-start.html" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
 
 {% block pageTitle %}
-  Sign in  – {{ serviceName }} – GOV.UK Prototype Kit
+  Enter your email address – {{ serviceName }} – GOV.UK Prototype Kit
 {% endblock %}
 
 {% block beforeContent %}
@@ -10,17 +11,6 @@
     tag: { text: "Prototype", classes: "govuk-tag--blue" },
       html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/caf-738/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
   }) }}
-    {{ govukBreadcrumbs({
-    items: [
-      {
-        text: "Internal access",
-        href: "#"
-      },
-      {
-        text: "Sign in"
-      }
-    ]
-  }) }}
 {% endblock %}
 
 {% block content %}
@@ -28,33 +18,28 @@
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
 
-      <h1 class="govuk-heading-l">
-        Sign in
-
-      </h1>
-      {{ govukWarningText({
-          html: "You're signing in to WebCAF(BETA)",
-          iconFallbackText: "Warning"
-        }) }}
-{% from "govuk/components/input/macro.njk" import govukInput %}
-
 {{ govukInput({
   label: {
-    text: "Email address",
-    classes: "govuk-body",
-    isPageHeading: false
+    text: "Enter your email address",
+    isPageHeading: true,
+    classes: "govuk-label--l"
+  },
+  hint: {
+    text: "We'll use this to verify your email address"
   },
   id: "email",
-  name: "email"
+  name: "email",
+  type: "email",
+  autocomplete: "email",
+  spellcheck: false
 }) }}
 
 {{ govukCheckboxes({
   name: "Signin",
   fieldset: {
     legend: {
-      text: "",
-      isPageHeading: true,
-      classes: "govuk-fieldset__legend--l"
+      text: "Remember me",
+      classes: "govuk-visually-hidden"
     }
   },
   items: [

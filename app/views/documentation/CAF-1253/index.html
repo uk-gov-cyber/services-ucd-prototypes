@@ -1,0 +1,69 @@
+{% extends "layouts/main.html" %}
+
+{% set pageName = "CAF-1253 authenticator app sign-in" %}
+
+{% block pageTitle %}
+  {{ pageName }} - GOV.UK Prototype Kit
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukBackLink({
+        text: "Back",
+        href: "/"
+      }) }}
+
+      <span class="govuk-caption-xl">Documentation</span>
+      <h1 class="govuk-heading-xl">CAF-1253 authenticator app sign-in</h1>
+      <p class="govuk-body">Organisation sign-in for WebCAF. After a one-time code to the email address they enter, the user enters a security code from an authenticator app they already have. People who do not have an app yet can set one up. The separate 6-digit WebCAF email code is not part of this journey.</p>
+
+      {{ govukButton({
+        text: "Enter your email address",
+        href: "/webcaf/complete/current/sign-in",
+        isStartButton: true
+      }) }}
+
+      <h2 class="govuk-heading-l">As-is</h2>
+      <p class="govuk-body">This is the live service the team photographed. It is not built in this prototype.</p>
+      <p class="govuk-body">After the email address, the service sends a 9-digit one-time code to the work email. The user then enters a separate 6-digit WebCAF email code on a “Check your email” page. The SSO password is not in this prototype, and this journey skips it.</p>
+
+      <h2 class="govuk-heading-l">Journey</h2>
+      <p class="govuk-body">The choice page “Choose how to get security codes” is skipped. Nothing in this journey links to it. The file is still in the prototype.</p>
+
+      <h3 class="govuk-heading-m">1. Enter your email address</h3>
+      <p class="govuk-body">Hint: We’ll use this to verify your email address. Remember me. Continue. Cancel.</p>
+      <p class="govuk-body"><a class="govuk-link" href="/webcaf/complete/current/sign-in">/webcaf/complete/current/sign-in</a></p>
+
+      <h3 class="govuk-heading-m">2. Enter your one-time code</h3>
+      <p class="govuk-body">The first sentence uses the email address they typed. The label “Enter your one-time code” is bold. The hint is “For example, 123-456-789”. The code expires after 10 minutes. There is no back link. Continue, then a Cancel link to the email page.</p>
+      <p class="govuk-body"><a class="govuk-link" href="/webcaf/complete/current/enter-one-time-code">/webcaf/complete/current/enter-one-time-code</a></p>
+
+      <h3 class="govuk-heading-m">3. Enter the security code from your authenticator app</h3>
+      <p class="govuk-body">This is the default page after the one-time code. It is for people who already use an authenticator app when they sign in. The label “Enter the security code” is bold. The hint is “This is the 6-digit number shown in your authenticator app”. There is no back link. Continue goes to the GovAssure lead account. Cancel goes to the email page. “I do not have an authenticator app set up yet” goes to first-time setup.</p>
+      <p class="govuk-body"><a class="govuk-link" href="/webcaf/complete/current/enter-authenticator-code">/webcaf/complete/current/enter-authenticator-code</a></p>
+
+      <h3 class="govuk-heading-m">4. Set up an authenticator app</h3>
+      <p class="govuk-body">This page is for people who do not have an authenticator app yet. They open an app, scan the QR code or enter the secret key, then enter the 6-digit security code the app shows. They can use any authenticator app, including Microsoft Authenticator, Okta Verify, Ente Authenticator and AEGIS Authenticator. The QR code and secret key are prototype samples. The secret key is for the prototype and is not a real secret. “I already have an authenticator app” goes back to the security code page. There is no back link. Cancel goes to the email page.</p>
+      <p class="govuk-body"><a class="govuk-link" href="/webcaf/complete/current/set-up-authenticator">/webcaf/complete/current/set-up-authenticator</a></p>
+
+      <h3 class="govuk-heading-m">5. GovAssure lead account</h3>
+      <p class="govuk-body"><a class="govuk-link" href="/webcaf/complete/current/my-account-dept">/webcaf/complete/current/my-account-dept</a></p>
+
+      <h2 class="govuk-heading-l">What this prototype does</h2>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>While signed out, the header shows Guidance only. My account and Sign out are hidden.</li>
+        <li>The prototype does not send email and does not check a real authenticator code. Any code continues.</li>
+        <li>Review, peer review and TIP still post to their own check-email pages. Those journeys were not changed.</li>
+      </ul>
+
+      <h2 class="govuk-heading-m">Still to agree</h2>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Real email delivery</li>
+        <li>Real authenticator enrolment</li>
+        <li>Whether reviewer sign-in gets the same flow</li>
+        <li>The old check-email page still exists for other journeys</li>
+      </ul>
+    </div>
+  </div>
+{% endblock %}

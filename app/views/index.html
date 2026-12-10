@@ -13,7 +13,21 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
 
-    {% include "govuk-prototype-kit/includes/homepage-top.njk" %}
+    <h2 class="govuk-heading-l">
+      GOV.UK Prototype Kit
+    </h2>
+
+    {% if (GOVUKPrototypeKit.isDevelopment) %}
+    <p>
+      <a class="govuk-link" href="/manage-prototype">Manage your prototype</a>
+    </p>
+    {% endif %}
+
+    <p>
+      <a class="govuk-link" href="/webcaf/complete/current/sign-in">Sign in to WebCAF</a>
+    </p>
+
+    <hr class="govuk-section-break govuk-section-break--visible govuk-section-break--xl">
     
     
     <h1 class="govuk-heading-xl">
@@ -152,6 +166,14 @@ Cyber and Domains Protection Team prototypes    </h1>
         html: '<ul class="govuk-list govuk-list--bullet">
           <li><a class="govuk-link" href="/webcaf/review/current/task/recommendations/recommendation-a3-a">Open the A3.a page</a></li>
           <li><a class="govuk-link" href="/documentation/CAF-1321">CAF-1321 documentation</a></li>
+        </ul>'
+      }) }}
+
+      {{ govukDetails({
+        summaryText: "CAF-1253 authenticator app sign-in",
+        html: '<ul class="govuk-list govuk-list--bullet">
+          <li><a class="govuk-link" href="/documentation/CAF-1253">CAF-1253 documentation</a></li>
+          <li><a class="govuk-link" href="/webcaf/complete/current/sign-in">Enter your email address</a></li>
         </ul>'
       }) }}
       
