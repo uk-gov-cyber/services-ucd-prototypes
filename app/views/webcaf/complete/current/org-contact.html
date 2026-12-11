@@ -50,7 +50,7 @@ Add contact details
           autocomplete: "name",
           spellcheck: false,
           classes: "govuk-input--width-20",
-          value: data['orgfullName']
+          value: data['orgfullName'] or "Joe Bloggs"
 
         }) }}
 
@@ -65,7 +65,7 @@ Add contact details
           type: "name",
           autocomplete: "tel",
           classes: "govuk-input--width-20",
-          value: data['orgRole']
+          value: data['orgRole'] or "Cyber adviser"
         }) }}
 
         {{ govukInput({
@@ -80,7 +80,7 @@ Add contact details
           type: "email",
           autocomplete: "email",
           spellcheck: false,
-          value: data['orgEmail']
+          value: data['orgEmail'] or "joe.bloggs@example.com"
         }) }}
 
        

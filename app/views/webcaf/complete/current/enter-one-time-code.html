@@ -1,14 +1,27 @@
 {% extends "layouts/webcaf-start.html" %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
 {% block pageTitle %}
-  Enter your one-time code – {{ serviceName }} – GOV.UK Prototype Kit
+  {% if errorMessage %}Error: {% endif %}Enter your one-time code – {{ serviceName }} – GOV.UK Prototype Kit
 {% endblock %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <form class="form" action="enter-authenticator-code" method="post">
+      {% if errorMessage %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: [
+            {
+              text: errorMessage,
+              href: "#one-time-code"
+            }
+          ]
+        }) }}
+      {% endif %}
+
+      <form class="form" action="/webcaf/complete/current/enter-one-time-code" method="post" novalidate>
         <h1 class="govuk-heading-l">Enter your one-time code</h1>
         <p class="govuk-body">We have sent a one-time code to {{ data.email or "[email address]" }}.</p>
         <p class="govuk-body">The code may take a few minutes to arrive. It expires after 10 minutes.</p>
@@ -26,7 +39,11 @@
           classes: "govuk-input--width-10",
           inputmode: "numeric",
           autocomplete: "one-time-code",
-          spellcheck: false
+          spellcheck: false,
+          value: oneTimeCode,
+          errorMessage: {
+            text: errorMessage
+          } if errorMessage
         }) }}
 
         {{ govukButton({

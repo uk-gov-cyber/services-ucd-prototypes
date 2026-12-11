@@ -1,7 +1,7 @@
 {% extends "layouts/webcaf-home.html" %}
 
 {% block pageTitle %}
-GovAssure Lead - My account – GOV.UK Prototype Kit
+My Cyber adviser account – GOV.UK Prototype Kit
 {% endblock %}
  
 {% block beforeContent %}
@@ -16,96 +16,63 @@ GovAssure Lead - My account – GOV.UK Prototype Kit
 
 {% block content %}
 
-
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">My Cyber adviser account</h1>
 
-     <form class="form" action="start-draft-assessment" method="post">
-
-{% set html %}
- <p class="govuk-notification-banner__heading">
-  You cannot start a new draft assessment, until your scoping document is signed off and your system has been added to WebCAF by a cyber adviser.
- </p>
-{% endset %}
-
-{{ govukNotificationBanner({
-  html: html
-}) }}
-
- <h2 class="govuk-heading-l">
-        My Organisation lead account
-      </h2>
-            <div> <p class="govuk-hint">On this page you can:
-      <ul class="govuk-list govuk-list--bullet govuk-hint">
-        <li>start a new self-assessment</li>
-        <li>continue a draft self-assessment</li>
-        <li>view self-assessments already sent for review</li>
+      <p class="govuk-body">On this page you can:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>add new systems</li>
+        <li>modify existing systems</li>
+        <li>manage users</li>
+        <li>view self-assessments</li>
         <li>view stage 4 reviews</li>
       </ul>
-      
-    </p>
+
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: "Add a new system",
+          href: "add-system-ca"
+        }) }}
+        <a class="govuk-link govuk-link--no-visited-state" href="view-systems-2">View systems</a>
       </div>
-  {{ govukButton({
-  text: "Start a self-assessment",
-  classes: "govuk-button--secondary"
-}) }}
 
-</form>
-<h3 class="govuk-heading-m govuk-!-margin-bottom-2">
-       Continue a draft self-assessment
-      </h3>
-     <p class="govuk-body govuk-!-margin-bottom-2 govuk-hint">You do not have any draft self-assessments<p>
+      <h2 class="govuk-heading-m">Continue a draft self-assessment</h2>
+      <p class="govuk-body">You have 1 draft self-assessment ready to send</p>
+      <p class="govuk-body">
+        <a class="govuk-link" href="draft-assessments">View 8 draft self-assessments</a>
+      </p>
 
+      <h2 class="govuk-heading-m">Self-assessments sent for review</h2>
+      <p class="govuk-body">You don't have any submitted assessments.</p>
 
+      <h2 class="govuk-heading-m">Stage 4 reviews</h2>
+      <p class="govuk-body">You do not have any stage 4 reviews</p>
 
-    <h3 class="govuk-heading-m">
-          Self-assessments sent for review
-    </h3>
-        <p class="govuk-body govuk-!-margin-bottom-2 govuk-hint">You have not sent any self-assessments for review.<p>
-   
-
-      <h3 class="govuk-heading-m govuk-!-margin-bottom-2">
-       View a stage 4 review
-      </h3>
-     <p class="govuk-body govuk-!-margin-bottom-2 govuk-hint">You do not have any stage 4 reviews<p>
-
-    
-
-
+      <h2 class="govuk-heading-m">Stage 5 Targeted Improvement Plan (TIP)</h2>
+      <p class="govuk-body">You do not have any stage 5 TIPs</p>
     </div>
 
-
-
     <div class="govuk-grid-column-one-third">
-    <h2 class="govuk-body" id="subsection-title">
-      Logged in as
-      <span class="govuk-heading-m">
-      Civil Aviation Authority
-</span> 
-</h2>
-        
-  <nav role="navigation" aria-labelledby="subsection-title">
-    <ul class="govuk-list">
-      <li>
-      </li>
-      <li>
-        <a href="org-contact"class="govuk-link govuk-link--no-visited-state">
-          Update your organisation
-        </a>
-      </li>
-      <li>
-        <a href="#"class="govuk-link govuk-link--no-visited-state">
-         Manage users
-        </a>
-      </li>
-      <li>
-        <a href="#" class="govuk-link govuk-link--no-visited-state">
-          View previous GovAssure submissions
-        </a>
-      </li>
-    </ul>
-  </nav>
-  </div>
+      <p class="govuk-body govuk-!-margin-bottom-1" id="subsection-title">
+        Logged in as (<a class="govuk-link" href="org-change">change<span class="govuk-visually-hidden"> organisation</span></a>)
+      </p>
+      <p class="govuk-heading-m govuk-!-margin-top-0">Other - Support</p>
+
+      <nav aria-labelledby="subsection-title">
+        <ul class="govuk-list">
+          <li>
+            <a class="govuk-link govuk-link--no-visited-state" href="organisation">Your organisation details</a>
+          </li>
+          <li>
+            <a class="govuk-link govuk-link--no-visited-state" href="view-users2">Manage users</a>
+          </li>
+          <li>
+            <a class="govuk-link govuk-link--no-visited-state" href="#">View previous GovAssure submissions</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
   </div>
 
 {% endblock %}

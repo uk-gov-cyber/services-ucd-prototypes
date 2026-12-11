@@ -1,7 +1,6 @@
 {% extends "layouts/webcaf.html" %}
 {% block pageTitle %}
-My organisation details
- – GOV.UK Prototype Kit
+My organisation details – GOV.UK Prototype Kit
 {% endblock %}
 
 {% block beforeContent %}
@@ -12,87 +11,97 @@ My organisation details
 {% endblock %}
 
 {% block content %}
+  {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">My organisation details</h1>
 
-  
- {% from "govuk/components/table/macro.njk" import govukTable %}
+      {{ govukSummaryList({
+        card: {
+          title: {
+            text: "About the organisation"
+          }
+        },
+        rows: [
+          {
+            key: {
+              text: "Name"
+            },
+            value: {
+              text: "Other - Support"
+            }
+          },
+          {
+            key: {
+              text: "Type"
+            },
+            value: {
+              text: "Ministerial department"
+            },
+            actions: {
+              items: [
+                {
+                  href: "org-type",
+                  text: "Change",
+                  visuallyHiddenText: "organisation type",
+                  classes: "govuk-link--no-visited-state"
+                }
+              ]
+            }
+          },
+          {
+            key: {
+              text: "Parent organisation"
+            },
+            value: {
+              text: "-"
+            }
+          }
+        ]
+      }) }}
 
- <div class="govuk-grid-row">
-      <div class="govuk-grid-column-two-thirds">
-        {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
-
-<h2 class="govuk-heading-l">
-        My organisation details
-      </h2>
-
-<form class="form" action="my-account-dept-draft" id="mainForm" method="post">
-{{ govukSummaryList({
-  card: {
-    title: {
-      text: "About the organisation"
-    }
-  },
-  rows: [
-    {
-      key: {
-        text: "Name"
-      },
-      value: {
-        html: "CIVIL AVIATON AUTHORITY"
-      }
-    },
-    {
-      key: {
-        text: "Type"
-      },
-      value: {
-        html: "Public corporation"
-      }
-    }
-  ]
-}) }}
-{{ govukSummaryList({
-  card: {
-    title: {
-      text: "GovAssure contact information"
-    },
-    actions: {
-      items: [
-        {
-          href: "org-contact",
-          text: "Change details",
-          visuallyHiddenText: "Update additional information details"
-        }
-      ]
-    }
-  },
-  rows: [
-    {
-      key: {
-        text: "Full ame"
-      },
-      value: {
-        html: data['orgfullName']
-      }
-    },
-    {
-      key: {
-        html: "Organisation role"
-      },
-      value: {
-        html: data['orgRole']
-      }
-    },
-    {
-      key: {
-        text: "Email address"
-      },
-      value: {
-        html: data['orgEmail']
-      }
-    }
-  ]
-}) }}
-
-
-</form>
+      {{ govukSummaryList({
+        card: {
+          title: {
+            text: "Additional contact information"
+          },
+          actions: {
+            items: [
+              {
+                href: "org-contact",
+                text: "Change details",
+                classes: "govuk-link--no-visited-state"
+              }
+            ]
+          }
+        },
+        rows: [
+          {
+            key: {
+              text: "Name"
+            },
+            value: {
+              text: data["orgfullName"] or "Joe Bloggs"
+            }
+          },
+          {
+            key: {
+              text: "Role"
+            },
+            value: {
+              text: data["orgRole"] or "Cyber adviser"
+            }
+          },
+          {
+            key: {
+              text: "Email address"
+            },
+            value: {
+              text: data["orgEmail"] or "joe.bloggs@example.com"
+            }
+          }
+        ]
+      }) }}
+    </div>
+  </div>
 {% endblock %}

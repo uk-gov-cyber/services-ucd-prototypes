@@ -1,15 +1,28 @@
 {% extends "layouts/webcaf-start.html" %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 
 {% block pageTitle %}
-  Set up an authenticator app – {{ serviceName }} – GOV.UK Prototype Kit
+  {% if errorMessage %}Error: {% endif %}Set up an authenticator app – {{ serviceName }} – GOV.UK Prototype Kit
 {% endblock %}
 
 {% block content %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      <form class="form" action="my-account-dept" method="post">
+      {% if errorMessage %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: [
+            {
+              text: errorMessage,
+              href: "#authenticator-code"
+            }
+          ]
+        }) }}
+      {% endif %}
+
+      <form class="form" action="/webcaf/complete/current/set-up-authenticator" method="post" novalidate>
         <h1 class="govuk-heading-l">Set up an authenticator app</h1>
 
         <p class="govuk-body">You will use an authenticator app to get a security code each time you sign in.</p>
@@ -54,7 +67,11 @@
           classes: "govuk-input--width-5",
           inputmode: "numeric",
           autocomplete: "one-time-code",
-          spellcheck: false
+          spellcheck: false,
+          value: authenticatorCode,
+          errorMessage: {
+            text: errorMessage
+          } if errorMessage
         }) }}
 
         {{ govukButton({

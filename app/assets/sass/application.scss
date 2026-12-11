@@ -122,7 +122,7 @@ hr {
 
   .govuk-template--rebranded .app-caf-738-header .govuk-header__logo,
   .app-caf-738-header .govuk-header__logo {
-    width: 41.4%;
+    width: 50%;
     float: none;
     display: flex;
     align-items: stretch;
@@ -159,8 +159,18 @@ hr {
   }
 
   .app-caf-738-header .govuk-header__content {
-    width: 58.6%;
+    width: 50%;
     float: none;
+    text-align: right;
+  }
+
+  .app-caf-738-header .govuk-header__navigation,
+  .app-caf-738-header .govuk-header__navigation-list {
+    text-align: right;
+  }
+
+  .app-caf-738-header .govuk-header__navigation-item:last-child {
+    margin-right: 0;
   }
 }
 
