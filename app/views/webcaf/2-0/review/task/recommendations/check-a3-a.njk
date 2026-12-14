@@ -50,7 +50,7 @@ Outcome A1.a Board direction
 <h1 class="govuk-heading-l">Check your outcome-level recommendations</h1>
 
 <p class="govuk-body" id="check-intro">
-Check your risks, recommendations and actions before confirming.
+Check your risks and recommendations before confirming.
 </p>
 
 <div id="recommendations-summary"></div>
@@ -66,9 +66,9 @@ Check your risks, recommendations and actions before confirming.
 document.addEventListener("DOMContentLoaded", () => {
   const CAF_1025 = new URLSearchParams(window.location.search).has("v2");
   if (CAF_1025) {
-    document.getElementById("check-intro").textContent = "Check your risks, recommendations, IGP statements and actions before confirming.";
+    document.getElementById("check-intro").textContent = "Check your risks, recommendations and IGP statements before confirming.";
   }
-  const recs = JSON.parse(sessionStorage.getItem("recs-A1-a") || "[]");
+  const stored = JSON.parse(sessionStorage.getItem("recs-A1-a") || "[]");
   const container = document.getElementById("recommendations-summary");
   const changeHref = CAF_1025
     ? "/webcaf/2-0/review/task/recommendations/recommendation-a3-a-v2"
@@ -83,95 +83,133 @@ document.addEventListener("DOMContentLoaded", () => {
       .replace(/\n/g, "<br>");
   }
 
-  function recommendationCount(items) {
-    if (!items.length) return 0;
-    if (Array.isArray(items[0].recommendations)) {
-      return items.reduce((sum, risk) => sum + risk.recommendations.length, 0);
+  function detailsFromItem(item) {
+    if (Array.isArray(item.details) && item.details.length) {
+      return item.details.map((detail) => {
+        if (detail && typeof detail === "object") {
+          return detail.detail || detail.text || "";
+        }
+        return detail || "";
+      });
     }
-    return items.length;
+    if (Object.prototype.hasOwnProperty.call(item, "detail")) {
+      return [item.detail || ""];
+    }
+    return [""];
   }
 
-  const count = recommendationCount(recs);
+  function hasAnyDetailText(details) {
+    return (details || []).some((detail) => String(detail || "").trim());
+  }
+
+  function uniqueValues(values) {
+    const seen = {};
+    const result = [];
+    values.forEach((value) => {
+      if (!seen[value]) {
+        seen[value] = true;
+        result.push(value);
+      }
+    });
+    return result;
+  }
+
+  function normalise(saved) {
+    if (!Array.isArray(saved) || saved.length === 0) return [];
+
+    if (
+      Object.prototype.hasOwnProperty.call(saved[0], "details") ||
+      (Object.prototype.hasOwnProperty.call(saved[0], "detail") && !Array.isArray(saved[0].recommendations))
+    ) {
+      return saved.map((item) => ({
+        risk: item.risk || item.title || "",
+        details: detailsFromItem(item),
+        igps: Array.isArray(item.igps) ? item.igps : []
+      })).filter((rec) => String(rec.risk || "").trim() || hasAnyDetailText(rec.details));
+    }
+
+    if (Array.isArray(saved[0].recommendations)) {
+      return saved.map((risk) => {
+        const nested = Array.isArray(risk.recommendations) && risk.recommendations.length
+          ? risk.recommendations
+          : [{ detail: "", igps: [] }];
+        const igps = [];
+        nested.forEach((rec) => {
+          if (Array.isArray(rec.igps)) {
+            rec.igps.forEach((value) => igps.push(value));
+          }
+        });
+        return {
+          risk: risk.risk || "",
+          details: nested.map((rec) => rec.detail || ""),
+          igps: uniqueValues(igps)
+        };
+      }).filter((rec) => String(rec.risk || "").trim() || hasAnyDetailText(rec.details));
+    }
+
+    return saved.map((item) => ({
+      risk: item.title || item.risk || "",
+      details: detailsFromItem(item),
+      igps: []
+    })).filter((rec) => String(rec.risk || "").trim() || hasAnyDetailText(rec.details));
+  }
+
+  const recs = normalise(stored);
+  const count = recs.length;
+
+  const igpLabels = {
+    "achieved-1": "Achieved statement 1",
+    "achieved-2": "Achieved statement 2",
+    "achieved-3": "Achieved statement 3",
+    "achieved-4": "Achieved statement 4",
+    "achieved-5": "Achieved statement 5",
+    "not-achieved-1": "Not achieved statement 1",
+    "not-achieved-2": "Not achieved statement 2",
+    "not-achieved-3": "Not achieved statement 3",
+    "not-achieved-4": "Not achieved statement 4",
+    "not-achieved-5": "Not achieved statement 5"
+  };
 
   if (count === 0) {
     container.innerHTML = '<p class="govuk-body">No recommendations added.</p>';
-  } else if (Array.isArray(recs[0].recommendations)) {
-    const groups = recs.map((risk, riskIndex) => {
-      const recommendations = risk.recommendations.map((rec, recIndex) => {
-        const actions = rec.actions && rec.actions.length
-          ? rec.actions.map((action, actionIndex) => `
-              <div class="govuk-summary-list__row">
-                <dt class="govuk-summary-list__key">Action ${actionIndex + 1}</dt>
-                <dd class="govuk-summary-list__value">${escapeHtml(action)}</dd>
-              </div>`).join("")
-          : `
-              <div class="govuk-summary-list__row">
-                <dt class="govuk-summary-list__key">Actions</dt>
-                <dd class="govuk-summary-list__value">No actions added</dd>
-              </div>`;
-        const igpLabels = {
-          "achieved-1": "Achieved statement 1",
-          "achieved-2": "Achieved statement 2",
-          "achieved-3": "Achieved statement 3",
-          "achieved-4": "Achieved statement 4",
-          "achieved-5": "Achieved statement 5",
-          "not-achieved-1": "Not achieved statement 1",
-          "not-achieved-2": "Not achieved statement 2",
-          "not-achieved-3": "Not achieved statement 3",
-          "not-achieved-4": "Not achieved statement 4",
-          "not-achieved-5": "Not achieved statement 5"
-        };
-        const igpText = rec.igps && rec.igps.length
-          ? rec.igps.map((value) => "[" + escapeHtml(igpLabels[value] || value) + "]").join("<br>")
-          : "None selected";
-        const igpRow = CAF_1025 ? `
+  } else {
+    const cards = recs.map((rec, recIndex) => {
+      const igpText = rec.igps && rec.igps.length
+        ? rec.igps.map((value) => "[" + escapeHtml(igpLabels[value] || value) + "]").join("<br>")
+        : "None selected";
+      const igpRow = CAF_1025 ? `
             <div class="govuk-summary-list__row">
               <dt class="govuk-summary-list__key">IGP statements</dt>
               <dd class="govuk-summary-list__value">${igpText}</dd>
             </div>` : "";
+      const details = rec.details && rec.details.length ? rec.details : [""];
+      const detailRows = details.map((detail, detailIndex) => {
+        const detailLabel = details.length > 1
+          ? "Recommendation details " + (detailIndex + 1)
+          : "Recommendation details";
         return `
-          <h3 class="govuk-heading-s">Recommendation ${recIndex + 1}</h3>
-          <dl class="govuk-summary-list">
-            <div class="govuk-summary-list__row">
-              <dt class="govuk-summary-list__key">Recommendation</dt>
-              <dd class="govuk-summary-list__value">${escapeHtml(rec.detail || "")}</dd>
-            </div>
-            ${igpRow}
-            ${actions}
-          </dl>`;
+          <div class="govuk-summary-list__row">
+            <dt class="govuk-summary-list__key">${detailLabel}</dt>
+            <dd class="govuk-summary-list__value">${escapeHtml(detail || "")}</dd>
+          </div>`;
       }).join("");
-
       return `
-        <h2 class="govuk-heading-m">Risk ${riskIndex + 1}</h2>
+        <h2 class="govuk-heading-m">Recommendation ${recIndex + 1}</h2>
         <dl class="govuk-summary-list">
           <div class="govuk-summary-list__row">
             <dt class="govuk-summary-list__key">Risk</dt>
-            <dd class="govuk-summary-list__value">${escapeHtml(risk.risk || "")}</dd>
+            <dd class="govuk-summary-list__value">${escapeHtml(rec.risk || "")}</dd>
           </div>
-        </dl>
-        ${recommendations}`;
+          ${detailRows}
+          ${igpRow}
+        </dl>`;
     }).join("");
 
     container.innerHTML = `
       <p class="govuk-body">
         <a class="govuk-link" href="${changeHref}">Change</a>
       </p>
-      ${groups}`;
-  } else {
-    const rows = recs.map((rec) => `
-      <div class="govuk-summary-list__row">
-        <dt class="govuk-summary-list__key">${escapeHtml(rec.title || "")}</dt>
-        <dd class="govuk-summary-list__value">${escapeHtml(rec.detail || "")}</dd>
-      </div>`).join("");
-    container.innerHTML = `
-      <p class="govuk-body"><a class="govuk-link" href="${changeHref}">Change</a></p>
-      <dl class="govuk-summary-list">
-        <div class="govuk-summary-list__row govuk-summary-list__row--no-border">
-          <dt class="govuk-summary-list__key govuk-!-font-weight-bold">Risk</dt>
-          <dd class="govuk-summary-list__value govuk-!-font-weight-bold">Recommendation detail</dd>
-        </div>
-        ${rows}
-      </dl>`;
+      ${cards}`;
   }
 
   const confirmBtn = document.querySelector(".govuk-button");

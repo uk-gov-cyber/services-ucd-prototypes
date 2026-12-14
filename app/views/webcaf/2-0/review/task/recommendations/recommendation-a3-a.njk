@@ -44,22 +44,16 @@
 <div class="govuk-grid-column-two-thirds">
 
 <style>
-  #rec-form .copy-error[hidden] {
-    display: none !important;
-  }
-
   #demo-status[hidden] {
     display: none !important;
   }
 
-  #rec-form .app-entry-list,
-  #rec-form .action-list {
+  #rec-form .app-entry-list {
     display: block;
     width: 100%;
   }
 
-  #rec-form .app-entry-list .govuk-summary-list__row,
-  #rec-form .action-list .govuk-summary-list__row {
+  #rec-form .app-entry-list .govuk-summary-list__row {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: baseline;
@@ -68,29 +62,25 @@
 
   #rec-form .app-entry-list .govuk-summary-list__key,
   #rec-form .app-entry-list .govuk-summary-list__value,
-  #rec-form .action-list .govuk-summary-list__key,
-  #rec-form .action-list .govuk-summary-list__value,
-  #rec-form .action-list .govuk-summary-list__actions {
+  #rec-form .app-entry-list .govuk-summary-list__actions {
     display: block;
     width: auto;
     padding-right: 0;
   }
 
-  #rec-form .app-entry-list .govuk-summary-list__value,
-  #rec-form .action-list .govuk-summary-list__value {
+  #rec-form .app-entry-list .govuk-summary-list__value {
     grid-column: 1 / -1;
     padding-top: 0;
     padding-bottom: 15px;
   }
 
   #rec-form .app-entry-list .govuk-summary-list__key,
-  #rec-form .action-list .govuk-summary-list__key,
-  #rec-form .action-list .govuk-summary-list__actions {
+  #rec-form .app-entry-list .govuk-summary-list__actions {
     padding-top: 10px;
     padding-bottom: 5px;
   }
 
-  #rec-form .action-list .govuk-summary-list__actions {
+  #rec-form .app-entry-list .govuk-summary-list__actions {
     margin-bottom: 0;
     text-align: right;
   }
@@ -99,12 +89,65 @@
     margin-bottom: 0;
   }
 
-  #rec-form .govuk-summary-card .govuk-summary-card:last-of-type {
+  /* Status left, Copy | Paste right — wraps the GOV.UK status node after init */
+  #rec-form .app-character-count-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: 20px;
+    row-gap: 5px;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  #rec-form .app-character-count-toolbar .govuk-character-count__status {
+    flex: 1 1 auto;
+    margin-bottom: 0;
+  }
+
+  #rec-form .app-clipboard-actions {
+    display: flex;
+    align-items: baseline;
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  #rec-form .app-clipboard-actions__divider {
+    display: inline-block;
+    width: 1px;
+    height: 1em;
+    margin: 0 10px;
+    background-color: #b1b4b6;
+    vertical-align: middle;
+    align-self: center;
+  }
+
+  /* Reset native button styles so clipboard actions can use govuk-link */
+  #rec-form .app-clipboard-actions button.govuk-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  #rec-form .app-clipboard-action__icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.3em;
+    vertical-align: -0.15em;
+  }
+
+  #rec-form .app-add-detail {
+    margin-top: 0;
     margin-bottom: 20px;
   }
 
   @media (min-width: 48.0625em) {
-    #rec-form a[data-action] {
+    #rec-form a[data-action],
+    #rec-form .app-clipboard-actions button.govuk-link {
       font-size: 19px;
       line-height: 25px;
     }
@@ -115,8 +158,8 @@
 <h1 class="govuk-heading-l">Add risks and recommendations</h1>
 
 <p class="govuk-body">Each recommendation must address a risk that you have identified.</p>
-<p class="govuk-body">You can add more than one recommendation to the same risk. You can add more than one action to the same recommendation.</p>
-<p class="govuk-body">To use the same recommendation on another risk, copy it. The copy includes the actions. You can then change the copy.</p>
+<p class="govuk-body">Each recommendation must be recorded separately. If you make more than one recommendation for the same risk, you must select ‘Add another recommendation’ and repeat the risk for each one.</p>
+<p class="govuk-body">You can copy recommendation details to the clipboard, then paste them into another recommendation. You can change the pasted text without changing the original.</p>
 <p class="govuk-body" id="caf-1025-intro" hidden>For each recommendation, select the IGP statements it addresses.</p>
 <p class="govuk-body">Use <a href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-4-independent-assurance-review/" class="govuk-link govuk-link--no-visited-state" rel="noreferrer noopener" target="_blank">stage 4 guidance (opens in new tab)</a> to support you.</p>
 
@@ -132,8 +175,8 @@
 
   <div id="recommendation-list"></div>
 
-  <button class="govuk-button govuk-button--secondary" type="button" id="add-risk-btn">
-    Add another risk
+  <button class="govuk-button govuk-button--secondary" type="button" id="add-rec-btn">
+    Add another recommendation
   </button>
 
   <div class="govuk-button-group govuk-!-margin-top-6">
@@ -154,10 +197,20 @@ if (CAF_1025) {
 
 const STORAGE_KEY = "recs-A1-a";
 const COUNT_KEY = "recs-count-A1-a";
-const ACTION_WORD_LIMIT = 1500;
+const CLIPBOARD_KEY = "webcaf-recommendation-details-clipboard";
+const CLIPBOARD_CONFIRM_MS = 2000;
+// Material Icons (filled): content_copy / content_paste — 24px viewBox, scaled to 19px
+const COPY_CLIPBOARD_ICON =
+  '<svg class="app-clipboard-action__icon" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>' +
+  "</svg>";
+const PASTE_CLIPBOARD_ICON =
+  '<svg class="app-clipboard-action__icon" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path fill="currentColor" d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/>' +
+  "</svg>";
 
 const list = document.getElementById("recommendation-list");
-const addRiskBtn = document.getElementById("add-risk-btn");
+const addRecBtn = document.getElementById("add-rec-btn");
 
 const IGP_STATEMENTS = [
   { value: "achieved-1", label: "Achieved statement 1", text: "All assets relevant to the secure operation of essential function(s) are identified and inventoried (at a suitable level of detail). The inventory is kept up-to-date." },
@@ -172,18 +225,27 @@ const IGP_STATEMENTS = [
   { value: "not-achieved-5", label: "Not achieved statement 5", text: "Asset inventories are neglected and out of date." }
 ];
 
-const MOCK_IGPS = [
-  ["achieved-1", "not-achieved-1"],
-  ["achieved-4", "achieved-5"],
-  ["not-achieved-5"]
-];
-
-function blankRecommendation() {
-  return { detail: "", actions: [""], igps: [] };
+function blankDetails() {
+  return [""];
 }
 
-function blankRisk() {
-  return { risk: "", recommendations: [blankRecommendation()] };
+function blankRecommendation() {
+  return { risk: "", details: blankDetails(), igps: [] };
+}
+
+function detailsFromItem(item) {
+  if (Array.isArray(item.details) && item.details.length) {
+    return item.details.map(function (detail) {
+      if (detail && typeof detail === "object") {
+        return detail.detail || detail.text || "";
+      }
+      return detail || "";
+    });
+  }
+  if (Object.prototype.hasOwnProperty.call(item, "detail")) {
+    return [item.detail || ""];
+  }
+  return blankDetails();
 }
 
 const MOCK_RISKS = [
@@ -192,53 +254,11 @@ const MOCK_RISKS = [
   "Unsupported assets remain in use without a recorded exception or replacement date."
 ];
 
-const MOCK_RECOMMENDATIONS = [
+const MOCK_DETAILS = [
   "Complete the inventory for legacy and integration assets and assign an accountable owner, with a review at least every 12 months.",
-  "Include integration middleware in the same inventory and ownership model.",
-  "Record an exception and a replacement date for every unsupported asset."
+  "Name an owner in the organisation for each supplier-managed asset and record that ownership in the inventory.",
+  "Record unsupported assets with an exception and replacement date, or remove them from the essential function."
 ];
-
-const MOCK_ACTIONS = [
-  "Name an owner for each legacy system and record them in the asset inventory.",
-  "Set a 12-month review date and report overdue reviews to the GovAssure lead.",
-  "Add middleware assets to the inventory and assign the same review cadence.",
-  "List unsupported assets and agree a replacement date with the system owner."
-];
-
-function unusedMock(samples, used) {
-  const usedText = used.map(function (value) { return String(value || "").trim(); });
-  for (let index = 0; index < samples.length; index++) {
-    if (usedText.indexOf(samples[index]) === -1) return samples[index];
-  }
-  return samples[usedText.length % samples.length];
-}
-
-function sampleRecommendation(usedDetails, usedActions) {
-  const detail = unusedMock(MOCK_RECOMMENDATIONS, usedDetails);
-  const detailIndex = MOCK_RECOMMENDATIONS.indexOf(detail);
-  const igps = MOCK_IGPS[detailIndex] || MOCK_IGPS[0];
-  return {
-    detail: detail,
-    actions: [unusedMock(MOCK_ACTIONS, usedActions)],
-    igps: CAF_1025 ? igps.slice() : []
-  };
-}
-
-function sampleRisk(existing) {
-  const risksSoFar = existing || [];
-  const usedDetails = [];
-  const usedActions = [];
-  risksSoFar.forEach(function (risk) {
-    risk.recommendations.forEach(function (rec) {
-      usedDetails.push(rec.detail);
-      rec.actions.forEach(function (action) { usedActions.push(action); });
-    });
-  });
-  return {
-    risk: unusedMock(MOCK_RISKS, risksSoFar.map(function (risk) { return risk.risk; })),
-    recommendations: [sampleRecommendation(usedDetails, usedActions)]
-  };
-}
 
 function escapeHtml(value) {
   return String(value)
@@ -248,91 +268,107 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;");
 }
 
+function uniqueValues(values) {
+  const seen = {};
+  const result = [];
+  values.forEach(function (value) {
+    if (!seen[value]) {
+      seen[value] = true;
+      result.push(value);
+    }
+  });
+  return result;
+}
+
 function normalise(saved) {
   if (!Array.isArray(saved) || saved.length === 0) {
-    return [sampleRisk()];
+    return [blankRecommendation()];
   }
 
+  // Current / new shape: Recommendation parent with risk + details[]
+  if (
+    Object.prototype.hasOwnProperty.call(saved[0], "details") ||
+    (Object.prototype.hasOwnProperty.call(saved[0], "detail") && !Array.isArray(saved[0].recommendations))
+  ) {
+    return saved.map(function (item) {
+      return {
+        risk: item.risk || item.title || "",
+        details: detailsFromItem(item),
+        igps: Array.isArray(item.igps) ? item.igps : []
+      };
+    });
+  }
+
+  // Legacy prototype shape: Risk parent with nested recommendations[]
   if (Array.isArray(saved[0].recommendations)) {
     return saved.map(function (risk) {
-      const recommendations = Array.isArray(risk.recommendations) && risk.recommendations.length
+      const nested = Array.isArray(risk.recommendations) && risk.recommendations.length
         ? risk.recommendations
-        : [blankRecommendation()];
+        : [{ detail: "", igps: [] }];
+      const igps = [];
+      nested.forEach(function (rec) {
+        if (Array.isArray(rec.igps)) {
+          rec.igps.forEach(function (value) {
+            igps.push(value);
+          });
+        }
+      });
       return {
         risk: risk.risk || "",
-        recommendations: recommendations.map(function (rec) {
-          const actions = Array.isArray(rec.actions) && rec.actions.length ? rec.actions : [""];
-          return {
-            detail: rec.detail || "",
-            actions: actions.map(function (action) { return action || ""; }),
-            igps: Array.isArray(rec.igps) ? rec.igps : []
-          };
-        })
+        details: nested.map(function (rec) {
+          return rec.detail || "";
+        }),
+        igps: uniqueValues(igps)
       };
     });
   }
 
   return saved.map(function (item) {
     return {
-      risk: item.title || "",
-      recommendations: [{
-        detail: item.detail || "",
-        actions: [""],
-        igps: []
-      }]
+      risk: item.title || item.risk || "",
+      details: detailsFromItem(item),
+      igps: []
     };
   });
 }
 
-let risks = normalise(JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "[]"));
+let recommendations = normalise(JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "[]"));
 
-function isEntirelyEmpty(items) {
-  return items.every(function (risk) {
-    if (String(risk.risk || "").trim()) return false;
-    return risk.recommendations.every(function (rec) {
-      if (String(rec.detail || "").trim()) return false;
-      return rec.actions.every(function (action) { return !String(action || "").trim(); });
-    });
+function hasAnyDetailText(details) {
+  return (details || []).some(function (detail) {
+    return String(detail || "").trim();
   });
 }
 
-if (isEntirelyEmpty(risks)) {
-  risks = [sampleRisk()];
+function isEntirelyEmpty(items) {
+  return items.every(function (rec) {
+    return !String(rec.risk || "").trim() && !hasAnyDetailText(rec.details);
+  });
+}
+
+if (isEntirelyEmpty(recommendations)) {
+  recommendations = [blankRecommendation()];
 }
 
 function readForm() {
   const next = [];
-  list.querySelectorAll(".risk-item").forEach(function (riskEl) {
-    const recommendations = [];
-    riskEl.querySelectorAll(".recommendation-item").forEach(function (recEl) {
-      const actions = [];
-      recEl.querySelectorAll(".action-text").forEach(function (actionEl) {
-        actions.push(actionEl.value);
-      });
-      const igps = [];
-      recEl.querySelectorAll(".igp-choice:checked").forEach(function (input) {
-        igps.push(input.value);
-      });
-      const previousRisk = risks[next.length];
-      const previousRec = previousRisk && previousRisk.recommendations[recommendations.length];
-      recommendations.push({
-        detail: recEl.querySelector(".rec-text").value,
-        actions: actions.length ? actions : [""],
-        igps: CAF_1025 ? igps : ((previousRec && previousRec.igps) || [])
-      });
+  list.querySelectorAll(".recommendation-item").forEach(function (recEl, index) {
+    const igps = [];
+    recEl.querySelectorAll(".igp-choice:checked").forEach(function (input) {
+      igps.push(input.value);
+    });
+    const previous = recommendations[index];
+    const details = [];
+    recEl.querySelectorAll(".rec-text").forEach(function (textarea) {
+      details.push(textarea.value);
     });
     next.push({
-      risk: riskEl.querySelector(".risk-text").value,
-      recommendations: recommendations.length ? recommendations : [blankRecommendation()]
+      risk: recEl.querySelector(".risk-text").value,
+      details: details.length ? details : blankDetails(),
+      igps: CAF_1025 ? igps : ((previous && previous.igps) || [])
     });
   });
-  if (next.length) risks = next;
-}
-
-function riskOptionLabel(risk, index) {
-  const text = String(risk.risk || "").trim().replace(/\s+/g, " ");
-  const excerpt = text ? text.slice(0, 48) : "No description yet";
-  return "Risk " + (index + 1) + " – " + excerpt;
+  if (next.length) recommendations = next;
 }
 
 function characterCountField(options) {
@@ -361,121 +397,121 @@ function cardAction(action, dataAttributes, visibleText, hiddenText) {
     "</ul>";
 }
 
-function render(focusSelector) {
-  list.innerHTML = risks.map(function (risk, riskIndex) {
-    const riskNumber = riskIndex + 1;
-    const recommendations = risk.recommendations.map(function (rec, recIndex) {
-      const recNumber = recIndex + 1;
-      const actions = rec.actions.map(function (action, actionIndex) {
-        const actionNumber = actionIndex + 1;
-        const actionId = "action-" + riskIndex + "-" + recIndex + "-" + actionIndex;
-        const removeAction = rec.actions.length > 1
-          ? '<dd class="govuk-summary-list__actions">' +
-              '<a class="govuk-link govuk-link--no-visited-state" href="#" data-action="remove-action" data-risk="' + riskIndex + '" data-rec="' + recIndex + '" data-action-index="' + actionIndex + '">' +
-                "Remove" +
-                '<span class="govuk-visually-hidden"> action ' + actionNumber + " for recommendation " + recNumber + ", risk " + riskNumber + "</span>" +
-              "</a>" +
-            "</dd>"
-          : "";
-        return '' +
-          '<div class="govuk-summary-list__row action-item">' +
-            '<dt class="govuk-summary-list__key">' +
-              '<label class="govuk-label govuk-!-margin-bottom-0" for="' + actionId + '">' +
-                "Action " + actionNumber +
-                '<span class="govuk-visually-hidden"> for recommendation ' + recNumber + ", risk " + riskNumber + "</span>" +
-              "</label>" +
-            "</dt>" +
-            removeAction +
-            '<dd class="govuk-summary-list__value">' +
-              characterCountField({
-                id: actionId,
-                name: actionId,
-                value: action,
-                rows: 5,
-                maxWords: ACTION_WORD_LIMIT,
-                limitText: "1,500 words",
-                textareaClass: "action-text"
-              }) +
-            "</dd>" +
-          "</div>";
-      }).join("");
+function detailLabelText(recNumber, detailNumber, detailsCount) {
+  if (detailsCount > 1) {
+    return "Recommendation details " + detailNumber + " for recommendation " + recNumber;
+  }
+  return "Recommendation details for recommendation " + recNumber;
+}
 
-      const otherRisks = risks.map(function (otherRisk, otherIndex) {
-        if (otherIndex === riskIndex) return "";
-        return '<option value="' + otherIndex + '">' + escapeHtml(riskOptionLabel(otherRisk, otherIndex)) + "</option>";
-      }).join("");
+function clipboardActionsHtml(recIndex, detailIndex, actionContext) {
+  return '' +
+    '<div class="app-clipboard-actions">' +
+      '<button type="button" class="govuk-link govuk-link--no-visited-state" data-action="copy-clipboard" data-rec="' + recIndex + '" data-detail="' + detailIndex + '">' +
+        COPY_CLIPBOARD_ICON +
+        '<span class="app-clipboard-action__label">Copy</span>' +
+        '<span class="govuk-visually-hidden">' + actionContext + "</span>" +
+      "</button>" +
+      '<span class="app-clipboard-actions__divider" aria-hidden="true"></span>' +
+      '<button type="button" class="govuk-link govuk-link--no-visited-state" data-action="paste-clipboard" data-rec="' + recIndex + '" data-detail="' + detailIndex + '">' +
+        PASTE_CLIPBOARD_ICON +
+        '<span class="app-clipboard-action__label">Paste</span>' +
+        '<span class="govuk-visually-hidden">' + actionContext + "</span>" +
+      "</button>" +
+    "</div>";
+}
 
-      const removeRec = risk.recommendations.length > 1
-        ? cardAction(
-          "remove-rec",
-          'data-risk="' + riskIndex + '" data-rec="' + recIndex + '"',
-          "Remove recommendation",
-          recNumber + " for risk " + riskNumber
-        )
-        : "";
-      const recId = "rec-" + riskIndex + "-" + recIndex;
+function placeClipboardActions() {
+  list.querySelectorAll(".app-detail-row").forEach(function (row) {
+    const recEl = row.closest(".recommendation-item");
+    if (!recEl) return;
+    const recIndex = Number(recEl.dataset.recIndex);
+    const detailIndex = Number(row.dataset.detailIndex);
+    const detailId = "rec-" + recIndex + "-" + detailIndex;
+    const textarea = document.getElementById(detailId);
+    if (!textarea) return;
+    const formGroup = textarea.closest(".govuk-character-count");
+    if (!formGroup) return;
+    const status = formGroup.querySelector(".govuk-character-count__status");
+    if (!status || status.closest(".app-character-count-toolbar")) return;
 
-      return '' +
-        '<div class="govuk-summary-card recommendation-item" data-rec-index="' + recIndex + '">' +
-          '<div class="govuk-summary-card__title-wrapper">' +
-            '<h3 class="govuk-summary-card__title">Recommendation ' + recNumber + "</h3>" +
-            removeRec +
-          "</div>" +
-          '<div class="govuk-summary-card__content">' +
-            '<dl class="govuk-summary-list app-entry-list">' +
-              '<div class="govuk-summary-list__row">' +
-                '<dt class="govuk-summary-list__key">' +
-                  '<label class="govuk-label govuk-!-margin-bottom-0" for="' + recId + '">' +
-                    "Recommendation details" +
-                    '<span class="govuk-visually-hidden"> for recommendation ' + recNumber + ", risk " + riskNumber + "</span>" +
-                  "</label>" +
-                "</dt>" +
-                '<dd class="govuk-summary-list__value">' +
-                  characterCountField({
-                    id: recId,
-                    name: recId,
-                    value: rec.detail,
-                    rows: 5,
-                    maxWords: 750,
-                    limitText: "750 words",
-                    textareaClass: "rec-text",
-                    hintId: recId + "-hint",
-                    hint: "If appropriate, you should use language from the relevant IGP(s)."
-                  }) +
-                "</dd>" +
-              "</div>" +
-            "</dl>" +
-            (CAF_1025 ? igpCheckboxes(riskIndex, recIndex, rec.igps || []) : "") +
-            '<h4 class="govuk-heading-s govuk-!-margin-bottom-2">Actions</h4>' +
-            '<dl class="govuk-summary-list action-list">' +
-              actions +
-            "</dl>" +
-            '<button type="button" class="govuk-button govuk-button--secondary" data-action="add-action" data-risk="' + riskIndex + '" data-rec="' + recIndex + '">Add another action</button>' +
-            '<div class="govuk-form-group govuk-!-margin-top-2">' +
-              '<label class="govuk-label" for="copy-' + riskIndex + '-' + recIndex + '">Copy this recommendation to</label>' +
-              '<div class="govuk-hint">' + (CAF_1025 ? "This copies the recommendation, its actions and the selected IGP statements." : "This copies the recommendation and its actions.") + "</div>" +
-              '<select class="govuk-select copy-target" id="copy-' + riskIndex + '-' + recIndex + '" data-risk="' + riskIndex + '" data-rec="' + recIndex + '">' +
-                '<option value="">Select a risk</option>' +
-                '<option value="new">A new risk</option>' +
-                otherRisks +
-              "</select>" +
-              '<p class="govuk-error-message copy-error" hidden>Select a risk to copy this recommendation to</p>' +
-            "</div>" +
-            '<a class="govuk-link govuk-link--no-visited-state" href="#" data-action="copy-rec" data-risk="' + riskIndex + '" data-rec="' + recIndex + '">Copy recommendation</a>' +
-          "</div>" +
-        "</div>";
-    }).join("");
+    const detailsCount = recEl.querySelectorAll(".app-detail-row").length;
+    const actionContext = " " + detailLabelText(recIndex + 1, detailIndex + 1, detailsCount).toLowerCase();
+    const toolbar = document.createElement("div");
+    toolbar.className = "app-character-count-toolbar";
+    status.parentNode.insertBefore(toolbar, status);
+    toolbar.appendChild(status);
+    toolbar.insertAdjacentHTML("beforeend", clipboardActionsHtml(recIndex, detailIndex, actionContext));
+  });
+}
 
-    const removeRisk = risks.length > 1
-      ? cardAction("remove-risk", 'data-risk="' + riskIndex + '"', "Remove risk", String(riskNumber))
+function detailRowsHtml(rec, recIndex) {
+  const recNumber = recIndex + 1;
+  const details = Array.isArray(rec.details) && rec.details.length ? rec.details : blankDetails();
+  const detailsCount = details.length;
+  return details.map(function (detail, detailIndex) {
+    const detailId = "rec-" + recIndex + "-" + detailIndex;
+    const detailNumber = detailIndex + 1;
+    const visibleLabel = detailsCount > 1
+      ? "Recommendation details " + detailNumber
+      : "Recommendation details";
+    const accessibleContext = " for recommendation " + recNumber;
+    const actionContext = " " + detailLabelText(recNumber, detailNumber, detailsCount).toLowerCase();
+    const statusId = "clipboard-status-" + recIndex + "-" + detailIndex;
+    const removeDetail = detailsCount > 1
+      ? '<dd class="govuk-summary-list__actions">' +
+          '<a class="govuk-link govuk-link--no-visited-state" href="#" data-action="remove-detail" data-rec="' + recIndex + '" data-detail="' + detailIndex + '">' +
+            "Remove" +
+            '<span class="govuk-visually-hidden">' + actionContext + "</span>" +
+          "</a>" +
+        "</dd>"
       : "";
-    const riskId = "risk-" + riskIndex;
 
     return '' +
-      '<div class="govuk-summary-card risk-item" data-risk-index="' + riskIndex + '">' +
+      '<div class="govuk-summary-list__row app-detail-row" data-detail-index="' + detailIndex + '">' +
+        '<dt class="govuk-summary-list__key">' +
+          '<label class="govuk-label govuk-!-margin-bottom-0" for="' + detailId + '">' +
+            visibleLabel +
+            '<span class="govuk-visually-hidden">' + accessibleContext + "</span>" +
+          "</label>" +
+        "</dt>" +
+        removeDetail +
+        '<dd class="govuk-summary-list__value">' +
+          characterCountField({
+            id: detailId,
+            name: detailId,
+            value: detail,
+            rows: 5,
+            maxWords: 750,
+            limitText: "750 words",
+            textareaClass: "rec-text",
+            hintId: detailId + "-hint",
+            hint: "If appropriate, you should use language from the relevant IGP(s)."
+          }) +
+          '<p class="govuk-visually-hidden" aria-live="polite" id="' + statusId + '"></p>' +
+        "</dd>" +
+      "</div>";
+  }).join("");
+}
+
+function render(focusSelector) {
+  list.innerHTML = recommendations.map(function (rec, recIndex) {
+    const recNumber = recIndex + 1;
+    const removeRec = recommendations.length > 1
+      ? cardAction(
+        "remove-rec",
+        'data-rec="' + recIndex + '"',
+        "Remove",
+        "recommendation " + recNumber
+      )
+      : "";
+    const riskId = "risk-" + recIndex;
+
+    return '' +
+      '<div class="govuk-summary-card recommendation-item" data-rec-index="' + recIndex + '">' +
         '<div class="govuk-summary-card__title-wrapper">' +
-          '<h2 class="govuk-summary-card__title">Risk ' + riskNumber + "</h2>" +
-          removeRisk +
+          '<h2 class="govuk-summary-card__title">Recommendation ' + recNumber + "</h2>" +
+          removeRec +
         "</div>" +
         '<div class="govuk-summary-card__content">' +
           '<dl class="govuk-summary-list app-entry-list">' +
@@ -483,14 +519,14 @@ function render(focusSelector) {
               '<dt class="govuk-summary-list__key">' +
                 '<label class="govuk-label govuk-!-margin-bottom-0" for="' + riskId + '">' +
                   "Risk" +
-                  '<span class="govuk-visually-hidden"> ' + riskNumber + "</span>" +
+                  '<span class="govuk-visually-hidden"> for recommendation ' + recNumber + "</span>" +
                 "</label>" +
               "</dt>" +
               '<dd class="govuk-summary-list__value">' +
                 characterCountField({
                   id: riskId,
                   name: riskId,
-                  value: risk.risk,
+                  value: rec.risk,
                   rows: 3,
                   maxWords: 250,
                   limitText: "250 words",
@@ -498,9 +534,13 @@ function render(focusSelector) {
                 }) +
               "</dd>" +
             "</div>" +
+            detailRowsHtml(rec, recIndex) +
           "</dl>" +
-          recommendations +
-          '<button type="button" class="govuk-button govuk-button--secondary" data-action="add-rec" data-risk="' + riskIndex + '">Add another recommendation</button>' +
+          '<hr class="govuk-section-break govuk-section-break--visible govuk-section-break--l">' +
+          '<button class="govuk-button govuk-button--secondary app-add-detail" type="button" data-action="add-detail" data-rec="' + recIndex + '">' +
+            "Add another recommendation details" +
+          "</button>" +
+          (CAF_1025 ? igpCheckboxes(recIndex, rec.igps || []) : "") +
         "</div>" +
       "</div>";
   }).join("");
@@ -509,28 +549,23 @@ function render(focusSelector) {
     window.GOVUKFrontend.initAll({ scope: list });
   }
 
+  placeClipboardActions();
+
   if (focusSelector) {
     const focusTarget = list.querySelector(focusSelector);
     if (focusTarget) focusTarget.focus();
   }
 }
 
-function igpLabel(value) {
-  for (let index = 0; index < IGP_STATEMENTS.length; index++) {
-    if (IGP_STATEMENTS[index].value === value) return IGP_STATEMENTS[index].label;
-  }
-  return value;
-}
-
-function igpCheckboxes(riskIndex, recIndex, selected) {
-  const hintId = "igp-" + riskIndex + "-" + recIndex + "-hint";
+function igpCheckboxes(recIndex, selected) {
+  const hintId = "igp-" + recIndex + "-hint";
   const selectedValues = selected || [];
   const items = IGP_STATEMENTS.map(function (statement) {
-    const id = "igp-" + riskIndex + "-" + recIndex + "-" + statement.value;
+    const id = "igp-" + recIndex + "-" + statement.value;
     const checked = selectedValues.indexOf(statement.value) !== -1 ? " checked" : "";
     return '' +
       '<div class="govuk-checkboxes__item">' +
-        '<input class="govuk-checkboxes__input igp-choice" id="' + id + '" name="igp-' + riskIndex + '-' + recIndex + '" type="checkbox" value="' + statement.value + '" aria-describedby="' + id + '-hint"' + checked + '>' +
+        '<input class="govuk-checkboxes__input igp-choice" id="' + id + '" name="igp-' + recIndex + '" type="checkbox" value="' + statement.value + '" aria-describedby="' + id + '-hint"' + checked + '>' +
         '<label class="govuk-label govuk-checkboxes__label" for="' + id + '">[' + escapeHtml(statement.label) + "]</label>" +
         '<div id="' + id + '-hint" class="govuk-hint govuk-checkboxes__hint">[' + escapeHtml(statement.text) + "]</div>" +
       "</div>";
@@ -547,135 +582,149 @@ function igpCheckboxes(riskIndex, recIndex, selected) {
     "</div>";
 }
 
-function cloneRecommendation(rec) {
-  return {
-    detail: rec.detail,
-    actions: rec.actions.slice(),
-    igps: (rec.igps || []).slice()
-  };
+function setClipboardStatus(recIndex, detailIndex, message) {
+  const status = document.getElementById("clipboard-status-" + recIndex + "-" + detailIndex);
+  if (status) status.textContent = message || "";
+}
+
+function writeRecommendationClipboard(text) {
+  sessionStorage.setItem(CLIPBOARD_KEY, text);
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    return navigator.clipboard.writeText(text).catch(function () {
+      return undefined;
+    });
+  }
+  return Promise.resolve();
+}
+
+function readRecommendationClipboard() {
+  const stored = sessionStorage.getItem(CLIPBOARD_KEY);
+  if (stored !== null && stored !== undefined) {
+    return Promise.resolve(stored);
+  }
+  if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+    return navigator.clipboard.readText().catch(function () {
+      return "";
+    });
+  }
+  return Promise.resolve("");
+}
+
+function confirmCopyButton(button) {
+  const visibleLabel = button.querySelector(".app-clipboard-action__label");
+  if (!visibleLabel) return;
+  const original = visibleLabel.textContent;
+  visibleLabel.textContent = "Copied";
+  window.setTimeout(function () {
+    visibleLabel.textContent = original;
+  }, CLIPBOARD_CONFIRM_MS);
 }
 
 function persistable(items) {
-  return items.map(function (risk) {
-    const recommendations = risk.recommendations.map(function (rec) {
-      return {
-        detail: rec.detail,
-        actions: rec.actions.map(function (action) { return action.trim(); }).filter(Boolean),
-        igps: rec.igps || []
-      };
-    }).filter(function (rec) {
-      return rec.detail.trim() || rec.actions.length;
-    });
+  return items.map(function (rec) {
     return {
-      risk: risk.risk,
-      recommendations: recommendations
+      risk: rec.risk,
+      details: Array.isArray(rec.details) && rec.details.length ? rec.details : blankDetails(),
+      igps: rec.igps || []
     };
-  }).filter(function (risk) {
-    return risk.risk.trim() || risk.recommendations.length;
+  }).filter(function (rec) {
+    return String(rec.risk || "").trim() || hasAnyDetailText(rec.details);
   });
 }
-
-list.addEventListener("change", function (event) {
-  if (!event.target.classList.contains("copy-target")) return;
-  const error = event.target.parentElement.querySelector(".copy-error");
-  if (error) error.hidden = true;
-});
 
 list.addEventListener("click", function (event) {
   const button = event.target.closest("[data-action]");
   if (!button) return;
   event.preventDefault();
-  readForm();
 
-  const riskIndex = Number(button.dataset.risk);
   const recIndex = Number(button.dataset.rec);
-  const actionIndex = Number(button.dataset.actionIndex);
+  const detailIndex = Number(button.dataset.detail);
+
+  if (button.dataset.action === "copy-clipboard") {
+    const textarea = document.getElementById("rec-" + recIndex + "-" + detailIndex);
+    const text = textarea ? textarea.value : "";
+    writeRecommendationClipboard(text).then(function () {
+      confirmCopyButton(button);
+      setClipboardStatus(
+        recIndex,
+        detailIndex,
+        String(text).trim()
+          ? "Recommendation details copied to clipboard"
+          : "Empty recommendation details copied to clipboard"
+      );
+      window.setTimeout(function () {
+        setClipboardStatus(recIndex, detailIndex, "");
+      }, CLIPBOARD_CONFIRM_MS);
+    });
+    return;
+  }
+
+  if (button.dataset.action === "paste-clipboard") {
+    readRecommendationClipboard().then(function (text) {
+      if (!String(text || "").trim()) {
+        setClipboardStatus(recIndex, detailIndex, "Nothing to paste. Copy recommendation details first.");
+        window.setTimeout(function () {
+          setClipboardStatus(recIndex, detailIndex, "");
+        }, CLIPBOARD_CONFIRM_MS);
+        return;
+      }
+      const textarea = document.getElementById("rec-" + recIndex + "-" + detailIndex);
+      if (textarea) {
+        textarea.value = text;
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+        textarea.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true }));
+        textarea.focus();
+      }
+      setClipboardStatus(recIndex, detailIndex, "Pasted recommendation details from clipboard");
+      window.setTimeout(function () {
+        setClipboardStatus(recIndex, detailIndex, "");
+      }, CLIPBOARD_CONFIRM_MS);
+    });
+    return;
+  }
+
+  readForm();
   let focusSelector = "";
 
-  if (button.dataset.action === "add-action") {
-    const actions = risks[riskIndex].recommendations[recIndex].actions;
-    actions.push(unusedMock(MOCK_ACTIONS, actions));
-    const nextIndex = actions.length - 1;
-    focusSelector = "#action-" + riskIndex + "-" + recIndex + "-" + nextIndex;
-  }
-
-  if (button.dataset.action === "remove-action") {
-    const actions = risks[riskIndex].recommendations[recIndex].actions;
-    if (actions.length > 1) {
-      actions.splice(actionIndex, 1);
-      const nextIndex = Math.min(actionIndex, actions.length - 1);
-      focusSelector = "#action-" + riskIndex + "-" + recIndex + "-" + nextIndex;
-    }
-  }
-
-  if (button.dataset.action === "add-rec") {
-    const recommendations = risks[riskIndex].recommendations;
-    const usedDetails = recommendations.map(function (rec) { return rec.detail; });
-    const usedActions = [];
-    recommendations.forEach(function (rec) {
-      rec.actions.forEach(function (action) { usedActions.push(action); });
-    });
-    recommendations.push(sampleRecommendation(usedDetails, usedActions));
-    const nextIndex = recommendations.length - 1;
-    focusSelector = "#rec-" + riskIndex + "-" + nextIndex;
-  }
-
   if (button.dataset.action === "remove-rec") {
-    const recommendations = risks[riskIndex].recommendations;
     if (recommendations.length > 1) {
       recommendations.splice(recIndex, 1);
       const nextIndex = Math.min(recIndex, recommendations.length - 1);
-      focusSelector = "#rec-" + riskIndex + "-" + nextIndex;
-    }
-  }
-
-  if (button.dataset.action === "remove-risk") {
-    if (risks.length > 1) {
-      risks.splice(riskIndex, 1);
-      const nextIndex = Math.min(riskIndex, risks.length - 1);
       focusSelector = "#risk-" + nextIndex;
     }
   }
 
-  if (button.dataset.action === "copy-rec") {
-    const select = document.getElementById("copy-" + riskIndex + "-" + recIndex);
-    const error = select.parentElement.querySelector(".copy-error");
-    if (!select.value) {
-      error.hidden = false;
-      select.focus();
-      return;
+  if (button.dataset.action === "add-detail") {
+    if (!Array.isArray(recommendations[recIndex].details)) {
+      recommendations[recIndex].details = blankDetails();
     }
-    const copy = cloneRecommendation(risks[riskIndex].recommendations[recIndex]);
-    if (select.value === "new") {
-      const created = blankRisk();
-      created.recommendations = [copy];
-      risks.push(created);
-      focusSelector = "#risk-" + (risks.length - 1);
-    } else {
-      const targetIndex = Number(select.value);
-      risks[targetIndex].recommendations.push(copy);
-      const nextIndex = risks[targetIndex].recommendations.length - 1;
-      focusSelector = "#rec-" + targetIndex + "-" + nextIndex;
+    recommendations[recIndex].details.push("");
+    focusSelector = "#rec-" + recIndex + "-" + (recommendations[recIndex].details.length - 1);
+  }
+
+  if (button.dataset.action === "remove-detail") {
+    const details = recommendations[recIndex].details;
+    if (Array.isArray(details) && details.length > 1) {
+      details.splice(detailIndex, 1);
+      const nextDetail = Math.min(detailIndex, details.length - 1);
+      focusSelector = "#rec-" + recIndex + "-" + nextDetail;
     }
   }
 
   render(focusSelector);
 });
 
-addRiskBtn.addEventListener("click", function () {
+addRecBtn.addEventListener("click", function () {
   readForm();
-  risks.push(sampleRisk(risks));
-  render("#risk-" + (risks.length - 1));
+  recommendations.push(blankRecommendation());
+  render("#risk-" + (recommendations.length - 1));
 });
 
 document.getElementById("rec-form").addEventListener("submit", function () {
   readForm();
-  const saved = persistable(risks);
-  const count = saved.reduce(function (sum, risk) {
-    return sum + risk.recommendations.length;
-  }, 0);
+  const saved = persistable(recommendations);
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-  sessionStorage.setItem(COUNT_KEY, String(count));
+  sessionStorage.setItem(COUNT_KEY, String(saved.length));
 });
 
 render();
@@ -699,7 +748,7 @@ function fieldCount(selector) {
 function scrollDemoCard(selector) {
   const target = document.querySelector(selector);
   if (!target) return;
-  const card = target.closest(".risk-item") || target;
+  const card = target.closest(".recommendation-item") || target;
   card.scrollIntoView({ block: "start", behavior: "smooth" });
 }
 
@@ -727,84 +776,68 @@ function playDemo() {
     demoTimer = null;
   }
 
-  risks = [blankRisk()];
+  recommendations = [blankRecommendation()];
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
 
   const steps = [
     function () {
-      setDemoField("#risk-0", "Legacy and integration assets are not fully inventoried or owned.");
-      setDemoField("#rec-0-0", "Complete the inventory for legacy and integration assets and assign an accountable owner, with a review at least every 12 months.");
-      setDemoField("#action-0-0-0", "Name an owner for each legacy system and record them in the asset inventory.");
-      showDemoStatus("Risk 1 is a summary card. Character count: " + fieldCount("#risk-0") + ". Recommendation: " + fieldCount("#rec-0-0") + ". Action: " + fieldCount("#action-0-0-0") + ".");
+      setDemoField("#risk-0", MOCK_RISKS[0]);
+      setDemoField("#rec-0-0", MOCK_DETAILS[0]);
+      showDemoStatus("Recommendation 1 is a summary card with Risk and Recommendation details. Character count: " + fieldCount("#risk-0") + ". Details: " + fieldCount("#rec-0-0") + ".");
     },
     function () {
-      showDemoStatus("Add another action adds a row to the Actions summary list on this recommendation card.");
-      clickDemoControl('[data-risk="0"][data-rec="0"][data-action="add-action"]');
-      setDemoField("#action-0-0-1", "Set a 12-month review date and report overdue reviews to the GovAssure lead.");
-    },
-    function () {
-      showDemoStatus("Add another recommendation adds a second recommendation card to Risk 1.");
-      clickDemoControl('[data-risk="0"][data-action="add-rec"]');
+      showDemoStatus("Add another recommendation details adds a second details field under the same risk.");
+      clickDemoControl('[data-rec="0"][data-action="add-detail"]');
       setDemoField("#rec-0-1", "Include integration middleware in the same inventory and ownership model.");
-      setDemoField("#action-0-1-0", "Add middleware assets to the inventory and assign the same review cadence.");
-    },
-    function () {
-      showDemoStatus("Copy recommendation, with no risk selected, shows an error on the recommendation card.");
-      clickDemoControl('[data-risk="0"][data-rec="0"][data-action="copy-rec"]');
-    },
-    function () {
-      showDemoStatus("That recommendation and both actions are copied onto a new risk card.");
-      document.querySelector("#copy-0-0").value = "new";
-      document.querySelector("#copy-0-0").dispatchEvent(new Event("change", { bubbles: true }));
-      clickDemoControl('[data-risk="0"][data-rec="0"][data-action="copy-rec"]');
-      scrollDemoCard("#risk-1");
-    },
-    function () {
-      showDemoStatus("Add another risk adds a third risk card.");
-      clickDemoControl("#add-risk-btn");
-      setDemoField("#risk-2", "Supplier-managed assets have no named owner in the organisation.");
-      scrollDemoCard("#risk-2");
-    },
-    function () {
-      showDemoStatus("Remove risk, on the right of the risk card, removes that card.");
-      clickDemoControl('[data-risk="2"][data-action="remove-risk"]');
-    },
-    function () {
-      showDemoStatus("Remove recommendation, on the right of the recommendation card, removes that card and its actions.");
-      clickDemoControl('[data-risk="0"][data-rec="1"][data-action="remove-rec"]');
-    },
-    function () {
-      showDemoStatus("Remove, on the right of the action row, removes that action.");
-      clickDemoControl('[data-risk="1"][data-rec="0"][data-action-index="1"][data-action="remove-action"]');
-      scrollDemoCard("#action-1-0-0");
-    },
-    function () {
-      const action = document.querySelector("#action-0-0-0");
-      action.value = new Array(1501).fill("word").join(" ");
-      action.dispatchEvent(new Event("input", { bubbles: true }));
-      action.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true }));
-      const status = action.parentElement.querySelector(".govuk-character-count__status");
-      if (status) status.scrollIntoView({ block: "center", behavior: "smooth" });
-      showDemoStatus("The action character count says: " + fieldCount("#action-0-0-0") + ".");
-    },
-    function () {
-      setDemoField("#action-0-0-0", "Name an owner for each legacy system and record them in the asset inventory.");
-      showDemoStatus("The action is back within 1,500 words. Character count: " + fieldCount("#action-0-0-0") + ".");
-    },
-    function () {
-      showDemoStatus("The same recommendation is copied onto the first risk card.");
-      document.querySelector("#copy-1-0").value = "0";
-      document.querySelector("#copy-1-0").dispatchEvent(new Event("change", { bubbles: true }));
-      clickDemoControl('[data-risk="1"][data-rec="0"][data-action="copy-rec"]');
       scrollDemoCard("#rec-0-1");
     },
     function () {
-      showDemoStatus("Remove recommendation removes that copied card.");
-      clickDemoControl('[data-risk="0"][data-rec="1"][data-action="remove-rec"]');
+      showDemoStatus("Add another recommendation adds a second recommendation card. Repeat the risk if both address the same risk.");
+      clickDemoControl("#add-rec-btn");
+      setDemoField("#risk-1", MOCK_RISKS[0]);
+      setDemoField("#rec-1-0", MOCK_DETAILS[1]);
+      scrollDemoCard("#risk-1");
     },
     function () {
-      showDemoStatus("Demo finished. Risk 1 has one recommendation and two actions. Risk 2 has the copied recommendation and one action.");
+      showDemoStatus("Copy stores recommendation details. The control briefly shows Copied.");
+      clickDemoControl('[data-rec="0"][data-detail="0"][data-action="copy-clipboard"]');
+    },
+    function () {
+      showDemoStatus("Add another recommendation for a different risk.");
+      clickDemoControl("#add-rec-btn");
+      setDemoField("#risk-2", MOCK_RISKS[1]);
+      scrollDemoCard("#risk-2");
+    },
+    function () {
+      showDemoStatus("Paste puts the stored recommendation details into another field.");
+      clickDemoControl('[data-rec="2"][data-detail="0"][data-action="paste-clipboard"]');
+      scrollDemoCard("#rec-2-0");
+    },
+    function () {
+      showDemoStatus("Remove, on the right of the recommendation card, removes that recommendation.");
+      clickDemoControl('[data-rec="2"][data-action="remove-rec"]');
+    },
+    function () {
+      const rec = document.querySelector("#rec-0-0");
+      rec.value = new Array(751).fill("word").join(" ");
+      rec.dispatchEvent(new Event("input", { bubbles: true }));
+      rec.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true }));
+      const status = rec.parentElement.querySelector(".govuk-character-count__status");
+      if (status) status.scrollIntoView({ block: "center", behavior: "smooth" });
+      showDemoStatus("The recommendation character count says: " + fieldCount("#rec-0-0") + ".");
+    },
+    function () {
+      setDemoField("#rec-0-0", MOCK_DETAILS[0]);
+      showDemoStatus("The recommendation is back within 750 words. Character count: " + fieldCount("#rec-0-0") + ".");
+    },
+    function () {
+      showDemoStatus("Paste with an empty buffer announces that there is nothing to paste.");
+      sessionStorage.setItem(CLIPBOARD_KEY, "");
+      clickDemoControl('[data-rec="0"][data-detail="0"][data-action="paste-clipboard"]');
+    },
+    function () {
+      showDemoStatus("Demo finished. Each recommendation card has one Risk and one or more Recommendation details. Copy and Paste sit on the word-count status row for each details field.");
       scrollDemoCard("#risk-0");
     }
   ];

@@ -18,14 +18,14 @@ const VERSION_META = {
   '1-0': {
     label: 'Version 1.0',
     shortLabel: 'v1.0',
-    lastUpdated: '12 December 2026',
+    lastUpdated: '14 December 2026',
     status: 'Current',
     description: 'Previous version from before November 2026.'
   },
   '2-0': {
     label: 'Version 2.0',
     shortLabel: 'v2.0',
-    lastUpdated: '12 December 2026',
+    lastUpdated: '14 December 2026',
     status: 'Design',
     description: 'Latest version from December 2026 onwards.'
   }
@@ -163,13 +163,13 @@ function versionContents (version) {
       {
         title: 'CAF-1025 recommendations, risks and IGPs',
         href: `${documentationBase(version)}/CAF-1025`,
-        description: 'Link recommendations to one risk and to IGP statements.',
+        description: 'Add IGP checkboxes to each recommendation on the A3.a form.',
         icon: 'document'
       },
       {
         title: 'CAF-1321 recommendations and actions',
         href: `${documentationBase(version)}/CAF-1321`,
-        description: 'Several recommendations on one risk, and several actions on one recommendation.',
+        description: 'Recommendation parent cards with Risk, Recommendation details, and Copy | Paste.',
         icon: 'document'
       }
     ]

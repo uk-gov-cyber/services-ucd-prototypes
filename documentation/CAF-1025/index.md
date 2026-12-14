@@ -2,9 +2,9 @@
 
 Proposal for stage 4 independent review and peer review.
 
-The ticket asks for two changes that belong together. A reviewer can attach several recommendations to one risk. A reviewer can also link each recommendation to the indicator of good practice (IGP) statements it addresses.
+The ticket asks for two changes that belong together. A reviewer records recommendations that each include a risk, and can link each recommendation to the indicator of good practice (IGP) statements it addresses.
 
-[CAF-1321](/documentation/CAF-1321) already lets an independent reviewer put several recommendations, and several actions, on one risk. That pattern is on A3.a only. The small change on this page adds the IGP checkboxes to that A3.a page.
+[CAF-1321](/documentation/CAF-1321) already provides the A3.a recommendation form: each Recommendation is a parent summary card with Risk and one or more Recommendation details as children, plus Copy and Paste on the details word-count row. That pattern is on A3.a only. The small change on this page adds the IGP checkboxes to that A3.a page.
 
 ## As-is
 
@@ -24,9 +24,11 @@ Independent review, A3.a asset management review. The reviewer answers Yes or No
 
 ### Independent review recommendations
 
-Independent review, A3.a add risks and recommendations. The risk is a summary card. Recommendations and actions sit inside it. The only mention of IGPs is the hint "If appropriate, you should use language from the relevant IGP(s)." The reviewer cannot select a statement.
+Independent review, A3.a add risks and recommendations (CAF-1321 without IGP checkboxes). Each recommendation is a summary card with Risk and Recommendation details inside it. The only mention of IGPs is the hint "If appropriate, you should use language from the relevant IGP(s)." The reviewer cannot select a statement.
 
-![Independent review A3.a. Risk 1 contains recommendation 1. The recommendation hint mentions IGPs. There is no list of statements.](caf-1025-review-recommendations.png)
+![Independent review A3.a. Older screenshot: Risk 1 contains recommendation 1. Current CAF-1321 uses Recommendation as the parent card. The recommendation hint mentions IGPs. There is no list of statements.](caf-1025-review-recommendations.png)
+
+The screenshot above is stale relative to CAF-1321: it still shows Risk as the outer card. The live CAF-1321 page uses Recommendation as the parent. Re-capture when convenient.
 
 ### Peer review recommendations
 
@@ -36,17 +38,19 @@ Peer review, A3.a add recommendations. There is no risk field. Each recommendati
 
 ## To-be screenshot
 
-Independent review, A3.a, after the small change. The risk is still typed once. Under each recommendation, the reviewer ticks the IGP statements that recommendation addresses. In this example, Achieved statement 1 and Not achieved statement 1 are selected.
+Independent review, A3.a, after the small change. Each recommendation card still has Risk and Recommendation details (from CAF-1321). Inside that card, the reviewer ticks the IGP statements that recommendation addresses. In this example, Achieved statement 1 and Not achieved statement 1 are selected.
 
-![To-be A3.a page. Recommendation 1 has IGP checkboxes. Achieved statement 1 and Not achieved statement 1 are selected.](caf-1025-to-be-recommendations.png)
+![To-be A3.a page. Older screenshot with Risk as parent and nested Recommendation 1 plus Actions. Current prototype uses Recommendation as the parent card; IGP checkboxes sit inside it. Achieved statement 1 and Not achieved statement 1 are selected.](caf-1025-to-be-recommendations.png)
+
+The to-be screenshot is stale: it still shows Risk wrapping nested recommendations and Actions. The live prototype (CAF-1321 + CAF-1025) uses Recommendation as the parent card, with IGP checkboxes inside that card. Re-capture when convenient.
 
 ## Design
 
-The reviewer types the risk once. They add one or more recommendations under that risk. On each recommendation they tick the IGP statements that recommendation addresses. The options are the statements already shown on the review page for that outcome. They still write the recommendation in their own words.
+Each recommendation is a parent card with its own Risk and Recommendation details (CAF-1321). On each recommendation the reviewer ticks the IGP statements that recommendation addresses. The options are the statements already shown on the review page for that outcome. They still write the recommendation in their own words. If more than one recommendation addresses the same risk, they add another recommendation card and repeat the risk text.
 
 Use the GOV.UK checkboxes component. The legend is "Which IGP statements does this recommendation address?" The hint is "Select all that apply." A recommendation can address more than one statement. A statement can be linked from more than one recommendation. The statements are the ones for that contributing outcome.
 
-Check your answers shows the risk, then each recommendation, then the statements ticked under that recommendation.
+Check your answers lists each recommendation with its risk, each recommendation details field, then the statements ticked under that recommendation.
 
 ## Small change
 
@@ -60,15 +64,15 @@ This does not meet the whole ticket. Peer reviewers still have no risk, and the 
 
 Use the same pattern on every contributing outcome, in independent review and in peer review.
 
-- Independent review already has the risk card on A3.a. Copy that card, the recommendation card and the IGP checkboxes to the other outcomes.
-- Peer review A3.a has no risk field. Give it the same risk card, so several recommendations sit under one risk, and add the IGP checkboxes. The ticket includes peer reviewers. Confirm this with the team before building it, because the current peer review screens do not ask for a risk.
-- Objective A still counts recommendations. Two recommendations on one risk count as 2.
+- Independent review already has the Recommendation parent card on A3.a (Risk + Recommendation details + IGP checkboxes). Copy that pattern to the other outcomes.
+- Peer review A3.a has no risk field. Give it the same Recommendation card pattern (Risk + details + IGP checkboxes). The ticket includes peer reviewers. Confirm this with the team before building it, because the current peer review screens do not ask for a risk.
+- Objective A still counts recommendations. Each recommendation card counts as 1.
 
 ## Large change
 
 Show the same grouping after the review is submitted.
 
-- The independent assurance review report shows the risk once, the recommendations under it, and the IGP statements each recommendation is linked to.
+- The independent assurance review report shows each recommendation with its risk, details, and the IGP statements it is linked to.
 - The peer review report shows the same grouping.
 - A GovAssure lead sees that grouping.
 - Stage 5 targeted improvement plan receives it, so the organisation does not type the link again.
