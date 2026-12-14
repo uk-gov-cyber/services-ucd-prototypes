@@ -1,0 +1,37 @@
+{% set serviceHome = (versionBase or '/webcaf/2-0') + '/landing' %}
+{% set accountHome = (versionBase or '/webcaf/2-0') + '/complete/my-account-dept' %}
+{% set signInHome = (versionBase or '/webcaf/2-0') + '/complete/sign-in' %}
+{% set signOutHome = headerSignOutHref or ((versionBase or '/webcaf/2-0') + '/complete/sign-out') %}
+
+{% if not headerMinimal %}
+<section aria-label="Service information" class="govuk-service-navigation"
+  data-module="govuk-service-navigation">
+  <div class="govuk-width-container">
+    <div class="govuk-service-navigation__container">
+      <span class="govuk-service-navigation__service-name">
+        <a href="{{ serviceHome }}" class="govuk-service-navigation__link">
+          {{ headerServiceName | default('WebCAF') }}
+        </a>
+      </span>
+      <nav aria-label="Menu" class="govuk-service-navigation__wrapper">
+        <button type="button" class="govuk-service-navigation__toggle govuk-js-service-navigation-toggle" aria-controls="navigation" hidden aria-hidden="true">
+          Menu
+        </button>
+        <ul class="govuk-service-navigation__list" id="navigation">
+          <li class="govuk-service-navigation__item">
+            <a class="govuk-service-navigation__link" href="https://www.security.gov.uk/policy-and-guidance/govassure/" target="_blank" rel="noreferrer noopener">Guidance<span class="govuk-visually-hidden"> (opens in new tab)</span><svg class="app-service-navigation__external-link-icon" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10.5 0H6.75v1.5h2.69L3.22 7.72l1.06 1.06 6.22-6.22v2.69H12V0h-1.5zM0 1.5A1.5 1.5 0 0 1 1.5 0H5v1.5H1.5v9h9V7H12v3.5A1.5 1.5 0 0 1 10.5 12h-9A1.5 1.5 0 0 1 0 10.5v-9z"/></svg></a>
+          </li>
+          <li class="govuk-service-navigation__item">
+            <a class="govuk-service-navigation__link" href="{% if headerSignedOut %}{{ signInHome }}{% else %}{{ accountHome }}{% endif %}">My account</a>
+          </li>
+          {% if not headerSignedOut %}
+          <li class="govuk-service-navigation__item">
+            <a class="govuk-service-navigation__link" href="{{ signOutHome }}">Sign out</a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</section>
+{% endif %}

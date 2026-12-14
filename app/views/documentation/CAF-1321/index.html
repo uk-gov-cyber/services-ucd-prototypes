@@ -1,4 +1,5 @@
 {% extends "layouts/main.html" %}
+{% include "documentation/_version-locals.njk" %}
 
 {% set pageName = "CAF-1321 recommendations and actions" %}
 
@@ -11,7 +12,7 @@
     <div class="govuk-grid-column-two-thirds">
       {{ govukBackLink({
         text: "Back",
-        href: "/"
+        href: webcafVersionContentsHref
       }) }}
 
       <span class="govuk-caption-xl">Documentation</span>
@@ -20,7 +21,7 @@
 
       {{ govukButton({
         text: "Open the A3.a page",
-        href: "/webcaf/review/current/task/recommendations/recommendation-a3-a",
+        href: webcafVersionBase ~ "/review/task/recommendations/recommendation-a3-a",
         isStartButton: true
       }) }}
 
@@ -124,7 +125,7 @@
 
       <h2 class="govuk-heading-m">Where</h2>
       <ul class="govuk-list govuk-list--bullet">
-        <li><a class="govuk-link" href="/webcaf/review/current/task/recommendations/recommendation-a3-a">Add risks and recommendations</a></li>
+        <li><a class="govuk-link" href="{{ webcafVersionBase }}/review/task/recommendations/recommendation-a3-a">Add risks and recommendations</a></li>
         <li>Check your answers</li>
       </ul>
     </div>

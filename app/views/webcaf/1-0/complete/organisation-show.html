@@ -1,0 +1,107 @@
+{% extends "layouts/webcaf.html" %}
+{% block pageTitle %}
+My organisation details – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "javascript:window.history.back()"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">My organisation details</h1>
+
+      {{ govukSummaryList({
+        card: {
+          title: {
+            text: "About the organisation"
+          }
+        },
+        rows: [
+          {
+            key: {
+              text: "Name"
+            },
+            value: {
+              text: mock.organisationName
+            }
+          },
+          {
+            key: {
+              text: "Type"
+            },
+            value: {
+              text: data["orgType"] or mock.orgType
+            },
+            actions: {
+              items: [
+                {
+                  href: "org-type",
+                  text: "Change",
+                  visuallyHiddenText: "organisation type",
+                  classes: "govuk-link--no-visited-state"
+                }
+              ]
+            }
+          },
+          {
+            key: {
+              text: "Parent organisation"
+            },
+            value: {
+              text: "-"
+            }
+          }
+        ]
+      }) }}
+
+      {{ govukSummaryList({
+        card: {
+          title: {
+            text: "Additional contact information"
+          },
+          actions: {
+            items: [
+              {
+                href: "org-contact",
+                text: "Change details",
+                classes: "govuk-link--no-visited-state"
+              }
+            ]
+          }
+        },
+        rows: [
+          {
+            key: {
+              text: "Name"
+            },
+            value: {
+              text: data["orgfullName"] or mock.orgfullName
+            }
+          },
+          {
+            key: {
+              text: "Role"
+            },
+            value: {
+              text: data["orgRole"] or mock.orgRole
+            }
+          },
+          {
+            key: {
+              text: "Email address"
+            },
+            value: {
+              text: data["orgEmail"] or mock.orgEmail
+            }
+          }
+        ]
+      }) }}
+    </div>
+  </div>
+{% endblock %}

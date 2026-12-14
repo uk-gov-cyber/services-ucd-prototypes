@@ -1,3 +1,10 @@
+{% if version == '2-0' %}
+  {% include "includes/webcaf-2-0-site-header.njk" %}
+{% else %}
+{% set serviceHome = headerServiceHref or (versionBase + '/caf-738/' if versionBase else '/webcaf/1-0/caf-738/') %}
+{% set accountHome = headerAccountHref or accountHref or ((versionBase or '/webcaf/1-0') + '/complete/my-account-dept') %}
+{% set signInHome = (versionBase or '/webcaf/1-0') + '/complete/sign-in' %}
+{% set signOutHome = headerSignOutHref or ((versionBase or '/webcaf/1-0') + '/complete/sign-out') %}
 <header class="govuk-header app-caf-738-header" role="banner" data-module="govuk-header">
       <div class="govuk-header__container govuk-width-container">
         <div class="govuk-header__logo">
@@ -13,8 +20,9 @@
             </a>
           </div>
         </div>
+        {% if not headerMinimal %}
         <div class="govuk-header__content">
-          <a href="{{ headerServiceHref | default('/webcaf/caf-738/') }}" class="govuk-header__link govuk-header__link--service-name govuk-body govuk-!-font-size-24 govuk-!-margin-0 govuk-!-padding-top-3"><strong>{{ headerServiceName | default('Complete a WebCAF self-assessment') }}</strong></a>
+          <a href="{{ serviceHome }}" class="govuk-header__link govuk-header__link--service-name govuk-body govuk-!-font-size-24 govuk-!-margin-0 govuk-!-padding-top-3"><strong>{{ headerServiceName | default('Complete a WebCAF self-assessment') }}</strong></a>
           <nav aria-label="Menu" class="govuk-header__navigation govuk-!-margin-0 govuk-!-padding-top-0">
             <button type="button" class="govuk-header__menu-button govuk-js-header-toggle" aria-controls="navigation" aria-label="Show or hide menu" aria-expanded="false">Menu</button>
             <ul id="navigation" class="govuk-header__navigation-list" hidden="">
@@ -23,14 +31,14 @@
                   Guidance
                 </a>
               </li>
-              {% if not headerSignedOut %}
               <li class="govuk-header__navigation-item">
-                <a class="govuk-header__link" href="{{ headerAccountHref | default(accountHref) | default('/webcaf/complete/current/sign-in') }}">
+                <a class="govuk-header__link" href="{% if headerSignedOut %}{{ signInHome }}{% else %}{{ accountHome }}{% endif %}">
                   My account
                 </a>
               </li>
+              {% if not headerSignedOut %}
               <li class="govuk-header__navigation-item">
-                <a class="govuk-header__link" href="{{ headerSignOutHref | default('/webcaf/complete/current/sign-in') }}">
+                <a class="govuk-header__link" href="{{ signOutHome }}">
                   Sign out
                 </a>
               </li>
@@ -38,5 +46,7 @@
             </ul>
           </nav>
         </div>
+        {% endif %}
       </div>
     </header>
+{% endif %}

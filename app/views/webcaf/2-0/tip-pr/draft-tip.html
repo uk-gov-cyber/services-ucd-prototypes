@@ -1,0 +1,241 @@
+{% extends "/layouts/tip.html" %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/task-list/macro.njk" import govukTaskList %}
+
+{% block pageTitle %}
+Task list – Draft TIP
+{% endblock %}
+
+{% block beforeContent %}
+{{ govukPhaseBanner({
+  tag: { text: "Prototype", classes: "govuk-tag--blue" },
+  html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/2-0/start/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
+}) }}
+
+{{ govukBreadcrumbs({
+  items: [
+    { text: "My account", href: "/webcaf/2-0/tip-pr/my-account" },
+    { text: "Edit draft TIP" }
+  ]
+}) }}
+
+<div class="proto-admin govuk-!-margin-bottom-6">
+  <p><strong>You have completed 5% of your TIP</strong></p>
+  <div class="progress-inactive">
+    <div class="progress-active" style="width: 5%"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% if priorityTaskComplete %}
+  {% set priorityStatus = {
+    text: "Completed"
+  } %}
+{% else %}
+  {% set priorityStatus = {
+    tag: {
+      text: "Incomplete",
+      classes: "govuk-tag--blue"
+    }
+  } %}
+{% endif %}
+
+{% if otherTaskComplete %}
+  {% set otherStatus = {
+    text: "Completed"
+  } %}
+{% else %}
+  {% set otherStatus = {
+    tag: {
+      text: "Incomplete",
+      classes: "govuk-tag--blue"
+    }
+  } %}
+{% endif %}
+
+{% if checkAnswersComplete %}
+  {% set checkAnswersItem = {
+    title: {
+      text: "Review your actions and get a draft TIP"
+    },
+    href: "/webcaf/2-0/tip-pr/check-answers",
+    status: {
+      text: "Completed"
+    }
+  } %}
+{% elif canStartCheckAnswers %}
+  {% set checkAnswersItem = {
+    title: {
+      text: "Review your actions and get a draft TIP"
+    },
+    href: "/webcaf/2-0/tip-pr/check-answers",
+    status: {
+      tag: {
+        text: "Incomplete",
+        classes: "govuk-tag--blue"
+      }
+    }
+  } %}
+{% else %}
+  {% set checkAnswersItem = {
+    title: {
+      text: "Review your actions and get a draft TIP"
+    },
+    status: {
+      text: "Cannot start yet",
+      classes: "govuk-task-list__status--cannot-start-yet"
+    }
+  } %}
+{% endif %}
+
+{% if submitTaskComplete %}
+  {% set submitItem = {
+    title: {
+      text: "Send your proposed TIP to GovAssure"
+    },
+    href: "/webcaf/2-0/tip-pr/submit-and-download",
+    hint: {
+            html: ""
+          },
+    status: {
+      text: "Completed"
+    }
+  } %}
+
+{% elif tipPendingApproval %}
+  {% set submitItem = {
+    title: {
+      text: "View your submitted TIP"
+    },
+    href: "/webcaf/2-0/tip-pr/confirmation",
+    hint: {
+            html: ""
+          },
+    status: {
+      tag: {
+        text: "Under review",
+        classes: "govuk-tag--pink"
+      }
+    }
+  } %}
+
+{% elif canStartSubmit %}
+  {% set submitItem = {
+    title: {
+      text: "Send your proposed TIP to GovAssure"
+    },
+    href: "/webcaf/2-0/tip-pr/submit-and-download",
+    hint: {
+            html: ""
+          },
+    status: {
+      tag: {
+        text: "Incomplete",
+        classes: "govuk-tag--blue"
+      }
+    }
+  } %}
+
+{% else %}
+  {% set submitItem = {
+    title: {
+      text: "Send your proposed TIP to GovAssure"
+    },
+    hint: {
+            html: ""
+          },
+    status: {
+      text: "Cannot start yet",
+      classes: "govuk-task-list__status--cannot-start-yet"
+    }
+  } %}
+{% endif %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-three-quarters">
+
+    <span class="govuk-caption-l">{{ system.name }} ({{ system.finalReportReference }})</span>
+    <h1 class="govuk-heading-l">Create a Targeted Improvement Plan (TIP)</h1>
+
+    
+<p>You must read all the recommendations. You must add an action for every priority recommendation. If you do not plan to add an action, you must give a reason.
+
+  <div class="govuk-inset-text">
+  Adding actions for other recommendations is optional.
+</div>
+
+<p>As you complete your TIP, you should refer to:
+<ul class="govuk-list govuk-list--bullet">
+  <li>the <a href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-5-create-a-targeted-improvement-plan-tip-peer-review-report" target="_blank">stage 5 guidance (opens in new tab)</a></li>
+  <li>the Cyber Assessment Framework (CAF) - for assessments carried out in 2025 to 2026, WebCAF is based on <a href="https://www.ncsc.gov.uk/files/Cyber%20Assessment%20Framework%20V3.2.pdf" target="_blank">version 3.2 (opens in new tab)</a></li>
+</ul>
+   </p>  
+  
+
+
+  {{ govukWarningText({
+  text: "You must submit your TIP for review by Wednesday 30 September 2026.",
+  iconFallbackText: "Warning"
+}) }}
+
+  
+</p>
+    <h2 class="govuk-heading-m">1. Record TIP actions</h2>
+
+    {{ govukTaskList({
+      idPrefix: "create-tip-actions",
+      items: [
+        {
+          title: {
+            text: "Priority recommendations (" ~ priorityCount ~ ")"
+          },
+          hint: {
+            text: "Read the recommendations for contributing outcomes that did not meet the target Government CAF profile. "
+          },
+          href: priorityTaskHref,
+          status: priorityStatus
+        },
+        {
+          title: {
+            text: "Other recommendations (" ~ otherCount ~ ")"
+          },
+          hint: {
+            text: "Read the recommendations for contributing outcomes that met the target Government CAF profile. "
+          },
+          href: otherTaskHref,
+          status: otherStatus
+        }
+      ]
+    }) }}
+
+    <h2 class="govuk-heading-m govuk-!-margin-top-6">2. Check your responses</h2>
+
+    {{ govukTaskList({
+      idPrefix: "review-tip-answers",
+      items: [ checkAnswersItem ]
+    }) }}
+
+
+
+
+    <h2 class="govuk-heading-m govuk-!-margin-top-6">3. Submit TIP for review</h2>
+
+  {{ govukTaskList({
+    idPrefix: "submit-tip",
+     
+    items: [
+      submitItem
+    ]
+  }) }}
+    
+
+    <p class="govuk-body govuk-!-margin-top-6">
+      <a href="/webcaf/2-0/tip/my-account" class="govuk-link">Return to My account</a>
+    </p>
+
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,12 @@
+{% set genericHome = genericHeaderUrl | default('/') %}
+{% set genericName = genericHeaderServiceName | default('UK Government Security') %}
+<div class="govuk-generic-header">
+  <div class="govuk-generic-header__container govuk-width-container">
+    <div class="govuk-generic-header__logo">
+      <a href="{{ genericHome }}" class="govuk-generic-header__homepage-link">
+        {% include "includes/govuk-logotype-crown.njk" %}
+        <span class="govuk-generic-header__product-name">{{ genericName }}</span>
+      </a>
+    </div>
+  </div>
+</div>

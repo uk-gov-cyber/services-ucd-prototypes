@@ -1,0 +1,78 @@
+{% extends "layouts/caf-738.html" %}
+
+{% set pageName = "Access WebCAF" %}
+{% set versionBase = versionBase or '/webcaf/2-0' %}
+{% set signInHref = versionBase + '/complete/sign-in' %}
+{% set stepByStepHref = versionBase + '/start/' %}
+{% set stage3Href = versionBase + '/start/self-assessment' %}
+{% set stage4Href = versionBase + '/start/have-an-iarr' %}
+{% set stage5Href = versionBase + '/start/tip' %}
+{# Restore default GOV.UK main-wrapper padding-top for this landing page #}
+{% set bodyClasses = (bodyClasses + ' app-webcaf-reset-main-pad') if bodyClasses else 'app-webcaf-reset-main-pad' %}
+
+{% block pageTitle %}
+  {{ pageName }} - GOV.UK
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+      <h1 class="govuk-heading-xl">{{ pageName }}</h1>
+
+      <p class="govuk-body">GovAssure is a 5-stage cyber assurance process used to understand the level of cyber resilience across government.</p>
+      <p class="govuk-body">WebCAF is a digital service that takes your system through the GovAssure process. This service is based on version 4.0 of the <a class="govuk-link" href="https://www.ncsc.gov.uk/files/NCSC-Cyber-Assessment-Framework-4.0.pdf" rel="noreferrer noopener" target="_blank">National Cyber Security Centre's Cyber Assessment Framework (CAF) (opens in new tab)</a>.</p>
+
+      <h2 class="govuk-heading-s">What you can use this service for</h2>
+      <p class="govuk-body">You can use this service to:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>complete a stage 3 self-assessment and view submitted self-assessments</li>
+        <li>view your stage 4 Peer Review or Independent Assurance Review Report (IARR)</li>
+        <li>complete a stage 5 Targeted Improvement Plan (TIP) and view submitted TIPs</li>
+        <li>view your system’s self-assessments from previous years</li>
+        <li>follow a <a class="govuk-link" href="{{ stepByStepHref }}">step by step guide</a> that explains all 5 stages</li>
+      </ul>
+
+      <h2 class="govuk-heading-s">Sign in to a stage</h2>
+      <p class="govuk-body">Authorised WebCAF users can sign directly into:</p>
+      <ul class="govuk-list">
+        <li><a class="govuk-link" href="{{ stage3Href }}">Stage 3</a></li>
+        <li><a class="govuk-link" href="{{ stage4Href }}">Stage 4</a></li>
+        <li><a class="govuk-link" href="{{ stage5Href }}">Stage 5</a></li>
+      </ul>
+
+      <h2 class="govuk-heading-s">Sign in as a reviewer</h2>
+      <p class="govuk-body">If you’re an independent assurance reviewer, use <a class="govuk-link" href="/webcaf/2-0/start/review" rel="noreferrer noopener" target="_blank">Review a WebCAF self-assessment (opens in new tab)</a>.</p>
+      <p class="govuk-body">If you’re a peer reviewer, use <a class="govuk-link" href="/webcaf/2-0/start/peer-review" rel="noreferrer noopener" target="_blank">Peer Review a WebCAF self-assessment (opens in new tab)</a>.</p>
+
+      <h2 class="govuk-heading-s">Before you start</h2>
+      <p class="govuk-body">If you’re a new user, read our <a class="govuk-link" href="{{ stepByStepHref }}">step by step guide</a>. It explains what you must prepare and do offline, and covers all stages of the GovAssure process.</p>
+      <p class="govuk-body">You must also have:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>nominated a GovAssure lead in your organisation</li>
+        <li>created a secure repository for your evidence</li>
+      </ul>
+      <p class="govuk-body">Your GovAssure lead will start the self-assessment for you. After you have completed it, they will send it to us on your behalf.</p>
+
+      <h2 class="govuk-heading-s">Further guidance</h2>
+      <p class="govuk-body">Read the <a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/" rel="noreferrer noopener" target="_blank">GovAssure guidance on security.gov.uk (opens in new tab)</a>.</p>
+
+      {{ govukInsetText({
+        html: '
+          <h2 class="govuk-heading-s">Session timeout warning</h2>
+          <p class="govuk-body">If you are inactive for more than 15 minutes, your session will automatically time out. This is to protect the security of your data.</p>
+          <p class="govuk-body">You will not get a timeout warning, so remember to save draft pages if you want to resume your work later.</p>
+          <p class="govuk-body govuk-!-margin-bottom-0">Unsaved draft pages will not be stored. Pages you have saved will be stored securely in WebCAF.</p>
+        '
+      }) }}
+
+      {{ govukButton({
+        text: "Sign in",
+        href: signInHref,
+        isStartButton: true,
+        classes: "govuk-!-margin-top-2 govuk-!-margin-bottom-8"
+      }) }}
+
+    </div>
+  </div>
+{% endblock %}

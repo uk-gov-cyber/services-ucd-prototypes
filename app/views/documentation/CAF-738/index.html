@@ -1,4 +1,5 @@
 {% extends "layouts/main.html" %}
+{% include "documentation/_version-locals.njk" %}
 
 {% set pageName = "CAF-738 design history" %}
 
@@ -11,29 +12,29 @@
     <div class="govuk-grid-column-two-thirds">
       {{ govukBackLink({
         text: "Back",
-        href: "/"
+        href: webcafVersionContentsHref
       }) }}
 
       <span class="govuk-caption-xl">Documentation</span>
       <h1 class="govuk-heading-xl">CAF-738 design history</h1>
       <p class="govuk-body">WebCAF year 4 start pages. This prototype does not replace the current journeys. The written note is in <span class="govuk-body">documentation/CAF-738/index.md</span>.</p>
-      <p class="govuk-body"><a class="govuk-link" href="/documentation/CAF-655">CAF-655 requirements</a> records what this prototype meets and what is still open.</p>
+      <p class="govuk-body"><a class="govuk-link" href="{{ documentationBaseHref }}/CAF-655">CAF-655 requirements</a> records what this prototype meets and what is still open.</p>
 
       {{ govukButton({
         text: "Open the prototype",
-        href: "/webcaf/caf-738/",
+        href: webcafStartBase ~ "/",
         isStartButton: true
       }) }}
 
       <h2 class="govuk-heading-m">Prototype pages</h2>
       <ul class="govuk-list govuk-list--bullet">
-        <li><a class="govuk-link" href="/webcaf/caf-738/">Home step by step</a></li>
-        <li><a class="govuk-link" href="/webcaf/caf-738/self-assessment">Stage 3 self-assessment</a></li>
-        <li><a class="govuk-link" href="/webcaf/caf-738/have-an-iarr">Stage 4 independent assurance review</a></li>
-        <li><a class="govuk-link" href="/webcaf/caf-738/have-a-peer-review">Stage 4 peer review</a></li>
-        <li><a class="govuk-link" href="/webcaf/caf-738/tip">Stage 5 targeted improvement plan</a></li>
-        <li><a class="govuk-link" href="/webcaf/caf-738/review">Reviewer start page</a></li>
-        <li><a class="govuk-link" href="/webcaf/caf-738/peer-review">Peer reviewer start page</a></li>
+        <li><a class="govuk-link" href="{{ webcafStartBase }}/">Home step by step</a></li>
+        <li><a class="govuk-link" href="{{ webcafStartBase }}/self-assessment">Stage 3 self-assessment</a></li>
+        <li><a class="govuk-link" href="{{ webcafStartBase }}/have-an-iarr">Stage 4 independent assurance review</a></li>
+        <li><a class="govuk-link" href="{{ webcafStartBase }}/have-a-peer-review">Stage 4 peer review</a></li>
+        <li><a class="govuk-link" href="{{ webcafStartBase }}/tip">Stage 5 targeted improvement plan</a></li>
+        <li><a class="govuk-link" href="{{ webcafStartBase }}/review">Reviewer start page</a></li>
+        <li><a class="govuk-link" href="{{ webcafStartBase }}/peer-review">Peer reviewer start page</a></li>
       </ul>
 
       <h2 class="govuk-heading-m">Design System</h2>

@@ -1,4 +1,5 @@
 {% extends "layouts/main.html" %}
+{% include "documentation/_version-locals.njk" %}
 
 {% set pageName = "CAF-655 requirements" %}
 
@@ -11,26 +12,26 @@
     <div class="govuk-grid-column-two-thirds">
       {{ govukBackLink({
         text: "Back",
-        href: "/"
+        href: webcafVersionContentsHref
       }) }}
 
       <span class="govuk-caption-xl">Documentation</span>
       <h1 class="govuk-heading-xl">CAF-655 requirements</h1>
       <p class="govuk-body">The start-page prototype meets the pages and point-of-need guidance that can be built in this repo. It does not meet the live-service definition of done, and the sign-off dates are blank.</p>
-      <p class="govuk-body">The screens are the CAF-738 prototype. The written check is in documentation/CAF-655/index.md. The screen note is in <a class="govuk-link" href="/documentation/CAF-738">CAF-738 documentation</a>.</p>
+      <p class="govuk-body">The screens are the CAF-738 prototype. The written check is in documentation/CAF-655/index.md. The screen note is in <a class="govuk-link" href="{{ documentationBaseHref }}/CAF-738">CAF-738 documentation</a>.</p>
 
       {{ govukButton({
         text: "Open the year 4 start pages",
-        href: "/webcaf/caf-738/",
+        href: webcafStartBase ~ "/",
         isStartButton: true
       }) }}
 
       <h2 class="govuk-heading-m">Met in the prototype</h2>
       <ul class="govuk-list govuk-list--bullet">
-        <li>Pre-journey page at <a class="govuk-link" href="/webcaf/caf-738/">/webcaf/caf-738/</a></li>
-        <li>Stage 3 at <a class="govuk-link" href="/webcaf/caf-738/self-assessment">self-assessment</a></li>
-        <li>Stage 4 at <a class="govuk-link" href="/webcaf/caf-738/have-an-iarr">independent review</a> and <a class="govuk-link" href="/webcaf/caf-738/have-a-peer-review">peer review</a></li>
-        <li>Stage 5 at <a class="govuk-link" href="/webcaf/caf-738/tip">TIP</a></li>
+        <li>Pre-journey page at <a class="govuk-link" href="{{ webcafStartBase }}/">{{ webcafStartBase }}/</a></li>
+        <li>Stage 3 at <a class="govuk-link" href="{{ webcafStartBase }}/self-assessment">self-assessment</a></li>
+        <li>Stage 4 at <a class="govuk-link" href="{{ webcafStartBase }}/have-an-iarr">independent review</a> and <a class="govuk-link" href="{{ webcafStartBase }}/have-a-peer-review">peer review</a></li>
+        <li>Stage 5 at <a class="govuk-link" href="{{ webcafStartBase }}/tip">TIP</a></li>
         <li>Guidance sits in the step-by-step and on each landing page</li>
         <li>Profiles say Basic or Enhanced</li>
         <li>UX and user research sign-off are not required</li>

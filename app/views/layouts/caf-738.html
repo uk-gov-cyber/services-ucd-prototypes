@@ -20,12 +20,14 @@ https://prototype-kit.service.gov.uk/docs/how-to-use-layouts
 {% endblock %}
 
 {% block beforeContent %}
+  {% set startSegment = startJourneySegment or ( 'start' if version == '2-0' else 'caf-738' ) %}
+  {% set feedbackHref = (versionBase or '/webcaf/1-0') + '/' + startSegment + '/feedback' %}
   {{ govukPhaseBanner({
     tag: {
       text: "Prototype",
       classes: "govuk-tag--blue"
     },
-    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/caf-738/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="' + feedbackHref + '" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
   }) }}
 {% endblock %}
 

@@ -1,0 +1,112 @@
+{% extends "/layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+Check system details – GOV.UK Prototype Kit
+{% endblock %}
+ 
+{% block beforeContent %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+  {{ govukPhaseBanner({
+    tag: { text: "Prototype", classes: "govuk-tag--blue" },
+      html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/2-0/start/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
+  }) }}
+
+   {{ govukBackLink({
+    text: "Back",
+    href: "add-system-ca"
+  }) }}
+
+{% endblock  %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds-from-desktop">
+
+      <h1 class="govuk-heading-l">
+        Check your system details
+      </h1>
+
+        {{ govukSummaryList({
+          card: {
+            title: {
+              text: summary.govsysmanual
+            },
+            actions: {
+              items: [
+                {
+                  href: "add-system-ca",
+                  text: "Change",
+                  visuallyHiddenText: "system details"
+                }
+              ]
+            }
+          },
+          rows: [
+            {
+              key: {
+                text: "System name"
+              },
+              value: {
+                text: summary.govsysmanual
+              }
+            },
+            {
+              key: {
+                text: "System description"
+              },
+              value: {
+                text: summary.systype
+              }
+            },
+            {
+              key: {
+                text: "Previous GovAssure assessments"
+              },
+              value: {
+                text: summary.govassureYear
+              }
+            },
+            {
+              key: {
+                text: "System owner"
+              },
+              value: {
+                text: summary.sysowner
+              }
+            },
+            {
+              key: {
+                text: "Hosting and connectivity"
+              },
+              value: {
+                text: summary.hosting
+              }
+            },
+            {
+              key: {
+                text: "Corporate services"
+              },
+              value: {
+                html: summary.corporateServicesHtml
+              }
+            }
+          ]
+        }) }}
+
+        
+      
+ 
+
+      <form action="check-system-save" method="post" novalidate>
+
+        <input type="hidden" id="id_name" name="name" value="{{ summary.govsysmanual }}">
+
+        {{ govukButton({
+          text: "Save and continue"
+        }) }}
+
+      </form>
+
+    </div>
+  </div>
+{% endblock %}

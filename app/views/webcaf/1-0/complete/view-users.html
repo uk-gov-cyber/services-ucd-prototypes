@@ -1,0 +1,56 @@
+{% extends "layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+Manage users – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "javascript:window.history.back()"
+  }) }}
+{% endblock %}
+
+{% block content %}
+
+<form class="form" action="pathMyaccountUser-answer" method="post">
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {% include "webcaf/manage-users-table.njk" %}
+
+ {{ govukRadios({
+          classes: "govuk-radios--inline",
+          name: "pathMyaccountUser",
+          fieldset: {
+            legend: {
+              text: "Add another user?",
+              isPageHeading: false,
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          hint: {
+            text: ""
+          },
+          items: [
+            {
+              value: "yes",
+              text: "Yes",
+              checked: checked("pathMyaccountUser", "yes")
+            },
+            {
+              value: "no",
+              text: "No",
+              checked: checked("pathMyaccountUser", "no") or not data['pathMyaccountUser']
+            }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+
+      </form>
+
+</div>
+</div>
+{% endblock %}

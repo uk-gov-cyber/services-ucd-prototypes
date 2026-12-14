@@ -1,0 +1,173 @@
+// Service navigation — ported from GOV.UK Frontend v5.14+ (not in govuk-frontend 5.12.0)
+$govuk-service-navigation-active-link-border-width: govuk-spacing(1);
+$govuk-service-navigation-background: govuk-colour("light-grey");
+$govuk-service-navigation-border-colour: $govuk-border-colour;
+$govuk-service-navigation-link-colour: #185ea5;
+
+.govuk-service-navigation {
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+  border-bottom-color: $govuk-service-navigation-border-colour;
+  background-color: $govuk-service-navigation-background;
+}
+
+.govuk-service-navigation__container {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+
+  @include govuk-media-query($from: tablet) {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.govuk-service-navigation__item,
+.govuk-service-navigation__service-name {
+  position: relative;
+  margin: govuk-spacing(2) 0;
+  border: 0 solid $govuk-service-navigation-link-colour;
+
+  @include govuk-media-query($from: tablet) {
+    display: inline-block;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding: govuk-spacing(4) 0;
+    line-height: (29 / 19);
+
+    &:not(:last-child) {
+      @include govuk-responsive-margin(6, $direction: right);
+    }
+  }
+}
+
+.govuk-service-navigation__service-name + .govuk-service-navigation__wrapper {
+  .govuk-service-navigation__list:first-child,
+  .govuk-service-navigation__toggle[hidden] + .govuk-service-navigation__list {
+    .govuk-service-navigation__item:first-child {
+      margin-top: 0;
+    }
+  }
+}
+
+.govuk-service-navigation__item--active {
+  @include govuk-media-query($until: tablet) {
+    margin-left: ((govuk-spacing(2) + $govuk-service-navigation-active-link-border-width) * -1);
+    padding-left: govuk-spacing(2);
+    border-left-width: $govuk-service-navigation-active-link-border-width;
+  }
+
+  @include govuk-media-query($from: tablet) {
+    padding-bottom: govuk-spacing(4) - $govuk-service-navigation-active-link-border-width;
+    border-bottom-width: $govuk-service-navigation-active-link-border-width;
+  }
+}
+
+.govuk-service-navigation__link {
+  @include govuk-link-common;
+  text-decoration: none;
+
+  &:not(:hover):not(:focus) {
+    color: $govuk-service-navigation-link-colour;
+  }
+
+  &:hover {
+    text-decoration: underline;
+    text-decoration-thickness: max(3px, 0.1875rem);
+    text-underline-offset: 0.1578em;
+  }
+}
+
+// Custom: external / new-tab indicator (GOV.UK has no external-link icon component)
+.app-service-navigation__external-link-icon {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: govuk-spacing(1);
+  vertical-align: baseline;
+  fill: currentColor;
+}
+
+.govuk-service-navigation__service-name {
+  @include govuk-font($size: 19, $weight: bold);
+}
+
+.govuk-service-navigation__service-name .govuk-service-navigation__link {
+  @include govuk-link-style-text;
+}
+
+.govuk-service-navigation__wrapper {
+  flex-grow: 1;
+  width: 100%;
+
+  @include govuk-media-query($from: tablet) {
+    display: flex;
+    justify-content: flex-end;
+    width: auto;
+  }
+}
+
+.govuk-service-navigation__toggle {
+  @include govuk-font($size: 19, $weight: bold);
+  display: inline-flex;
+  margin: govuk-spacing(2) 0;
+  padding: 0;
+  border: 0;
+  color: $govuk-service-navigation-link-colour;
+  background: none;
+  word-break: break-all;
+  cursor: pointer;
+  align-items: center;
+
+  &:focus {
+    @include govuk-focused-text;
+  }
+
+  &::after {
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-color: transparent;
+    border-top-color: currentcolor;
+    border-width: 5px 4px 0;
+    margin-left: govuk-spacing(1);
+  }
+
+  &[aria-expanded="true"]::after {
+    border-top-color: transparent;
+    border-bottom-color: currentcolor;
+    border-width: 0 4px 5px;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  .govuk-service-navigation__service-name + .govuk-service-navigation__wrapper & {
+    margin-top: 0;
+  }
+}
+
+.govuk-service-navigation__list {
+  @include govuk-font($size: 19);
+  margin: 0;
+  margin-bottom: govuk-spacing(3);
+  padding: 0;
+  list-style: none;
+
+  @include govuk-media-query($from: tablet) {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 0;
+
+    @media screen and (min-width: 0\0) {
+      display: block;
+    }
+  }
+}
+
+.govuk-service-navigation__active-fallback {
+  font-weight: inherit;
+}

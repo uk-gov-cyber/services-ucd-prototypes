@@ -1,0 +1,116 @@
+{% extends "layouts/prototype-hub.html" %}
+
+{% block pageTitle %}
+{{ meta.label }} – WebCAF prototype – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block main %}
+  <main class="govuk-main-wrapper app-browse-main" id="main-content">
+    <div class="app-browse-hero app-version-contents__hero">
+      <div class="govuk-width-container">
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-two-thirds">
+            {{ govukBackLink({
+              text: "Back",
+              href: "/"
+            }) }}
+            <span class="govuk-caption-xl">WebCAF Prototype</span>
+            <h1 class="govuk-heading-xl app-browse-hero__title">{{ meta.label }}</h1>
+            <p class="govuk-body-l app-browse-hero__description app-version-contents__hero-meta">
+              Last updated: {{ meta.lastUpdated }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="app-version-contents__homepage-section app-version-contents__homepage-section--popular-links" aria-labelledby="quick-links-heading">
+      <div class="govuk-width-container">
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-full">
+            <h2 class="govuk-heading-m" id="quick-links-heading">Quick links</h2>
+            <ul class="app-version-contents__popular-list">
+              {% if contents.accessPage %}
+              <li class="app-version-contents__popular-list-item">
+                <a class="app-version-contents__popular-list-link" href="{{ contents.accessPage.href }}">
+                  <span class="app-version-contents__popular-list-icon" aria-hidden="true"></span>
+                  <span class="app-version-contents__popular-list-text">Access WebCAF</span>
+                </a>
+              </li>
+              {% endif %}
+              <li class="app-version-contents__popular-list-item">
+                <a class="app-version-contents__popular-list-link" href="{{ contents.startPage.href }}">
+                  <span class="app-version-contents__popular-list-icon" aria-hidden="true"></span>
+                  <span class="app-version-contents__popular-list-text">Step-by-step</span>
+                </a>
+              </li>
+              <li class="app-version-contents__popular-list-item">
+                <a class="app-version-contents__popular-list-link" href="{{ contents.signInPage.href }}">
+                  <span class="app-version-contents__popular-list-icon" aria-hidden="true"></span>
+                  <span class="app-version-contents__popular-list-text">Sign-in page</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="govuk-width-container">
+      <div class="app-version-contents">
+        <div class="govuk-grid-row app-version-contents__split">
+          <div class="govuk-grid-column-one-half">
+            <section class="app-version-contents__key-pages" aria-labelledby="key-pages-heading">
+              <h2 class="govuk-heading-m" id="key-pages-heading">Key pages</h2>
+              <ul class="app-version-contents__topics">
+                <li class="app-version-contents__topics-item">
+                  <a class="app-version-contents__topics-link" href="{{ contents.startPage.href }}">
+                    <span class="app-version-contents__topics-content">
+                      <span class="app-version-contents__topics-title">{{ contents.startPage.title }}</span>
+                      <span class="app-version-contents__topics-description">{{ contents.startPage.description }}</span>
+                    </span>
+                    <span class="app-version-contents__topics-chevron" aria-hidden="true"></span>
+                  </a>
+                </li>
+                {% for item in contents.quickLinks %}
+                  <li class="app-version-contents__topics-item">
+                    <a class="app-version-contents__topics-link" href="{{ item.href }}">
+                      <span class="app-version-contents__topics-content">
+                        <span class="app-version-contents__topics-title">{{ item.title }}</span>
+                        <span class="app-version-contents__topics-description">{{ item.description }}</span>
+                      </span>
+                      <span class="app-version-contents__topics-chevron" aria-hidden="true"></span>
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </section>
+          </div>
+
+          <div class="govuk-grid-column-one-half app-version-contents__split-docs">
+            <section class="app-version-contents__featured" aria-labelledby="documentation-heading">
+              <h2 class="govuk-heading-m" id="documentation-heading">Documentation</h2>
+              <ul class="app-version-contents__featured-list">
+                {% for item in contents.documentation %}
+                  <li class="app-version-contents__featured-item">
+                    <a class="app-version-contents__featured-link" href="{{ item.href }}">
+                      <span class="app-version-contents__featured-icon app-version-contents__featured-icon--document" aria-hidden="true"></span>
+                      <span class="app-version-contents__featured-body">
+                        <span class="app-version-contents__featured-title">{{ item.title }}</span>
+                        <span class="app-version-contents__featured-description">{{ item.description }}</span>
+                      </span>
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <p class="govuk-body govuk-!-margin-top-6">
+          <a class="govuk-link" href="/">Back to all versions</a>
+        </p>
+      </div>
+    </div>
+  </main>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "layouts/webcaf-home.html" %}
+
+{% block pageTitle %}
+Previous GovAssure submissions – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+  {{ govukPhaseBanner({
+    tag: { text: "Prototype", classes: "govuk-tag--blue" },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/1-0/caf-738/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
+  }) }}
+
+  {{ govukBreadcrumbs({
+    items: [
+      {
+        text: "My account",
+        href: "my-account-dept"
+      },
+      {
+        text: "Previous GovAssure submissions"
+      }
+    ]
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {% include "webcaf/previous-govassure-submissions-content.njk" %}
+    </div>
+  </div>
+{% endblock %}

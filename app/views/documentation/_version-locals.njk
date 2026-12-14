@@ -1,0 +1,13 @@
+{#
+  Version-scoped paths for documentation pages.
+  Prefer values from mountDocumentationRoutes(); fall back for legacy /documentation/* URLs.
+#}
+{% set docVersion = version | default('1-0') %}
+{% set webcafVersionBase = webcafVersionBase | default(versionBase | default('/webcaf/' + docVersion)) %}
+{% if docVersion == '2-0' %}
+  {% set webcafStartBase = webcafStartBase | default(startBase | default(webcafVersionBase + '/start')) %}
+{% else %}
+  {% set webcafStartBase = webcafStartBase | default(startBase | default(webcafVersionBase + '/caf-738')) %}
+{% endif %}
+{% set documentationBaseHref = documentationBaseHref | default(docBase | default(webcafVersionBase + '/documentation')) %}
+{% set webcafVersionContentsHref = webcafVersionContentsHref | default(versionContentsHref | default(webcafVersionBase + '/')) %}

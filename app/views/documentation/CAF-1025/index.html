@@ -1,4 +1,5 @@
 {% extends "layouts/main.html" %}
+{% include "documentation/_version-locals.njk" %}
 
 {% set pageName = "CAF-1025 recommendations, risks and IGPs" %}
 
@@ -11,18 +12,18 @@
     <div class="govuk-grid-column-two-thirds">
       {{ govukBackLink({
         text: "Back",
-        href: "/"
+        href: webcafVersionContentsHref
       }) }}
 
       <span class="govuk-caption-xl">Documentation</span>
       <h1 class="govuk-heading-xl">CAF-1025 recommendations, risks and IGPs</h1>
       <p class="govuk-body">Proposal for stage 4 independent review and peer review.</p>
       <p class="govuk-body">The ticket asks for two changes that belong together. A reviewer can attach several recommendations to one risk. A reviewer can also link each recommendation to the indicator of good practice (IGP) statements it addresses.</p>
-      <p class="govuk-body"><a class="govuk-link" href="/documentation/CAF-1321">CAF-1321</a> already lets an independent reviewer put several recommendations, and several actions, on one risk. That pattern is on A3.a only. The small change on this page adds the IGP checkboxes to that A3.a page.</p>
+      <p class="govuk-body"><a class="govuk-link" href="{{ documentationBaseHref }}/CAF-1321">CAF-1321</a> already lets an independent reviewer put several recommendations, and several actions, on one risk. That pattern is on A3.a only. The small change on this page adds the IGP checkboxes to that A3.a page.</p>
 
       {{ govukButton({
         text: "Open the A3.a page",
-        href: "/webcaf/review/current/task/recommendations/recommendation-a3-a-v2",
+        href: webcafVersionBase ~ "/review/task/recommendations/recommendation-a3-a-v2",
         isStartButton: true
       }) }}
     </div>
@@ -126,12 +127,12 @@
 
       <h2 class="govuk-heading-m">Pages</h2>
       <ul class="govuk-list govuk-list--bullet">
-        <li><a class="govuk-link" href="/webcaf/review/current/task/7/outcome-review-a">Independent review, Objective A</a></li>
-        <li><a class="govuk-link" href="/webcaf/review/current/task/7/review-a3-a">Independent review, A3.a IGP statements</a></li>
-        <li><a class="govuk-link" href="/webcaf/review/current/task/recommendations/recommendation-a3-a">Independent review, add risks and recommendations (CAF-1321)</a></li>
-        <li><a class="govuk-link" href="/webcaf/review/current/task/recommendations/recommendation-a3-a-v2">Independent review, add risks and recommendations (CAF-1025)</a></li>
-        <li><a class="govuk-link" href="/webcaf/review/current/task/recommendations/check-a3-a?v2">Independent review, check your answers (CAF-1025)</a></li>
-        <li><a class="govuk-link" href="/webcaf/peer-review/current/task/recommendations/recommendation-A3-a">Peer review, add recommendations</a></li>
+        <li><a class="govuk-link" href="{{ webcafVersionBase }}/review/task/7/outcome-review-a">Independent review, Objective A</a></li>
+        <li><a class="govuk-link" href="{{ webcafVersionBase }}/review/task/7/review-a3-a">Independent review, A3.a IGP statements</a></li>
+        <li><a class="govuk-link" href="{{ webcafVersionBase }}/review/task/recommendations/recommendation-a3-a">Independent review, add risks and recommendations (CAF-1321)</a></li>
+        <li><a class="govuk-link" href="{{ webcafVersionBase }}/review/task/recommendations/recommendation-a3-a-v2">Independent review, add risks and recommendations (CAF-1025)</a></li>
+        <li><a class="govuk-link" href="{{ webcafVersionBase }}/review/task/recommendations/check-a3-a?v2">Independent review, check your answers (CAF-1025)</a></li>
+        <li><a class="govuk-link" href="{{ webcafVersionBase }}/peer-review/task/recommendations/recommendation-A3-a">Peer review, add recommendations</a></li>
       </ul>
 
       <h2 class="govuk-heading-m">Still to agree</h2>

@@ -1,3 +1,66 @@
+import './webcaf-session-timeout.js'
+
+window.GOVUKPrototypeKit.documentReady(() => {
+  function initServiceNavigation (root) {
+    const menuButton = root.querySelector('.govuk-js-service-navigation-toggle')
+    if (!menuButton) {
+      return
+    }
+
+    const menuId = menuButton.getAttribute('aria-controls')
+    if (!menuId) {
+      return
+    }
+
+    const menu = document.getElementById(menuId)
+    if (!menu) {
+      return
+    }
+
+    let menuIsOpen = false
+    const tabletMql = window.matchMedia('(min-width: 40.0625em)')
+
+    function hideMenuButton () {
+      menuButton.setAttribute('hidden', '')
+      menuButton.setAttribute('aria-hidden', 'true')
+      menuButton.removeAttribute('aria-expanded')
+    }
+
+    function syncMenuState () {
+      if (tabletMql.matches) {
+        menu.removeAttribute('hidden')
+        hideMenuButton()
+        return
+      }
+
+      menuButton.removeAttribute('hidden')
+      menuButton.removeAttribute('aria-hidden')
+      menuButton.setAttribute('aria-expanded', menuIsOpen.toString())
+
+      if (menuIsOpen) {
+        menu.removeAttribute('hidden')
+      } else {
+        menu.setAttribute('hidden', '')
+      }
+    }
+
+    if ('addEventListener' in tabletMql) {
+      tabletMql.addEventListener('change', syncMenuState)
+    } else if (tabletMql.addListener) {
+      tabletMql.addListener(syncMenuState)
+    }
+
+    menuButton.addEventListener('click', function () {
+      menuIsOpen = !menuIsOpen
+      syncMenuState()
+    })
+
+    syncMenuState()
+  }
+
+  document.querySelectorAll('[data-module="govuk-service-navigation"]').forEach(initServiceNavigation)
+})
+
 window.GOVUKPrototypeKit.documentReady(() => {
   const outcomeOptions = {
     A: ['A1.a', 'A1.c', 'A2.b', 'A3.a', 'A4.a'],

@@ -1,0 +1,44 @@
+{#
+  WebCAF 2-0 inactivity timeout warning (client-side).
+  Shown after 10 minutes idle; redirects after 15 minutes.
+  Only mounted when the user is signed in.
+#}
+{% if version == '2-0' and not headerSignedOut %}
+  <div
+    class="app-webcaf-timeout"
+    data-module="webcaf-session-timeout"
+    data-timeout-ms="900000"
+    data-warning-ms="600000"
+    data-session-ended-url="{{ (versionBase or '/webcaf/2-0') + '/complete/session-ended' }}"
+    data-sign-out-url="{{ headerSignOutHref or ((versionBase or '/webcaf/2-0') + '/complete/sign-out') }}"
+    hidden
+  >
+    <div class="app-webcaf-timeout__overlay" tabindex="-1"></div>
+    <div
+      class="app-webcaf-timeout__dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="webcaf-timeout-title"
+      aria-describedby="webcaf-timeout-message"
+      tabindex="-1"
+    >
+      <h2 id="webcaf-timeout-title" class="govuk-heading-m">You will be signed out soon</h2>
+      <div id="webcaf-timeout-message">
+        <p class="govuk-body">
+          To protect your information, you will be signed out in <strong>5 minutes</strong>.
+        </p>
+        <p class="govuk-body">
+          We won't be able to save what you have done and you'll lose your progress.
+        </p>
+      </div>
+      <button type="button" class="govuk-button app-webcaf-timeout__stay" data-webcaf-timeout-stay>
+        Stay signed in
+      </button>
+      <p class="govuk-body app-webcaf-timeout__sign-out">
+        <a class="govuk-link" href="{{ headerSignOutHref or ((versionBase or '/webcaf/2-0') + '/complete/sign-out') }}" data-webcaf-timeout-sign-out>
+          Sign out
+        </a>
+      </p>
+    </div>
+  </div>
+{% endif %}

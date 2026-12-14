@@ -1,0 +1,110 @@
+{% set submissionSelfOnly %}
+<p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1 govuk-!-margin-top-0">Self-assessment</p>
+<p class="govuk-body govuk-!-margin-top-0 govuk-!-margin-bottom-0 govuk-!-white-space-nowrap">
+<a class="govuk-link govuk-link--no-visited-state" href="#">View HTML<span class="govuk-visually-hidden"> Self-assessment</span></a> |
+<a class="govuk-link govuk-link--no-visited-state" href="#">Download PDF<span class="govuk-visually-hidden"> Self-assessment</span></a> |
+<a class="govuk-link govuk-link--no-visited-state" href="#">Download XLSX<span class="govuk-visually-hidden"> Self-assessment</span></a>
+</p>
+{% endset %}
+
+{% set submissionSelfAndIarr %}
+<p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1 govuk-!-margin-top-0">Self-assessment</p>
+<p class="govuk-body govuk-!-margin-top-0 govuk-!-margin-bottom-3 govuk-!-white-space-nowrap">
+<a class="govuk-link govuk-link--no-visited-state" href="#">View HTML<span class="govuk-visually-hidden"> Self-assessment</span></a> |
+<a class="govuk-link govuk-link--no-visited-state" href="#">Download PDF<span class="govuk-visually-hidden"> Self-assessment</span></a> |
+<a class="govuk-link govuk-link--no-visited-state" href="#">Download XLSX<span class="govuk-visually-hidden"> Self-assessment</span></a>
+</p>
+<p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1 govuk-!-margin-top-0">IARR</p>
+<p class="govuk-body govuk-!-margin-top-0 govuk-!-margin-bottom-0 govuk-!-white-space-nowrap">
+<a class="govuk-link govuk-link--no-visited-state" href="#">View HTML<span class="govuk-visually-hidden"> IARR</span></a> |
+<a class="govuk-link govuk-link--no-visited-state" href="#">Download PDF<span class="govuk-visually-hidden"> IARR</span></a> |
+<a class="govuk-link govuk-link--no-visited-state" href="#">Download XLSX<span class="govuk-visually-hidden"> IARR</span></a>
+</p>
+{% endset %}
+
+{% set submissionSelfIarrAndTip %}
+<p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1 govuk-!-margin-top-0">Self-assessment</p>
+<p class="govuk-body govuk-!-margin-top-0 govuk-!-margin-bottom-3 govuk-!-white-space-nowrap">
+<a class="govuk-link govuk-link--no-visited-state" href="#">View HTML<span class="govuk-visually-hidden"> Self-assessment</span></a> |
+<a class="govuk-link govuk-link--no-visited-state" href="#">Download PDF<span class="govuk-visually-hidden"> Self-assessment</span></a> |
+<a class="govuk-link govuk-link--no-visited-state" href="#">Download XLSX<span class="govuk-visually-hidden"> Self-assessment</span></a>
+</p>
+<p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1 govuk-!-margin-top-0">IARR</p>
+<p class="govuk-body govuk-!-margin-top-0 govuk-!-margin-bottom-3 govuk-!-white-space-nowrap">
+<a class="govuk-link govuk-link--no-visited-state" href="#">View HTML<span class="govuk-visually-hidden"> IARR</span></a> |
+<a class="govuk-link govuk-link--no-visited-state" href="#">Download PDF<span class="govuk-visually-hidden"> IARR</span></a> |
+<a class="govuk-link govuk-link--no-visited-state" href="#">Download XLSX<span class="govuk-visually-hidden"> IARR</span></a>
+</p>
+<p class="govuk-body govuk-!-margin-top-0 govuk-!-margin-bottom-0">
+<a class="govuk-link govuk-link--no-visited-state" href="#">Continue TIP</a>
+</p>
+{% endset %}
+
+<h1 class="govuk-heading-l">Previous GovAssure submissions</h1>
+
+<p class="govuk-body">
+  View completed GovAssure submissions from previous years by selecting a:
+</p>
+
+<ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-6">
+  <li>stage 3 self-assessment</li>
+  <li>stage 4 Peer Review Report or Independent Assurance Review Report (IARR)</li>
+  <li>stage 5 Targeted Improvement Plan (TIP)</li>
+</ul>
+
+{{ govukTable({
+  caption: "GovAssure 2025 to 2026",
+  captionClasses: "govuk-table__caption--l",
+  firstCellIsHeader: false,
+  head: [
+    { text: "System" },
+    { text: "Profile", classes: "govuk-!-width-one-quarter" },
+    { text: "Submission" }
+  ],
+  rows: [
+    [
+      { text: "DVLA" },
+      { text: "Enhanced" },
+      { html: submissionSelfOnly }
+    ],
+    [
+      { text: "Universal Credit" },
+      { text: "Basic" },
+      { html: submissionSelfOnly }
+    ],
+    [
+      { text: "Pension" },
+      { text: "Basic" },
+      { html: submissionSelfIarrAndTip }
+    ],
+    [
+      { text: "Departmental case management system" },
+      { text: "Basic" },
+      { html: submissionSelfOnly }
+    ]
+  ]
+}) }}
+
+{{ govukTable({
+  caption: "GovAssure 2024 to 2025",
+  captionClasses: "govuk-table__caption--l",
+  classes: "govuk-!-margin-top-6",
+  firstCellIsHeader: false,
+  head: [
+    { text: "System" },
+    { text: "Profile", classes: "govuk-!-width-one-quarter" },
+    { text: "Submission" }
+  ],
+  rows: [
+    [
+      { text: "SYS-0002 Microsoft 365 system" },
+      { text: "Enhanced" },
+      { html: submissionSelfOnly }
+    ],
+    [
+      { text: "Multi-Vendor Contribution System (MVCS)" },
+      { text: "Basic" },
+      { html: submissionSelfAndIarr }
+    ]
+  ]
+}) }}

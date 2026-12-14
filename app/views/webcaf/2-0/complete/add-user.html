@@ -1,0 +1,197 @@
+{% extends "/layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+Add user – GOV.UK Prototype Kit
+{% endblock %}
+ 
+{% block beforeContent %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+  {{ govukPhaseBanner({
+    tag: { text: "Prototype", classes: "govuk-tag--blue" },
+      html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/2-0/start/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: "javascript:window.history.back()"
+  }) }}
+
+{% endblock  %}
+
+{% block content %}
+
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+          
+<span class="govuk-caption-l">Civil Aviation Authority</span>
+      <h1 class="govuk-heading-l">
+        Add a user
+      </h1>
+     
+      <form class="form" action="check-user" id="mainForm" method="post">
+     
+        {{ govukInput({
+          label: {
+            text: "First name"
+          },
+          classes: "govuk-input--width-20",
+          id: "firstname",
+          name: "firstname",
+          type: "text",
+          autocomplete: "given-name",
+          spellcheck: false,
+          value: data['firstname'] or mock.firstname
+        }) }}
+
+        {{ govukInput({
+          label: {
+            text: "Last name"
+          },
+          classes: "govuk-input--width-20",
+          id: "lastname",
+          name: "lastname",
+          type: "text",
+          autocomplete: "family-name",
+          spellcheck: false,
+          value: data['lastname'] or mock.lastname
+        }) }}
+
+         {{ govukInput({
+          label: {
+            text: "Email address"
+          },
+          classes: "govuk-input--width-20",
+          id: "email",
+          name: "email",
+          type: "email",
+          autocomplete: "email",
+          spellcheck: false,
+          value: (data['firstname'] and data['email']) or mock.email
+        }) }}
+       
+     
+
+      <h2 class="govuk-heading-m">
+        Select user role
+      </h2>
+{{ govukRadios({
+  classes: "govuk-radios",
+  name: "userRole",
+  fieldset: {
+    legend: {
+      text: "",
+      isPageHeading: true,
+      classes: "govuk-fieldset__legend--l"
+    }
+  },
+  hint: {
+    html: "Select one that applies"
+  },
+  items: [
+    {
+      value: "GovAssure lead",
+      text: "GovAssure lead",
+      hint: {
+        html: '<details class="govuk-details govuk-!-margin-bottom-0">
+                <summary class="govuk-details__summary">
+                  <span class="govuk-details__summary-text">
+                    What GovAssure lead can do
+                  </span>
+                </summary>
+                <div class="govuk-details__text">
+                  <ul class="govuk-list govuk-list--bullet">
+                    <li>start a new assessment</li>
+                    <li>continue a draft assessment </li>
+                    <li>view assessments already sent for review</li>
+                    <li>add organisation users</li>
+
+
+
+                  </ul>
+                </div>
+                </details>
+                '
+      },
+      checked: checked("userRole", "GovAssure lead")
+    },
+     {
+      value: "Organisation user",
+      text: "Organisation user",
+      hint: {
+        html: '<details class="govuk-details govuk-!-margin-bottom-0">
+                <summary class="govuk-details__summary">
+                  <span class="govuk-details__summary-text">
+                    What organisation user can do
+                  </span>
+                </summary>
+                <div class="govuk-details__text">
+                  <ul class="govuk-list govuk-list--bullet">
+                    <li>continue a draft assessment</li>
+                    <li>view assessments already sent for review </li>
+                  </ul>
+                </div>
+                </details>
+                '
+      },
+      checked: checked("userRole", "Organisation user")
+    },
+     {
+      value: "Peer reviewer",
+      text: "Peer reviewer",
+      hint: {
+        html: '<details class="govuk-details govuk-!-margin-bottom-0">
+                <summary class="govuk-details__summary">
+                  <span class="govuk-details__summary-text">
+                    What peer reviewer can do
+                  </span>
+                </summary>
+                <div class="govuk-details__text">
+                  <ul class="govuk-list govuk-list--bullet">
+                    <li>review a self-assessment</li>
+                    <li>create and edit a peer review report</li>
+                  </ul>
+                </div>
+                </details>
+                '
+      },
+      checked: checked("userRole", "Peer reviewer")
+    },
+    
+    {
+      value: "Independent assurance reviewer",
+      text: "Independent assurance reviewer",
+        hint: {
+        html: '<details class="govuk-details">
+                <summary class="govuk-details__summary">
+                  <span class="govuk-details__summary-text">
+                    What independent assurance reviewer can do
+                  </span>
+                </summary>
+                <div class="govuk-details__text">
+                  <ul class="govuk-list govuk-list--bullet">
+                    <li>review a self-assessment</li>
+                    <li>create and edit an IAR report</li>
+                  </ul>
+                </div>
+                </details>
+                '
+      },
+      checked: checked("userRole", "Independent assurance reviewer")
+     }
+      ]
+    }) }}
+
+  
+    {{ govukButton({
+      text: "Save and continue"
+    }) }}
+
+         
+        
+        </div>
+        </form>
+   </div>
+  
+
+{% endblock %}

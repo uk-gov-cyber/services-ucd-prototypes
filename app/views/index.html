@@ -1,181 +1,78 @@
 {% extends "layouts/main.html" %}
-{% block header %}
-  <!-- Blank header with no service name for the start page -->
-  {{ govukHeader() }}
-  {% endblock %}
 
+{% set headerMinimal = true %}
+{% set mainClasses = "govuk-main-wrapper--l app-browse-main" %}
 
-{% set pageName="Home" %}
+{% block pageTitle %}
+Design – GOV.UK Prototype Kit
+{% endblock %}
 
-{% block content %}
+{% block main %}
+  <main class="govuk-main-wrapper app-browse-main" id="main-content">
+    <div class="app-browse-hero">
+      <div class="govuk-width-container">
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-two-thirds">
+            <h1 class="govuk-heading-xl app-browse-hero__title">Prototype Design</h1>
+            <p class="govuk-body-l app-browse-hero__description">
+              WebCAF Prototypes
+            </p>
+            <p class="govuk-body-s app-browse-hero__last-updated">
+              Last updated on: 13 December 2026
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
 
+    <div class="govuk-width-container">
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-full">
+          <section class="app-browse-section" aria-labelledby="current-versions-heading">
+            <h2 class="govuk-heading-m" id="current-versions-heading">Current versions</h2>
+            <ul class="app-browse-card-grid">
+              {% if versions.length %}
+                {% set currentVersion = versions[0] %}
+                <li class="app-browse-card-grid__item">
+                  <a class="app-browse-card app-browse-card--current" href="/webcaf/{{ currentVersion }}/">
+                    <span class="app-browse-card__content">
+                      <span class="app-browse-card__title">{{ versionMeta[currentVersion].label }}</span>
+                      <span class="app-browse-card__description">{{ versionMeta[currentVersion].description }}</span>
+                    </span>
+                    <span class="app-browse-card__chevron app-browse-card__chevron--current" aria-hidden="true"></span>
+                  </a>
+                </li>
+              {% endif %}
+            </ul>
+          </section>
 
-<div class="govuk-grid-row">
-  <div class="govuk-grid-column-two-thirds">
-
-    <h2 class="govuk-heading-l">
-      GOV.UK Prototype Kit
-    </h2>
-
-    <p>
-      <a class="govuk-link" href="/webcaf/caf-738/">Start page</a>
-    </p>
-
-    <p>
-      <a class="govuk-link" href="/webcaf/complete/current/sign-in">Sign in to WebCAF</a>
-    </p>
-
-    <hr class="govuk-section-break govuk-section-break--visible govuk-section-break--xl">
-    
-    
-    <h1 class="govuk-heading-xl">
-Cyber and Domains Protection Team prototypes    </h1>
-    <h2 class="govuk-heading-l">Managing the prototype admin area</h2>
-
-    
-      <table class="govuk-table">
-        <thead class="govuk-table__head">
-          <tr class="govuk-table__row">
-            <th class="govuk-table__header" scope="col">Prototype name</th>
-            <th class="govuk-table__header" scope="col">Version </th>
-            <th class="govuk-table__header" scope="col">Status</th>
-          </tr>
-        </thead>
-        <tbody class="govuk-table__body">
-
-          <tr class="govuk-table__row">
-            <td class="govuk-table__cell"><a href="/webcaf/caf-738/" class="govuk-link govuk-link--no-visited-state">WebCAF start pages for year 4 (CAF-738)</a>
-            </td>
-            <td class="govuk-table__cell">CAF-738<br><span class="govuk-body govuk-!-font-size-14"> on 7 December 2026</span></td>
-            <td class="govuk-table__cell">
-              {{ govukTag({
-                text: "Design",
-                classes: "govuk-tag--yellow"
-              }) }}
-            </td>
-          </tr>
-          
-          <tr class="govuk-table__row">
-            <td class="govuk-table__cell"><a href="webcaf/tip-pr/current/" class="govuk-lik govuk-link--no-visited-state">Create a Targeted Improvement Plan (TIP): Peer Review</a>
-              </td>
-            <td class="govuk-table__cell">Version 1.2<br><span class="govuk-body govuk-!-font-size-14"> on 20 July 2026</span></td>
-            <td class="govuk-table__cell">
-              {{govukTag({
-                text: "Design",
-                classes: "govuk-tag--yellow"
-              })}}
-            </td>
-          </tr>  
-          <tr class="govuk-table__row">
-            <td class="govuk-table__cell"><a href="webcaf/tip/current/" class="govuk-lik govuk-link--no-visited-state">Create an Targeted Improvement Plan (TIP): Independent Assurance Review</a>
-              </td>
-            <td class="govuk-table__cell">Version 4.3<br><span class="govuk-body govuk-!-font-size-14"> on 23 June 2026</span></td>
-            <td class="govuk-table__cell">
-                {{govukTag({
-                text: "Live",
-                classes: "govuk-tag--blue"
-              })}}
-            </td>
-          </tr>  
-          <tr class="govuk-table__row">
-            <td class="govuk-table__cell"><a href="webcaf/peer-review/current/" class="govuk-lik govuk-link--no-visited-state">Peer review a CAF self-assessment</a>
-              </td>
-            <td class="govuk-table__cell">Version 1.1 <br><span class="govuk-body govuk-!-font-size-14"> on 25 February 2026</span></td>
-            <td class="govuk-table__cell">
-              {{govukTag({
-                text: "Live",
-                classes: "govuk-tag--blue"
-              })}}
-            </td>
-          </tr> 
-            
-          <tr class="govuk-table__row">
-            <td class="govuk-table__cell"><a href="webcaf/review/current/" class="govuk-lik govuk-link--no-visited-state">Review a CAF self-assessment</a>
-              </td>
-            <td class="govuk-table__cell">Version 4.1 <br><span class="govuk-body govuk-!-font-size-14"> on 3 Feb 2026</span></td>
-            <td class="govuk-table__cell">
-              {{govukTag({
-                text: "Live",
-                classes: "govuk-tag--blue"
-              })}}
-            </td>
-          </tr>  
-          <tr class="govuk-table__row">
-            <td class="govuk-table__cell"><a href="webcaf/complete/current/" class="govuk-lik govuk-link--no-visited-state">Complete a CAF self-assessment</a>
-              </td>
-            <td class="govuk-table__cell">Version 3.1 <br><span class="govuk-body govuk-!-font-size-14"> on 7 Aug 2026</span></td>
-            <td class="govuk-table__cell">
-              {{govukTag({
-                text: "Live",
-                classes: "govuk-tag--blue"
-              })}}
-            </td>
-          </tr>
-          <tr class="govuk-table__row">
-            <td class="govuk-table__cell"><a href="registration" class="govuk-lik govuk-link--no-visited-state">Get approval to use a .gov.uk domain name</a>
-              </td>
-            <td class="govuk-table__cell">Version 4 <br><span class="govuk-body govuk-!-font-size-14"> on 7 Mar 2025</span></td>
-            <td class="govuk-table__cell">
-              {{govukTag({
-                text: "Live",
-                classes: "govuk-tag--blue"
-              })}}
-            </td>
-          </tr>
-      
-            <tr class="govuk-table__row">
-            <td class="govuk-table__cell"><a href="registration/strategic/ground0" class="govuk-lik govuk-link--no-visited-state">Moving your parish council to a .gov.uk domain</a>
-              </td>
-            <td class="govuk-table__cell">Version 3 <br><span class="govuk-body govuk-!-font-size-14"> on 09 Jan 2025</span></td>
-            <td class="govuk-table__cell">
-              {{govukTag({
-                text: "Live",
-                classes: "govuk-tag--blue"
-              })}}
-            </td>
-          </tr>
-          
-        </tbody>
-      </table>
-
-      <h2 class="govuk-heading-l">Documentation</h2>
-      {{ govukDetails({
-        summaryText: "CAF-738 WebCAF year 4 start pages",
-        html: '<ul class="govuk-list govuk-list--bullet">
-          <li><a class="govuk-link" href="/webcaf/caf-738/">Open the prototype</a></li>
-          <li><a class="govuk-link" href="/documentation/CAF-738">CAF-738 documentation</a></li>
-          <li><a class="govuk-link" href="/documentation/CAF-655">CAF-655 requirements</a></li>
-          <li><a class="govuk-link" href="https://design-system.service.gov.uk/patterns/step-by-step-navigation/" target="_blank">Step-by-step navigation (opens in new tab)</a></li>
-          <li><a class="govuk-link" href="https://design-system.service.gov.uk/components/details/" target="_blank">Details component (opens in new tab)</a></li>
-          <li><a class="govuk-link" href="https://design-system.service.gov.uk/components/inset-text/" target="_blank">Inset text (opens in new tab)</a></li>
-          <li><a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/" target="_blank">GovAssure guidance (opens in new tab)</a></li>
-        </ul>'
-      }) }}
-
-      {{ govukDetails({
-        summaryText: "CAF-1025 link recommendations to a risk and to IGPs",
-        html: '<ul class="govuk-list govuk-list--bullet">
-          <li><a class="govuk-link" href="/documentation/CAF-1025">CAF-1025 documentation</a></li>
-        </ul>'
-      }) }}
-
-      {{ govukDetails({
-        summaryText: "CAF-1321 stage 4 recommendations and actions",
-        html: '<ul class="govuk-list govuk-list--bullet">
-          <li><a class="govuk-link" href="/webcaf/review/current/task/recommendations/recommendation-a3-a">Open the A3.a page</a></li>
-          <li><a class="govuk-link" href="/documentation/CAF-1321">CAF-1321 documentation</a></li>
-        </ul>'
-      }) }}
-
-      {{ govukDetails({
-        summaryText: "CAF-1253 authenticator app sign-in",
-        html: '<ul class="govuk-list govuk-list--bullet">
-          <li><a class="govuk-link" href="/documentation/CAF-1253">CAF-1253 documentation</a></li>
-          <li><a class="govuk-link" href="/webcaf/complete/current/sign-in">Enter your email address</a></li>
-        </ul>'
-      }) }}
-      
-  </div>
-</div>
-
+          <section class="app-browse-section" aria-labelledby="other-versions-heading">
+            <h2 class="govuk-heading-m" id="other-versions-heading">Other versions</h2>
+            <ul class="app-browse-card-grid">
+              {% for version in versions %}
+                {% if not loop.first %}
+                  <li class="app-browse-card-grid__item">
+                    <a class="app-browse-card app-browse-card--other" href="/webcaf/{{ version }}/">
+                      <span class="app-browse-card__content">
+                        <span class="app-browse-card__title">{{ versionMeta[version].label }}</span>
+                        <span class="app-browse-card__description">{{ versionMeta[version].description }}</span>
+                      </span>
+                    </a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+              <li class="app-browse-card-grid__item">
+                <a class="app-browse-card app-browse-card--other" href="/registration">
+                  <span class="app-browse-card__content">
+                    <span class="app-browse-card__title">Domains registration prototypes</span>
+                    <span class="app-browse-card__description">Get approval to use a .gov.uk domain name, and related registration prototypes.</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
 {% endblock %}

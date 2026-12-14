@@ -1,0 +1,41 @@
+{% extends "layouts/webcaf-home.html" %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+
+{# Restore default GOV.UK main-wrapper padding-top for this page only #}
+{% set bodyClasses = (bodyClasses + ' app-webcaf-reset-main-pad') if bodyClasses else 'app-webcaf-reset-main-pad' %}
+
+{% block pageTitle %}
+  Your session has ended due to inactivity – {{ serviceName }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Beta",
+      classes: "govuk-tag--blue"
+    },
+    html: 'Help us improve this service by <a class="govuk-link" href="https://surveys.domains.gov.uk/s/webcaf-feedback/" rel="noreferrer noopener" target="_blank">reporting a problem or giving your feedback (opens in new tab)</a>.'
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Your session has ended due to inactivity</h1>
+      <p class="govuk-body">
+        Your session has ended because you haven't done anything for 15 minutes. Any pages you have saved earlier will be stored.
+      </p>
+
+      {{ govukInsetText({
+        text: "We have deleted your responses on pages which you did not save."
+      }) }}
+
+      {{ govukButton({
+        text: "Continue",
+        href: (versionBase or '/webcaf/2-0') + '/complete/sign-in'
+      }) }}
+    </div>
+  </div>
+{% endblock %}

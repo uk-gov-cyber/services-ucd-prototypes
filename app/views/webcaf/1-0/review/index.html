@@ -1,0 +1,99 @@
+{% extends "layouts/main.html" %}
+{% block header %}
+  {% include "includes/service-header.njk" %}
+{% endblock %}
+{% block beforeContent %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+  {{ govukPhaseBanner({
+    tag: { text: "Prototype", classes: "govuk-tag--blue" },
+      html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/1-0/caf-738/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
+  }) }}
+  
+{% set pageName="Home" %}
+{{ govukBackLink({
+  text: "Back",
+  href: "javascript:window.history.back()"
+}) }}
+{% from "govuk/components/cookie-banner/macro.njk" import govukCookieBanner %}
+
+
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    <h2 class="govuk-heading-xl">
+      Review Webcaf admin prototype
+    </h2>
+  </div>
+</div>
+
+
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+<div class="proto-admin">
+        <h2 class="govuk-heading-l">User research</h2>
+
+          <p class='govuk-list app-list--definition'>
+              <a href='start' class="govuk-link--no-visited-state">Version 4.1 (current)</a>
+             <br>
+            End-to-end journey - v4.1
+              <br><span class="govuk-body govuk-!-font-size-14">#Last updated on 3 February 2026.
+                //Version history<br>
+            - added <a href="task/9/report-history" class="govuk-link--no-visited-state">Final version </a>functionality<br>
+            </span>
+
+          <p class='govuk-list app-list--definition'>
+              <a href='task/9/iar-report-v5.njk' class="govuk-link--no-visited-state">IAR Report [Variant B] - 1.2 (preferred)</a>
+             <br>
+            Iterated version v1.2 of the Variant B - Principle based Executive summary report. 
+              <br><span class="govuk-body govuk-!-font-size-14">#Last updated on 26 January 2026.
+                  //Version history<br>
+            - updated column hedings, moved back to 4 columns, removed grouping, removed details component, sorting by CO - but multiple risks go first, <br>
+            - pnts 20,21 added (from 2026-01-21 PDF IARR feedback)<br>
+            - pnts 1 to 19 added (from 2026-01-21 PDF IARR feedback)<br>
+             - updated overall summary for Objective A (all outcomes)<br>
+            - Updated typo and Objective D metadata<br>
+            - Updated Variant B - now we show correct counts and show correct labels againts CAF profile<br>
+            - aligned stasus with comments - Anna/Katie collab<br>
+            </span>
+
+</div>
+
+<div class="proto-admin">
+        <h2 class="govuk-heading-l">Design history</h2>
+          
+         <p class='govuk-list app-list--definition'>
+              <a href='https://sgs-ddt-01-96c924f9e494.herokuapp.com/webcaf/review/v2/start' class="govuk-link--no-visited-state">Version 2</a>
+             <br>
+            Version 2 was tested with users between 3 Dec and 5 Dec 2025. User insights have now been incorporated into the current version.
+              <br><span class="govuk-body govuk-!-font-size-14">#Last updated on 10 Dec 2025
+            </span>
+             
+        </p>
+    
+        
+        <p class='govuk-list app-list--definition'>
+              <a href='https://sgs-ddt-01-96c924f9e494.herokuapp.com/webcaf/review/v1/start' class="govuk-link--no-visited-state">Version 1</a>
+             <br>
+            Version 1 was tested with users between 3 Dec and 5 Dec 2025. User insights have now been incorporated into the current version.
+              <br><span class="govuk-body govuk-!-font-size-14">#Last updated on 18 Aug 2025
+            </span>
+             
+        </p>
+
+</div>
+
+
+
+      {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+
+                  
+</div>
+</div>
+
+{% endblock %}
+
+

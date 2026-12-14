@@ -1,0 +1,97 @@
+{% extends "layouts/webcaf-home.html" %}
+
+{% block pageTitle %}
+Cyber analyst - My account – GOV.UK Prototype Kit
+{% endblock %}
+ 
+{% block beforeContent %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+  {{ govukPhaseBanner({
+    tag: { text: "Prototype", classes: "govuk-tag--blue" },
+      html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/2-0/start/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
+  }) }}
+
+   
+{% endblock %}
+
+{% block content %}
+
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+
+     
+      <h2 class="govuk-heading-l">
+        My account
+      </h2>
+    
+    <form class="form" action="add-system-ca" method="post">  
+          <div> <p class="govuk-hint">On this page you can:
+      <ul class="govuk-list govuk-list--bullet govuk-hint">
+        <li>add new systems</li>
+        <li>modify existing systems</li>
+        <li>manage users</li>
+        <li>view self-assessments</li>
+        <li>view stage 4 reviews</li>
+      </ul>
+      
+    </p>
+      </div>
+        
+    <div class="govuk-button-group">
+      {{ govukButton({
+        text: "Add a new system"
+      }) }}
+
+     <a class="govuk-link govuk-link--no-visited-state" href="view-systems-2">View systems</a>
+    </div>
+    </form>
+
+      
+
+
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-2">
+       Continue a draft self-assessment
+      </h3>
+     <p class="govuk-body govuk-!-margin-bottom-2 govuk-hint">You do not have any draft assessments<p>
+
+
+
+      <h3 class="govuk-heading-m govuk-!-margin-bottom-2">
+       View stage 4  reviews
+      </h3>
+     <p class="govuk-body govuk-!-margin-bottom-2 govuk-hint">You do not have any stage 4 reviews<p>
+
+      
+    </div>
+
+    <div class="govuk-grid-column-one-third">
+
+      
+        <h2 class="govuk-body" id="subsection-title">
+          Logged in as <a href="org-change" class="govuk-link--no-visited-state govuk-body govuk-!-font-size-16 govuk-!-text-align-right"><strong>(Change)</strong></a>
+          <span class="govuk-heading-m">
+          Civil Aviation Authority
+        </span> 
+        </h2>
+        
+        <nav role="navigation" aria-labelledby="subsection-title">
+          <ul class="govuk-list">
+            <li>
+            </li>
+            
+               <li>
+              <a href="view-users2"class="govuk-link govuk-link--no-visited-state">
+                Manage users
+              </a>
+            </li>
+
+           
+            
+          </ul>
+        </nav>
+      
+
+    </div>
+  </div>
+
+{% endblock %}
