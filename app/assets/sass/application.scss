@@ -2077,4 +2077,93 @@ $generic-header-link-underline-thickness: 3px;
   stroke: currentColor;
 }
 
+/* Access and control hub: GOV.UK account-style icon action list */
+.app-icon-action-list {
+  margin-top: govuk-spacing(2);
+  margin-bottom: govuk-spacing(6);
+  border-bottom: 1px solid $govuk-border-colour;
+}
+
+.app-icon-action-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: govuk-spacing(4);
+  padding-top: govuk-spacing(4);
+  padding-bottom: govuk-spacing(4);
+  border-top: 1px solid $govuk-border-colour;
+}
+
+.app-icon-action-list__icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: govuk-spacing(8);
+  height: govuk-spacing(8);
+  border-radius: 4px;
+}
+
+.app-icon-action-list__icon svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.app-icon-action-list__icon--red {
+  color: govuk-colour("red");
+  background-color: govuk-tint(govuk-colour("red"), 80%);
+}
+
+.app-icon-action-list__icon--blue {
+  color: govuk-colour("blue");
+  background-color: govuk-tint(govuk-colour("blue"), 80%);
+}
+
+.app-icon-action-list__icon--turquoise {
+  color: govuk-colour("turquoise");
+  background-color: govuk-tint(govuk-colour("turquoise"), 80%);
+}
+
+.app-icon-action-list__icon--green {
+  color: govuk-colour("green");
+  background-color: govuk-tint(govuk-colour("green"), 80%);
+}
+
+.app-icon-action-list__icon--grey {
+  color: govuk-colour("dark-grey");
+  background-color: govuk-colour("light-grey");
+}
+
+.app-icon-action-list__icon--purple {
+  color: govuk-colour("purple");
+  background-color: govuk-tint(govuk-colour("purple"), 80%);
+}
+
+.app-icon-action-list__icon--pink {
+  color: govuk-colour("pink");
+  background-color: govuk-tint(govuk-colour("pink"), 80%);
+}
+
+.app-icon-action-list__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-icon-action-list__title {
+  margin-bottom: 0;
+}
+
+.app-icon-action-list__description {
+  margin-top: govuk-spacing(1);
+  margin-bottom: 0;
+}
+
+@media (forced-colors: active) {
+  .app-icon-action-list__icon {
+    border: 1px solid CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+}
+
 

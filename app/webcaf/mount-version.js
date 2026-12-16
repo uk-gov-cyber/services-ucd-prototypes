@@ -231,7 +231,7 @@ function mountPersonaRoutes (router, version) {
 
   // Soft-guard SLA admin URLs for non–GA-lead personas
   router.use(base, (req, res, next) => {
-    const slaAdminPath = /\/complete\/(access-and-control|sla-)/
+    const slaAdminPath = /\/complete\/(access-and-control|manage-portfolio|sla-)/
     if (!slaAdminPath.test(req.path)) {
       return next()
     }

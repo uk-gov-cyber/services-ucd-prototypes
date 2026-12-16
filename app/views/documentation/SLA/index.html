@@ -32,6 +32,9 @@
         <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-view-users">Open Manage users</a>
       </p>
       <p class="govuk-body">
+        <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-view-users-v2">Open Manage users with status filter (v2)</a>
+      </p>
+      <p class="govuk-body">
         <a class="govuk-link" href="{{ webcafVersionBase }}/complete/org-change">Switch user type (My organisations)</a>
       </p>
 
@@ -51,20 +54,20 @@
       <h3 class="govuk-heading-m">Met or partial</h3>
       <ul class="govuk-list govuk-list--bullet">
         <li><strong>GA Lead owns who can use WebCAF for the organisation</strong> — Met. Access and control hub and Manage users. Soft-guard keeps non–GA-lead personas off <code class="govuk-!-font-size-16">sla-*</code> URLs. Where: <a class="govuk-link" href="{{ webcafVersionBase }}/complete/access-and-control">access-and-control</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-view-users">sla-view-users</a>.</li>
-        <li><strong>Choose users in the department or organisation (and sponsored bodies)</strong> — Met in admin UI. Add user from Manage users (not the Access and control hub); list, user details, remove and reinstate. Where: <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-add-user">sla-add-user</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-view-users">sla-view-users</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-user-details?userId=u2">sla-user-details</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-remove-user?userId=u2">sla-remove-user</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-reinstate-user?userId=u2">sla-reinstate-user</a>.</li>
-        <li><strong>Authorise specific systems on a user’s profile</strong> — Met in admin UI. Change systems from user details; reviewers can get systems on add. Hub card “Add a system to that user’s profile” exists but is visually hidden (<code class="govuk-!-font-size-16">govuk-!-display-none</code>); route remains. Where: <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-change-system-user?userId=u2">sla-change-system-user</a>, user details (and hidden <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-add-system-user">sla-add-system-user</a>).</li>
-        <li><strong>Authorise groups of systems</strong> — Partial. Portfolio groups hold systems and users; Manage portfolio lists groups and links to manage-members / add-users flows; user details has a Portfolio groups card with <strong>Change</strong> → bespoke <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-change-user-portfolio?userId=u2">sla-change-user-portfolio</a> (groups inferred from systems/membership). Membership does not clearly grant runtime system access. Where: <a class="govuk-link" href="{{ webcafVersionBase }}/complete/access-and-control">access-and-control</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-create-portfolio">sla-create-portfolio</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-manage-portfolio-users?portfolioId=p1">sla-manage-portfolio-users</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-add-users-to-portfolio?portfolioId=p1">sla-add-users-to-portfolio</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-change-user-portfolio?userId=u2">sla-change-user-portfolio</a>.</li>
-        <li><strong>User status lifecycle (Invited / Active / Removed)</strong> — Met. Add sets Invited; remove sets Removed (row kept); Resend invite (Invited) and Reinstate (Removed) on user details; filters by status on Manage users. Removed users are locked (no Change actions). Where: Manage users, user details, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-reinstate-user?userId=u2">sla-reinstate-user</a>.</li>
-        <li><strong>Time-limited access field for reviewers</strong> — Partial. Optional access end date for Peer and Independent assurance reviewers; shown on list and details. Not required and not auto-enforced. Where: add user, change role and access, Manage users.</li>
+        <li><strong>Choose users in the department or organisation (and sponsored bodies)</strong> — Met in admin UI. Add a user is on the Access and control hub and on Manage users. The add journey asks “Which organisation is this user for?” with the signed-in organisation name (HMRC for the default persona), ALB, Quango or Executive Agency. Nothing is pre-selected. Check details shows Organisation with Change. The choice is stored on the new user record. Manage users and user details do not show organisation. Mock data has no named sponsored organisations. List, user details, remove and reinstate still apply. Where: <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-add-user">sla-add-user</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-view-users">sla-view-users</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-user-details?userId=u2">sla-user-details</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-remove-user?userId=u2">sla-remove-user</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-reinstate-user?userId=u2">sla-reinstate-user</a>.</li>
+        <li><strong>Authorise specific systems on a user’s profile</strong> — Met in admin UI. Hub action “Add a system to that user’s profile” is visible and opens <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-add-system-user">sla-add-system-user</a>. Change systems from user details uses <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-change-system-user?userId=u2">sla-change-system-user</a>. Reviewers can get systems on add. User details shows assigned systems. Where: <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-add-system-user">sla-add-system-user</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-change-system-user?userId=u2">sla-change-system-user</a>, user details.</li>
+        <li><strong>Authorise groups of systems</strong> — Partial. Portfolio groups hold systems and users; Manage portfolio lists groups and links to manage-members / add-users flows; user details has a Portfolio groups card with <strong>Change</strong> → bespoke <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-change-user-portfolio?userId=u2">sla-change-user-portfolio</a> (groups inferred from systems/membership). Membership does not clearly grant runtime system access. Where: <a class="govuk-link" href="{{ webcafVersionBase }}/complete/access-and-control">access-and-control</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/manage-portfolio">manage-portfolio</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-create-portfolio">sla-create-portfolio</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-manage-portfolio-users?portfolioId=p1">sla-manage-portfolio-users</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-add-users-to-portfolio?portfolioId=p1">sla-add-users-to-portfolio</a>, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-change-user-portfolio?userId=u2">sla-change-user-portfolio</a>.</li>
+        <li><strong>User status lifecycle (Invited / Active / Removed)</strong> — Met on user details and on Manage users v2. Add sets Invited; remove sets Removed (row kept); Resend invite (Invited) and Reinstate (Removed) on user details. Removed users are locked (no Change actions). Default Manage users (<a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-view-users">sla-view-users</a>) has no User status column, no last logged in, and no Filter by status. Status, last logged in and Filter by status are on v2 (<a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-view-users-v2">sla-view-users-v2</a>). Footer on the default list: <strong>Manage users with status filter (v2)</strong>. Where: Manage users, Manage users v2, user details, <a class="govuk-link" href="{{ webcafVersionBase }}/complete/sla-reinstate-user?userId=u2">sla-reinstate-user</a>.</li>
+        <li><strong>Time-limited access field for reviewers</strong> — Partial. Optional access end date for Peer and Independent assurance reviewers. The list shows Access ends [date] when a date is set. User details shows reviewer systems, and Access ends [date] or No access end date. Not required and not auto-enforced. User details has no Stage 4-only note. Where: add user, change role and access, Manage users, user details.</li>
         <li><strong>Independent assurance reviewer as a role</strong> — Partial. Role exists with external-looking personas; no contract or engagement model. Where: personas and add or change role flows.</li>
-        <li><strong>Policy copy about expiry after Stage 4</strong> — Partial. Hub guidance says external reviewer access expires 3 months after Stage 4 ends. Guidance only.</li>
+        <li><strong>Policy copy about expiry after Stage 4</strong> — Partial. Housekeeping rules sit in a details section on the hub, with draft wording that includes external reviewer access expiring 3 months after Stage 4 ends. Guidance only.</li>
       </ul>
 
       <h3 class="govuk-heading-m">Not met</h3>
       <ul class="govuk-list govuk-list--bullet">
         <li><strong>Users only see and use authorised systems when working in WebCAF</strong> — Assigned systems are not enforced on assessment or systems journeys. Soft-guard is admin-only.</li>
-        <li><strong>Stage 4 only for external independent reviewers</strong> — No stage or scope flag. Review journeys are not limited to stage 4.</li>
-        <li><strong>Automatic expiry and total lockout after the end date</strong> — No auto-expire; no post-expiry denial of all system information (SbD north star).</li>
+        <li><strong>Stage 4 only for external independent reviewers</strong> — No stage or scope flag. Review journeys are not limited to stage 4. No Stage 4-only note was added on user details.</li>
+        <li><strong>Automatic expiry and total lockout after the end date</strong> — No auto-expire engine; no post-expiry denial of all system information (SbD north star).</li>
         <li><strong>System owner or portfolio leader as assigners</strong> — Only the GA Lead admin journey assigns reviewers in this prototype.</li>
         <li><strong>Baked into WebCAF as a full access system</strong> — Admin model yes; runtime RBAC no.</li>
       </ul>
@@ -82,7 +85,7 @@
       <p class="govuk-body">These are not merged:</p>
       <ul class="govuk-list govuk-list--bullet">
         <li><strong>Cyber adviser</strong> — My account → Manage users → <code class="govuk-!-font-size-16">view-users2</code> (create GovAssure leads and other user types; GSU Support)</li>
-        <li><strong>GovAssure lead</strong> — My account → Manage portfolio + Manage users → <code class="govuk-!-font-size-16">access-and-control</code> / <code class="govuk-!-font-size-16">sla-view-users</code> (organisation allow-list, systems, portfolios, reviewer end dates, user status)</li>
+        <li><strong>GovAssure lead</strong> — My account → Access and control + Manage users → <code class="govuk-!-font-size-16">access-and-control</code> / <code class="govuk-!-font-size-16">sla-view-users</code> (organisation allow-list, systems, portfolios, reviewer end dates). Default Manage users does not show user status; v2 does.</li>
       </ul>
 
       <h2 class="govuk-heading-l">As-is</h2>
@@ -92,30 +95,81 @@
       <h3 class="govuk-heading-m">Entry</h3>
       <ul class="govuk-list govuk-list--bullet">
         <li>My GovAssure lead account (HMRC): <code class="govuk-!-font-size-16">/webcaf/2-0/complete/my-account-ga-lead</code></li>
-        <li>Manage portfolio: <code class="govuk-!-font-size-16">/webcaf/2-0/complete/access-and-control</code> (sidebar label; URL unchanged)</li>
-        <li>Manage users: <code class="govuk-!-font-size-16">/webcaf/2-0/complete/sla-view-users</code></li>
+        <li>Access and control: <code class="govuk-!-font-size-16">/webcaf/2-0/complete/access-and-control</code></li>
+        <li>Manage users (default, no status column): <code class="govuk-!-font-size-16">/webcaf/2-0/complete/sla-view-users</code></li>
+        <li>Manage users with status filter (v2): <code class="govuk-!-font-size-16">/webcaf/2-0/complete/sla-view-users-v2</code></li>
+        <li>Manage portfolio: <code class="govuk-!-font-size-16">/webcaf/2-0/complete/manage-portfolio</code></li>
         <li>Role switcher: <code class="govuk-!-font-size-16">/webcaf/2-0/complete/org-change</code></li>
       </ul>
-      <p class="govuk-body"><strong>Manage portfolio</strong> lists portfolio groups (Tax portfolio; Customs and borders) with systems in each row. Primary CTA <strong>Create portfolio</strong> opens <code class="govuk-!-font-size-16">sla-create-portfolio</code>. Each row has <strong>Manage</strong> → <code class="govuk-!-font-size-16">sla-manage-portfolio-users</code> (edit current members) and <strong>Add</strong> → <code class="govuk-!-font-size-16">sla-add-users-to-portfolio?portfolioId=</code> (portfolio-specific add-users page for that group only). Missing <code class="govuk-!-font-size-16">portfolioId</code> redirects to Manage portfolio. Soft-guard still redirects non–GA-lead personas away from <code class="govuk-!-font-size-16">access-and-control</code> and <code class="govuk-!-font-size-16">sla-*</code> URLs.</p>
+      <p class="govuk-body">The My account related links are <strong>Access and control</strong> and <strong>Manage users</strong>. Soft-guard still redirects non–GA-lead personas away from <code class="govuk-!-font-size-16">access-and-control</code> and <code class="govuk-!-font-size-16">sla-*</code> URLs.</p>
+
+      <h3 class="govuk-heading-m">Access and control hub</h3>
+      <p class="govuk-body">H1 is <strong>Access and control</strong>. There is no HMRC caption and no “You are the GovAssure lead…” identity line.</p>
+      <p class="govuk-body">One details section, <strong>About your role</strong>, contains:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>You are responsible for setting up new users for both your own organisation and any ALB, Quango or Executive Agency which is sponsored and funded by your government department.</li>
+        <li><strong>You can:</strong>
+          <ul class="govuk-list govuk-list--bullet">
+            <li>Set up a new user.</li>
+            <li>Delete an existing user.</li>
+            <li>Set up a group of users to get access to a specific portfolio of systems or a directorate within the organisation. This group can be aligned to business units and systems.</li>
+            <li>Set up an independent or peer reviewer with specific access (single or multiple systems) and an optional end date for revoking access.</li>
+          </ul>
+        </li>
+      </ul>
+      <p class="govuk-body"><strong>What would you like to do?</strong> is a 7-item icon action list:</p>
+      <ol class="govuk-list govuk-list--number">
+        <li><strong>Manage portfolio groups</strong> → <code class="govuk-!-font-size-16">manage-portfolio</code></li>
+        <li><strong>Manage users</strong> → <code class="govuk-!-font-size-16">sla-view-users</code></li>
+        <li><strong>Add a user</strong> → <code class="govuk-!-font-size-16">sla-add-user</code></li>
+        <li><strong>Add a system to that user’s profile</strong> → <code class="govuk-!-font-size-16">sla-add-system-user</code> (visible)</li>
+        <li><strong>Create a portfolio group of users</strong> → <code class="govuk-!-font-size-16">sla-create-portfolio</code></li>
+        <li><strong>Add a user(s) to your portfolio group of users</strong> → <code class="govuk-!-font-size-16">manage-portfolio</code></li>
+        <li><strong>Delete a user</strong> → <code class="govuk-!-font-size-16">sla-view-users</code></li>
+      </ol>
+      <p class="govuk-body"><strong>WebCAF housekeeping rules to follow:</strong> is a details section below the list, with draft wording.</p>
+
+      <h3 class="govuk-heading-m">Manage portfolio</h3>
+      <p class="govuk-body"><strong>Manage portfolio</strong> lists portfolio groups (Tax portfolio; Customs and borders) with systems in each row. Primary CTA <strong>Create portfolio</strong> opens <code class="govuk-!-font-size-16">sla-create-portfolio</code>. Each row has <strong>Manage</strong> → <code class="govuk-!-font-size-16">sla-manage-portfolio-users</code> (edit current members) and <strong>Add</strong> → <code class="govuk-!-font-size-16">sla-add-users-to-portfolio?portfolioId=</code> (portfolio-specific add-users page for that group only). Missing <code class="govuk-!-font-size-16">portfolioId</code> redirects to Manage portfolio. Back and <strong>Return to Access and control</strong> go to the hub.</p>
 
       <h3 class="govuk-heading-m">Actions</h3>
       <ol class="govuk-list govuk-list--number">
-        <li><strong>Add a user</strong> (from Manage users) — name, email, role. Peer and Independent assurance reviewers can also select systems and an optional access end date. Confirm creates an <strong>Invited</strong> user on the allow list.</li>
-        <li><strong>Add a system to that user’s profile</strong> — journey still available at <code class="govuk-!-font-size-16">sla-add-system-user</code> but not linked from the visible hub. Change systems from user details uses <code class="govuk-!-font-size-16">sla-change-system-user</code>.</li>
+        <li><strong>Add a user</strong> (from Access and control or Manage users) — organisation (own organisation name, ALB, Quango or Executive Agency; nothing pre-selected), name, email, role. Peer and Independent assurance reviewers can also select systems and an optional access end date. Check details shows Organisation with Change. Confirm creates an <strong>Invited</strong> user on the allow list and stores organisation on that record. Organisation is not shown on Manage users or user details.</li>
+        <li><strong>Add a system to that user’s profile</strong> — visible on the hub; <code class="govuk-!-font-size-16">sla-add-system-user</code>. Change systems from user details uses <code class="govuk-!-font-size-16">sla-change-system-user</code>.</li>
         <li><strong>Create a portfolio group of users</strong> — name, directorate or portfolio, systems in the group, check, confirm.</li>
-        <li><strong>Add users to a portfolio group</strong> — choose a group, choose users, check, confirm (bulk; not the same as the per-user change flow).</li>
-        <li><strong>View / change / remove a user</strong> — open a user from Manage users (<code class="govuk-!-font-size-16">sla-user-details</code>). Change key details, role and access, systems, or <strong>portfolio groups</strong> (<code class="govuk-!-font-size-16">sla-change-user-portfolio</code> — bespoke, groups inferred from systems/membership). Remove (<code class="govuk-!-font-size-16">sla-remove-user</code>) sets status to <strong>Removed</strong> (row kept). Removed users cannot be changed; they can be reinstated (<code class="govuk-!-font-size-16">sla-reinstate-user</code>). Invited users can <strong>Resend invite</strong> from user details.</li>
+        <li><strong>Add users to a portfolio group</strong> — from the hub this opens Manage portfolio, then choose a group, choose users, check, confirm (bulk; not the same as the per-user change flow).</li>
+        <li><strong>View / change / remove a user</strong> — Delete a user on the hub opens Manage users. Open a user from the list (<code class="govuk-!-font-size-16">sla-user-details</code>). Change key details, role and access, systems, or <strong>portfolio groups</strong> (<code class="govuk-!-font-size-16">sla-change-user-portfolio</code> — bespoke, groups inferred from systems/membership). Remove (<code class="govuk-!-font-size-16">sla-remove-user</code>) sets status to <strong>Removed</strong> (row kept). Removed users cannot be changed; they can be reinstated (<code class="govuk-!-font-size-16">sla-reinstate-user</code>). Invited users can <strong>Resend invite</strong> from user details.</li>
       </ol>
 
       <h3 class="govuk-heading-m">Manage users list</h3>
+      <p class="govuk-body">Default (<code class="govuk-!-font-size-16">sla-view-users</code>):</p>
       <ul class="govuk-list govuk-list--bullet">
-        <li>Columns: <strong>Name and email</strong> | <strong>Role</strong> | <strong>Portfolios and systems</strong> | <strong>User status</strong> (sortable)</li>
+        <li>Columns: <strong>Name and email</strong> | <strong>Role</strong> | <strong>Portfolios and systems</strong> (sortable)</li>
+        <li>No <strong>User status</strong> column, no last logged in, and no Filter by status</li>
         <li>Name is a link; email sits under the name</li>
+        <li>Role shown as coloured tags; Access ends [date] under the role when a reviewer end date is set</li>
         <li>Portfolios: one line per portfolio with <code class="govuk-!-font-size-16">(system count)</code>; fall back to unmatched system names or None</li>
-        <li>Role shown as coloured tags at 16px; column widths adjusted (fixed table layout)</li>
-        <li>Filters: search (name or email), role, status; pagination (20 per page)</li>
-        <li>Status meta on the list (added / removed / reinstated / last logged in). <strong>Resend invite</strong> and <strong>Reinstate</strong> live on user details. Reinstate uses a confirm page with optional reason and declaration. Removed users have no Change actions</li>
-        <li>Return link: <strong>Return to my account</strong> → <code class="govuk-!-font-size-16">my-account-ga-lead</code> (also on some confirm pages)</li>
+        <li>Header actions: <strong>Add a user</strong>, <strong>Manage portfolio</strong></li>
+        <li>Filters: search (name or email), role; pagination (20 per page)</li>
+        <li>Organisation is not shown on the list</li>
+        <li>Footer: <strong>Manage users with status filter (v2)</strong></li>
+        <li>Return link: <strong>Return to my account</strong></li>
+      </ul>
+      <p class="govuk-body">v2 (<code class="govuk-!-font-size-16">sla-view-users-v2</code>):</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Same columns plus <strong>User status</strong></li>
+        <li>Status badges Invited / Active / Removed, with added / removed / reinstated / last logged in meta</li>
+        <li>Filter by status, as well as search and role</li>
+        <li>Footer: <strong>Manage users without status filter (v1)</strong></li>
+      </ul>
+      <p class="govuk-body"><strong>Resend invite</strong> and <strong>Reinstate</strong> live on user details. Reinstate uses a confirm page with optional reason and declaration. Removed users have no Change actions.</p>
+
+      <h3 class="govuk-heading-m">User details</h3>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Key details, role and access, systems, portfolio groups, and status</li>
+        <li>Reviewer systems are visible; Peer and Independent assurance reviewers show Access ends [date] or No access end date</li>
+        <li>Organisation is not shown</li>
+        <li>No Stage 4-only note</li>
       </ul>
 
       <h3 class="govuk-heading-m">Journey map placement</h3>
@@ -128,9 +182,8 @@
         <li>Automatically expire reviewer access after Stage 4 or after the end date, or lock them out of all system information afterwards (story 2 SbD north star)</li>
         <li>Let system owners or portfolio leaders assign reviewer access</li>
         <li>Real RBAC beyond persona soft-guards on SLA admin URLs</li>
-        <li>Full ALB multi-org switching beyond the responsibility sentence and independent reviewer org rows</li>
+        <li>Named sponsored organisations, or showing organisation on Manage users or user details after add</li>
         <li>Change or merge the Cyber adviser Manage users journey (<code class="govuk-!-font-size-16">view-users2</code>)</li>
-        <li>Surface “Add a system to that user’s profile” on the Access and control hub (route kept; card hidden)</li>
       </ul>
     </div>
   </div>

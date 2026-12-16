@@ -486,6 +486,7 @@ function clearSlaAddUserFormData (data) {
   delete data.firstname
   delete data.lastname
   delete data.email
+  delete data.slaUserOrganisation
   delete data.userRole
   delete data.slaReviewerSystems
   delete data.slaAccessEnd
@@ -612,7 +613,7 @@ function wantsSlaJson (req) {
   return req.query.format === 'json' || accept.indexOf('application/json') !== -1
 }
 
-// Shared Manage users list (v1 without status column; v2 with status + filter)
+// Shared Manage users list (default shows status column; v2 also has status filter)
 function renderSlaViewUsers (req, res, options) {
   const listPath = options.listPath
   const includeStatus = options.includeStatus !== false
@@ -735,7 +736,7 @@ function renderSlaViewUsers (req, res, options) {
   })
 }
 
-// GA lead Manage users v1 (default) — no User status column or status filter
+// GA lead Manage users (default) — User status column; search and role filter only
 router.get('/sla-view-users', function (req, res) {
   return renderSlaViewUsers(req, res, {
     listPath: 'sla-view-users',
@@ -761,6 +762,7 @@ router.post('/sla-view-users', function (req, res) {
   const firstname = typeof data.firstname === 'string' ? data.firstname.trim() : ''
   const lastname = typeof data.lastname === 'string' ? data.lastname.trim() : ''
   const email = typeof data.email === 'string' ? data.email.trim() : ''
+  const organisation = typeof data.slaUserOrganisation === 'string' ? data.slaUserOrganisation.trim() : ''
   const role = typeof data.userRole === 'string' ? data.userRole : 'Organisation user'
   const systems = Array.isArray(data.slaReviewerSystems)
     ? data.slaReviewerSystems.filter(Boolean)
@@ -774,6 +776,7 @@ router.post('/sla-view-users', function (req, res) {
     id: nextId,
     name: fullName || 'New user',
     email: email,
+    organisation: organisation,
     role: role,
     systems: systems,
     status: 'Invited',
@@ -1769,7 +1772,7 @@ router.get('/sla-add-users-to-portfolio', function (req, res) {
       : '')
 
   if (!portfolioId) {
-    return res.redirect('access-and-control')
+    return res.redirect('manage-portfolio')
   }
 
   data.slaPortfolioGroup = portfolioId
@@ -1790,7 +1793,7 @@ router.get('/sla-add-users-to-portfolio-check', function (req, res) {
     : ''
 
   if (!portfolioId) {
-    return res.redirect('access-and-control')
+    return res.redirect('manage-portfolio')
   }
 
   const selectedIds = selectedSlaPortfolioUserIds(data)
@@ -1836,7 +1839,7 @@ router.get('/sla-add-users-to-portfolio-confirm', function (req, res) {
       : '')
 
   if (!portfolioId) {
-    return res.redirect('access-and-control')
+    return res.redirect('manage-portfolio')
   }
 
   return res.render('webcaf/2-0/complete/sla-add-users-to-portfolio-confirm', {
@@ -1856,7 +1859,7 @@ router.post('/sla-add-users-to-portfolio-confirm', function (req, res) {
     : ''
 
   if (!portfolioId) {
-    return res.redirect('access-and-control')
+    return res.redirect('manage-portfolio')
   }
 
   return res.redirect(
@@ -1881,7 +1884,7 @@ router.get('/sla-manage-portfolio-users', function (req, res) {
       : '')
 
   if (!portfolioId) {
-    return res.redirect('access-and-control')
+    return res.redirect('manage-portfolio')
   }
 
   data.slaManagePortfolioId = portfolioId
@@ -1931,7 +1934,7 @@ router.get('/sla-manage-portfolio-users-check', function (req, res) {
     : ''
 
   if (!portfolioId) {
-    return res.redirect('access-and-control')
+    return res.redirect('manage-portfolio')
   }
 
   const keepIds = selectedSlaManagePortfolioUserIds(data)
@@ -2001,7 +2004,7 @@ router.get('/sla-manage-portfolio-users-confirm', function (req, res) {
       : '')
 
   if (!portfolioId) {
-    return res.redirect('access-and-control')
+    return res.redirect('manage-portfolio')
   }
 
   return res.render('webcaf/2-0/complete/sla-manage-portfolio-users-confirm', {
@@ -2019,7 +2022,7 @@ router.post('/sla-manage-portfolio-users-confirm', function (req, res) {
     : ''
 
   if (!portfolioId) {
-    return res.redirect('access-and-control')
+    return res.redirect('manage-portfolio')
   }
 
   const keepIds = selectedSlaManagePortfolioUserIds(data)

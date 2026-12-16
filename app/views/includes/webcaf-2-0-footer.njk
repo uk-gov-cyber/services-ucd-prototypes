@@ -5,12 +5,12 @@
 {% if slaManageUsersVariant == "v1" %}
   {% set manageUsersToggleItem = {
     href: manageUsersBase + "/sla-view-users-v2",
-    text: "Manage users with status (v2)"
+    text: "Manage users with status filter (v2)"
   } %}
 {% elif slaManageUsersVariant == "v2" %}
   {% set manageUsersToggleItem = {
     href: manageUsersBase + "/sla-view-users",
-    text: "Manage users without status (v1)"
+    text: "Manage users without status filter (v1)"
   } %}
 {% endif %}
 {% if (GOVUKPrototypeKit.isDevelopment) %}

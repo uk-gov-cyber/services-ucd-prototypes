@@ -9,15 +9,29 @@
 {% endblock %}
 
 {% block content %}
-
-<form class="form" action="pathMyaccount-answer" method="post">
-<div class="govuk-grid-row">
-    <div class="govuk-grid-column-two-thirds">
 {% set newSystemName = data['name'] or data['govsysmanual'] %}
 {% set systemCount = 5 if newSystemName else 4 %}
+{% set systemsHeading = mock.organisationName + " has " + systemCount + " systems" %}
+
+<div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+      {{ mojPageHeaderActions({
+        heading: {
+          text: systemsHeading,
+          level: 1,
+          classes: "govuk-heading-l"
+        },
+        items: [{
+          text: "Add a system",
+          href: "add-system-ca"
+        }]
+      }) }}
+
+<form class="form" action="pathMyaccount-answer" method="post">
 
  <table class="govuk-table">
-  <caption class="govuk-table__caption govuk-table__caption--l">{{ mock.organisationName }} has {{ systemCount }} systems</caption>
+  <caption class="govuk-table__caption govuk-visually-hidden">{{ systemsHeading }}</caption>
   <thead class="govuk-table__head">
     <tr class="govuk-table__row">
       <th scope="col" class="govuk-table__header">System name</th>
@@ -90,6 +104,6 @@
 
       </form>
 
-</div>
+    </div>
 </div>
 {% endblock %}

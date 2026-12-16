@@ -1,7 +1,7 @@
 {% extends "layouts/webcaf-cyber.html" %}
 
 {% block pageTitle %}
-  Manage portfolio – {{ mock.sla.organisationName }} – GOV.UK Prototype Kit
+  Access and control – {{ mock.sla.organisationName }} – GOV.UK Prototype Kit
 {% endblock %}
 
 {% block beforeContent %}
@@ -13,84 +13,140 @@
 {% endblock %}
 
 {% block content %}
-  {% set portfolios = mock.sla.portfolios or [] %}
+  {% set organisationName = activePersonaOrganisationName or (activePersona.organisationName if activePersona else mock.sla.organisationName) %}
+  {% set users = slaUsers or mock.sla.users or [] %}
+  {% set userCount = users | length %}
 
   <div class="govuk-grid-row">
-    <div class="govuk-grid-column-full">
-      {{ mojPageHeaderActions({
-        heading: {
-          text: "Manage portfolio",
-          level: 1,
-          classes: "govuk-heading-l"
-        },
-        items: [{
-          text: "Create portfolio",
-          href: "sla-create-portfolio"
-        }]
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Access and control</h1>
+
+      {% set aboutYourRoleHtml %}
+        <p class="govuk-body">
+          You are responsible for setting up new users for both your own organisation and any ALB, Quango or Executive Agency which is sponsored and funded by your government department.
+        </p>
+        <h2 class="govuk-heading-m">You can:</h2>
+        <ul class="govuk-list govuk-list--bullet">
+          <li>Set up a new user.</li>
+          <li>Delete an existing user.</li>
+          <li>Set up a group of users to get access to a specific portfolio of systems or a directorate within {{ organisationName }}. This group can be aligned to business units and systems.</li>
+          <li>Set up an independent or peer reviewer with specific access (single or multiple systems) and an optional end date for revoking access.</li>
+        </ul>
+      {% endset %}
+
+      {{ govukDetails({
+        summaryText: "About your role",
+        html: aboutYourRoleHtml
       }) }}
 
-      {% if portfolios.length %}
-        {% for portfolio in portfolios %}
-          {% set userCount = (portfolio.userIds or []) | length %}
-          {% set systemsHtml %}
-            {% if portfolio.systems and portfolio.systems.length %}
-              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0 app-sla-portfolio-card__systems">
-                {% for system in portfolio.systems %}
-                  <li>{{ system }}</li>
-                {% endfor %}
-              </ul>
-            {% else %}
-              None
-            {% endif %}
-          {% endset %}
-          {% set usersText %}
-            {%- if userCount == 1 -%}
-              1 user
-            {%- else -%}
-              {{ userCount }} users
-            {%- endif -%}
-          {% endset %}
+      <h2 class="govuk-heading-m">What would you like to do?</h2>
+      <ul class="govuk-list app-icon-action-list">
+        <li class="app-icon-action-list__item">
+          <span class="app-icon-action-list__icon app-icon-action-list__icon--purple" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" focusable="false" aria-hidden="true">
+              <path d="M440-280h320v-22q0-45-44-71.5T600-400q-72 0-116 26.5T440-302v22Zm216.5-183.5Q680-487 680-520t-23.5-56.5Q633-600 600-600t-56.5 23.5Q520-553 520-520t23.5 56.5Q567-440 600-440t56.5-23.5ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h240l80 80h320q33 0 56.5 23.5T880-640v400q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H447l-80-80H160v480Zm0 0v-480 480Z"/>
+            </svg>
+          </span>
+          <div class="app-icon-action-list__body">
+            <p class="govuk-body app-icon-action-list__title">
+              <a class="govuk-link" href="manage-portfolio">Manage portfolio groups</a>
+            </p>
+            <p class="govuk-body app-icon-action-list__description">Set up a group of users to get access to a specific portfolio of systems or a directorate within {{ organisationName }}. This group can be aligned to business units and systems.</p>
+          </div>
+        </li>
+        <li class="app-icon-action-list__item">
+          <span class="app-icon-action-list__icon app-icon-action-list__icon--pink" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" focusable="false" aria-hidden="true">
+              <path d="M287-527q-47-47-47-113t47-113q47-47 113-47t113 47q47 47 47 113t-47 113q-47 47-113 47t-113-47ZM80-160v-112q0-33 17-62t47-44q51-26 115-44t141-18h14q6 0 12 2-8 18-13.5 37.5T404-360h-4q-71 0-127.5 18T180-306q-9 5-14.5 14t-5.5 20v32h252q6 21 16 41.5t22 38.5H80Zm560 40-12-60q-12-5-22.5-10.5T584-204l-58 18-40-68 46-40q-2-14-2-26t2-26l-46-40 40-68 58 18q11-8 21.5-13.5T628-460l12-60h80l12 60q12 5 22.5 11t21.5 15l58-20 40 70-46 40q2 12 2 25t-2 25l46 40-40 68-58-18q-11 8-21.5 13.5T732-180l-12 60h-80Zm96.5-143.5Q760-287 760-320t-23.5-56.5Q713-400 680-400t-56.5 23.5Q600-353 600-320t23.5 56.5Q647-240 680-240t56.5-23.5Zm-280-320Q480-607 480-640t-23.5-56.5Q433-720 400-720t-56.5 23.5Q320-673 320-640t23.5 56.5Q367-560 400-560t56.5-23.5ZM400-640Zm12 400Z"/>
+            </svg>
+          </span>
+          <div class="app-icon-action-list__body">
+            <p class="govuk-body app-icon-action-list__title">
+              <a class="govuk-link" href="sla-view-users">Manage users</a>
+            </p>
+            <p class="govuk-body app-icon-action-list__description">Your organisation ({{ organisationName }}) has {{ userCount }} users</p>
+          </div>
+        </li>
+        <li class="app-icon-action-list__item">
+          <span class="app-icon-action-list__icon app-icon-action-list__icon--red" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" focusable="false" aria-hidden="true">
+              <path d="M720-400v-120H600v-80h120v-120h80v120h120v80H800v120h-80Zm-360-80q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm80-80h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T440-640q0-33-23.5-56.5T360-720q-33 0-56.5 23.5T280-640q0 33 23.5 56.5T360-560Zm0-80Zm0 400Z"/>
+            </svg>
+          </span>
+          <div class="app-icon-action-list__body">
+            <p class="govuk-body app-icon-action-list__title">
+              <a class="govuk-link" href="sla-add-user">Add a user</a>
+            </p>
+            <p class="govuk-body app-icon-action-list__description">Set up a new user.</p>
+          </div>
+        </li>
+        <li class="app-icon-action-list__item">
+          <span class="app-icon-action-list__icon app-icon-action-list__icon--blue" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" focusable="false" aria-hidden="true">
+              <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/>
+            </svg>
+          </span>
+          <div class="app-icon-action-list__body">
+            <p class="govuk-body app-icon-action-list__title">
+              <a class="govuk-link" href="sla-add-system-user">Add a system to that user’s profile</a>
+            </p>
+            <p class="govuk-body app-icon-action-list__description">Choose a user, then select one or more systems they should be able to access.</p>
+          </div>
+        </li>
+        <li class="app-icon-action-list__item">
+          <span class="app-icon-action-list__icon app-icon-action-list__icon--turquoise" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" focusable="false" aria-hidden="true">
+              <path d="M500-482q29-32 44.5-73t15.5-85q0-44-15.5-85T500-798q60 8 100 53t40 105q0 60-40 105t-100 53Zm220 322v-120q0-36-16-68.5T662-406q51 18 94.5 46.5T800-280v120h-80Zm80-280v-80h-80v-80h80v-80h80v80h80v80h-80v80h-80Zm-480-40q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM0-160v-112q0-34 17.5-62.5T64-378q62-31 126-46.5T320-440q66 0 130 15.5T576-378q29 15 46.5 43.5T640-272v112H0Zm320-400q33 0 56.5-23.5T400-640q0-33-23.5-56.5T320-720q-33 0-56.5 23.5T240-640q0 33 23.5 56.5T320-560ZM80-240h480v-32q0-11-5.5-20T540-306q-54-27-109-40.5T320-360q-56 0-111 13.5T100-306q-9 5-14.5 14T80-272v32Zm240-400Zm0 400Z"/>
+            </svg>
+          </span>
+          <div class="app-icon-action-list__body">
+            <p class="govuk-body app-icon-action-list__title">
+              <a class="govuk-link" href="sla-create-portfolio">Create a portfolio group of users</a>
+            </p>
+            <p class="govuk-body app-icon-action-list__description">Set up a group of users to get access to a specific portfolio of systems or a directorate within {{ organisationName }}. This group can be aligned to business units and systems.</p>
+          </div>
+        </li>
+        <li class="app-icon-action-list__item">
+          <span class="app-icon-action-list__icon app-icon-action-list__icon--green" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" focusable="false" aria-hidden="true">
+              <path d="M40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm720 0v-120q0-44-24.5-84.5T666-434q51 6 96 20.5t84 35.5q36 20 55 44.5t19 53.5v120H760ZM360-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47Zm400-160q0 66-47 113t-113 47q-11 0-28-2.5t-28-5.5q27-32 41.5-71t14.5-81q0-42-14.5-81T544-792q14-5 28-6.5t28-1.5q66 0 113 47t47 113ZM120-240h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T440-640q0-33-23.5-56.5T360-720q-33 0-56.5 23.5T280-640q0 33 23.5 56.5T360-560Zm0 320Zm0-400Z"/>
+            </svg>
+          </span>
+          <div class="app-icon-action-list__body">
+            <p class="govuk-body app-icon-action-list__title">
+              <a class="govuk-link" href="manage-portfolio">Add a user(s) to your portfolio group of users</a>
+            </p>
+            <p class="govuk-body app-icon-action-list__description">You can add people to this portfolio group so they can work on the systems you’ve selected.</p>
+          </div>
+        </li>
+        <li class="app-icon-action-list__item">
+          <span class="app-icon-action-list__icon app-icon-action-list__icon--grey" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 -960 960 960" fill="currentColor" focusable="false" aria-hidden="true">
+              <path d="M640-520v-80h240v80H640Zm-280 40q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM40-160v-112q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v112H40Zm80-80h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T440-640q0-33-23.5-56.5T360-720q-33 0-56.5 23.5T280-640q0 33 23.5 56.5T360-560Zm0-80Zm0 400Z"/>
+            </svg>
+          </span>
+          <div class="app-icon-action-list__body">
+            <p class="govuk-body app-icon-action-list__title">
+              <a class="govuk-link" href="sla-view-users">Delete a user</a>
+            </p>
+            <p class="govuk-body app-icon-action-list__description">Delete an existing user.</p>
+          </div>
+        </li>
+      </ul>
 
-          {{ govukSummaryList({
-            card: {
-              classes: "app-sla-portfolio-card",
-              title: { text: portfolio.name },
-              actions: {
-                items: [
-                  {
-                    href: "sla-manage-portfolio-users?portfolioId=" + portfolio.id,
-                    text: "Manage",
-                    classes: "govuk-link--no-visited-state"
-                  },
-                  {
-                    href: "sla-add-users-to-portfolio?portfolioId=" + portfolio.id,
-                    text: "Add",
-                    classes: "govuk-link--no-visited-state"
-                  }
-                ]
-              }
-            },
-            rows: [
-              {
-                key: { text: "Systems in this portfolio" },
-                value: { html: systemsHtml | trim }
-              },
-              {
-                key: { text: "Users" },
-                value: { text: usersText | trim }
-              }
-            ]
-          }) }}
-        {% endfor %}
-      {% else %}
-        <p class="govuk-body">
-          There are no portfolio groups yet. Create a portfolio to get started.
-        </p>
-      {% endif %}
+      {% set housekeepingRulesHtml %}
+        <ol class="govuk-list govuk-list--number">
+          <li>You must regularly audit your list of permitted users.</li>
+          <li>You must ensure that all external reviewers with expired contracts and any staff leavers are quickly removed from your ‘allow’ list.</li>
+          <li>You are responsible for maintaining an up to date list of authorised WebCAF users within your government department ({{ organisationName }})</li>
+          <li>WebCAF access for all external reviewers automatically expires 3 months after the end of Stage 4. This gives you time for reviewers to help inform the development of your TIP during the early parts of stage 5.</li>
+        </ol>
+      {% endset %}
 
-      <p class="govuk-body">
-        <a class="govuk-link" href="{{ headerAccountHref }}">Return to my account</a>
-      </p>
+      {{ govukDetails({
+        summaryText: "WebCAF housekeeping rules to follow:",
+        html: housekeepingRulesHtml
+      }) }}
     </div>
   </div>
 {% endblock %}

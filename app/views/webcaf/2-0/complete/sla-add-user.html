@@ -18,11 +18,48 @@
 {% endblock %}
 
 {% block content %}
+  {% set organisationName = activePersonaOrganisationName or (activePersona.organisationName if activePersona else mock.sla.organisationName) %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       <h1 class="govuk-heading-l">Add a user</h1>
 
       <form class="form" action="sla-check-user" method="post" id="sla-add-user-form" novalidate>
+        {{ govukRadios({
+          name: "slaUserOrganisation",
+          fieldset: {
+            legend: {
+              text: "Which organisation is this user for?",
+              isPageHeading: false,
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: {
+            text: "Your own organisation, or an ALB, Quango or Executive Agency which is sponsored and funded by your government department."
+          },
+          items: [
+            {
+              value: organisationName,
+              text: organisationName,
+              checked: checked("slaUserOrganisation", organisationName)
+            },
+            {
+              value: "ALB",
+              text: "ALB",
+              checked: checked("slaUserOrganisation", "ALB")
+            },
+            {
+              value: "Quango",
+              text: "Quango",
+              checked: checked("slaUserOrganisation", "Quango")
+            },
+            {
+              value: "Executive Agency",
+              text: "Executive Agency",
+              checked: checked("slaUserOrganisation", "Executive Agency")
+            }
+          ]
+        }) }}
+
         {{ govukInput({
           label: {
             text: "First name",

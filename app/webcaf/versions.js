@@ -141,9 +141,9 @@ function versionContents (version) {
         icon: 'document'
       },
       {
-        title: 'System Level Access (Manage portfolio)',
+        title: 'System Level Access (Access and control)',
         href: `${base}/complete/access-and-control`,
-        description: 'GovAssure lead Manage portfolio: create groups and manage users on Tax / Customs portfolios.',
+        description: 'GovAssure lead hub for user access and management: add users, assign systems, and open Manage portfolio.',
         icon: 'person'
       }
     ],
