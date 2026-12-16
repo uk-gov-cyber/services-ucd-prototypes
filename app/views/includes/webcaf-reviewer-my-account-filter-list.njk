@@ -1,0 +1,105 @@
+{#-
+  MoJ "filter a list" layout for reviewer My account pages.
+  Expected vars (set before include):
+  - reviewerFilterListFormAction  (filter form action; default my-account)
+  - reviewerFilterListSearchAction (search form action; defaults to form action)
+  - reviewerFilterListClearHref   (Clear filters href; defaults to form action)
+  - reviewerFilterListResultsHtml (table / results markup)
+
+  MoJ mojFilter always renders Apply filters before optionsHtml, so this
+  include builds the filter panel markup to match MoJ structure with Apply
+  after the Status and Sent for review (month) fields.
+
+  FilterToggleButton is not included in MOJFrontend.initAll() (v8), so
+  application.js initialises it. data-module sits on the layout filter
+  column so hiding collapses the column (not only the inner panel).
+-#}
+{%- from "govuk/components/button/macro.njk" import govukButton -%}
+{%- from "govuk/components/select/macro.njk" import govukSelect -%}
+{%- from "moj/components/search/macro.njk" import mojSearch -%}
+
+{%- set _formAction = reviewerFilterListFormAction or "my-account" -%}
+{%- set _searchAction = reviewerFilterListSearchAction or _formAction -%}
+{%- set _clearHref = reviewerFilterListClearHref or _formAction -%}
+
+<div class="govuk-!-margin-bottom-6">
+  {{ mojSearch({
+    action: _searchAction,
+    method: "get",
+    input: {
+      id: "search",
+      name: "search"
+    },
+    label: {
+      text: "Search self-assessments",
+      classes: "govuk-!-font-weight-bold"
+    },
+    hint: {
+      text: "Enter a system name (e.g. Microsoft CS version 3)"
+    },
+    button: {
+      text: "Search"
+    }
+  }) }}
+</div>
+
+<div class="moj-filter-layout">
+  {# data-module on the column so FilterToggleButton can collapse it when closed #}
+  <div class="moj-filter-layout__filter" data-module="moj-filter">
+    <form method="get" action="{{ _formAction }}" novalidate>
+      <div class="moj-filter">
+        <div class="moj-filter__header">
+          <div class="moj-filter__header-title">
+            <h2 class="govuk-heading-m">Filter</h2>
+          </div>
+          <div class="moj-filter__header-action"></div>
+        </div>
+
+        <div class="moj-filter__content">
+          <div class="moj-filter__selected">
+            <div class="moj-filter__selected-heading">
+              <div class="moj-filter__heading-title">
+                <h2 class="govuk-heading-m">Selected filters</h2>
+              </div>
+              <div class="moj-filter__heading-action">
+                <p><a class="govuk-link govuk-link--no-visited-state" href="{{ _clearHref }}">Clear filters</a></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="moj-filter__options">
+            {{ govukSelect({
+              id: "status",
+              name: "status",
+              label: {
+                text: "Status",
+                classes: "govuk-label--m"
+              },
+              items: [
+                { value: "", text: "All statuses" },
+                { value: "to-do", text: "To do" },
+                { value: "requires-clarification", text: "In-progress" },
+                { value: "report-generated", text: "Closed" }
+              ]
+            }) }}
+
+            {% include "includes/webcaf-sent-for-review-date-filter.njk" %}
+
+            {{ govukButton({
+              text: "Apply filters",
+              classes: "govuk-!-margin-top-6"
+            }) }}
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="moj-filter-layout__content">
+    <div class="moj-action-bar">
+      <div class="moj-action-bar__filter"></div>
+    </div>
+
+    {{ reviewerFilterListResultsHtml | safe }}
+  </div>
+</div>

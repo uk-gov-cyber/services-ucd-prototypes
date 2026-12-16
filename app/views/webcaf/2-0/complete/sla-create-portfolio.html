@@ -1,0 +1,82 @@
+{% extends "layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+  Create a portfolio group – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "access-and-control"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Create a portfolio group of users</h1>
+      <p class="govuk-body">
+        Create a group aligned to a directorate or portfolio of systems within {{ mock.sla.organisationName }}. You can add users to the group afterwards.
+      </p>
+
+      <form class="form" action="sla-create-portfolio-check" method="post">
+        {{ govukInput({
+          label: {
+            text: "Portfolio group name",
+            classes: "govuk-label--s"
+          },
+          classes: "govuk-input--width-20",
+          id: "slaPortfolioName",
+          name: "slaPortfolioName",
+          value: data['slaPortfolioName']
+        }) }}
+
+        {{ govukSelect({
+          id: "slaPortfolioDirectorate",
+          name: "slaPortfolioDirectorate",
+          label: {
+            text: "Directorate or portfolio",
+            classes: "govuk-label--s"
+          },
+          items: [
+            { value: "", text: "Select a directorate", selected: not data['slaPortfolioDirectorate'] },
+            { value: "Tax", text: "Tax", selected: data['slaPortfolioDirectorate'] == "Tax" },
+            { value: "Customs", text: "Customs", selected: data['slaPortfolioDirectorate'] == "Customs" },
+            { value: "Borders", text: "Borders", selected: data['slaPortfolioDirectorate'] == "Borders" },
+            { value: "VVIP systems", text: "VVIP systems", selected: data['slaPortfolioDirectorate'] == "VVIP systems" },
+            { value: "Fraud systems", text: "Fraud systems", selected: data['slaPortfolioDirectorate'] == "Fraud systems" }
+          ]
+        }) }}
+
+        {{ govukCheckboxes({
+          name: "slaPortfolioSystems",
+          fieldset: {
+            legend: {
+              text: "Systems in this portfolio",
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: { text: "Select all that apply" },
+          items: [
+            { value: "MTD Signup system", text: "MTD Signup system" },
+            { value: "MTD Chocs system", text: "MTD Chocs system" },
+            { value: "MTD Agent Services", text: "MTD Agent Services" },
+            { value: "ITSA", text: "ITSA" },
+            { value: "Reg 4 VAT", text: "Reg 4 VAT" },
+            { value: "Corporation Tax", text: "Corporation Tax" },
+            { value: "Companies House Fraud Platform", text: "Companies House Fraud Platform" }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+
+        <p class="govuk-body">
+          <a class="govuk-link" href="access-and-control">Cancel and return to Manage portfolio</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

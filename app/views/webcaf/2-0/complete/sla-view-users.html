@@ -1,0 +1,191 @@
+{% extends "layouts/webcaf-cyber.html" %}
+
+{% from "moj/components/alert/macro.njk" import mojAlert %}
+{% from "moj/components/pagination/macro.njk" import mojPagination %}
+
+{% block pageTitle %}
+  Manage users – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {% if userAdded %}
+    {% set addedUserName = ((firstname or "") + " " + (lastname or "")) | trim %}
+    {{ mojAlert({
+      variant: "success",
+      title: "Success",
+      text: "The new user, " + addedUserName + ", has been added and an email invitation has been sent.",
+      classes: "govuk-!-margin-bottom-4"
+    }) }}
+  {% endif %}
+  {{ govukBackLink({
+    text: "Back to my account",
+    href: headerAccountHref
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set users = slaUsers or mock.sla.users %}
+  {% set selectedRole = userRole or "all" %}
+  {% set searchValue = userSearch or "" %}
+  {% set pagination = slaUsersPagination %}
+  {% set organisationName = activePersonaOrganisationName or (activePersona.organisationName if activePersona else mock.sla.organisationName) %}
+  {% set userCount = pagination.results.count if pagination and pagination.results else (users | length) %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {% if userRemoved %}
+        {{ mojAlert({
+          variant: "success",
+          title: "Success",
+          text: "The user '" + (removedUserName or "") + "' has been removed from your organisation.",
+          classes: "govuk-!-margin-bottom-4"
+        }) }}
+      {% endif %}
+
+      {{ mojPageHeaderActions({
+        heading: {
+          text: "Manage users",
+          level: 1,
+          classes: "govuk-heading-l"
+        },
+        items: [{
+          text: "Add a user",
+          href: "sla-add-user"
+        }, {
+          text: "Manage portfolio",
+          href: "access-and-control",
+          classes: "govuk-button--secondary"
+        }]
+      }) }}
+
+      <form class="app-sla-users-filter" method="get" action="sla-view-users" novalidate>
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-one-half">
+            {{ govukInput({
+              id: "userSearch",
+              name: "userSearch",
+              label: {
+                text: "Find a user by name or email",
+                classes: "govuk-label--s"
+              },
+              value: searchValue,
+              formGroup: {
+                classes: "govuk-!-margin-bottom-3"
+              }
+            }) }}
+          </div>
+          <div class="govuk-grid-column-one-half">
+            {{ govukSelect({
+              id: "userRole",
+              name: "userRole",
+              label: {
+                text: "Filter by role",
+                classes: "govuk-label--s"
+              },
+              items: [
+                {
+                  value: "all",
+                  text: "All",
+                  selected: selectedRole == "all"
+                },
+                {
+                  value: "GovAssure lead",
+                  text: "GovAssure lead",
+                  selected: selectedRole == "GovAssure lead"
+                },
+                {
+                  value: "Organisation user",
+                  text: "Organisation user",
+                  selected: selectedRole == "Organisation user"
+                },
+                {
+                  value: "Independent assurance reviewer",
+                  text: "Independent assurance reviewer",
+                  selected: selectedRole == "Independent assurance reviewer"
+                },
+                {
+                  value: "Peer reviewer",
+                  text: "Peer reviewer",
+                  selected: selectedRole == "Peer reviewer"
+                }
+              ],
+              formGroup: {
+                classes: "govuk-!-margin-bottom-3"
+              }
+            }) }}
+          </div>
+        </div>
+        <div class="app-sla-users-filter__actions">
+          {{ govukButton({
+            text: "Apply search and filter",
+            classes: "govuk-!-margin-bottom-0"
+          }) }}
+          <a class="govuk-link app-sla-users-filter__clear" href="sla-view-users">Clear filters</a>
+        </div>
+      </form>
+
+      <p class="govuk-body">Your organisation ({{ organisationName }}) has {{ userCount }} users</p>
+
+      <table class="govuk-table app-sla-users-table" data-module="moj-sortable-table">
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header app-sla-users-table__name" aria-sort="none">Name and email</th>
+            <th scope="col" class="govuk-table__header app-sla-users-table__role" aria-sort="none">Role</th>
+            <th scope="col" class="govuk-table__header app-sla-users-table__portfolios" aria-sort="none">Portfolios and systems</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for user in users %}
+          <tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header app-sla-users-table__name" data-sort-value="{{ user.name }}">
+              <a class="govuk-link govuk-link--no-visited-state app-sla-users-table__name-link" href="sla-user-details?userId={{ user.id }}">{{ user.name }}</a>
+              <p class="govuk-body-s govuk-!-margin-bottom-0 govuk-!-margin-top-1">{{ user.email }}</p>
+            </th>
+            <td class="govuk-table__cell app-sla-users-table__role" data-sort-value="{{ user.role }}">
+              {% if user.role == 'GovAssure lead' %}
+                <strong class="govuk-tag govuk-tag--green">{{ user.role }}</strong>
+              {% elif user.role == 'Organisation user' %}
+                <strong class="govuk-tag govuk-tag--yellow">{{ user.role }}</strong>
+              {% elif user.role == 'Peer reviewer' %}
+                <strong class="govuk-tag govuk-tag--blue">{{ user.role }}</strong>
+              {% else %}
+                <strong class="govuk-tag govuk-tag--purple">{{ user.role }}</strong>
+              {% endif %}
+              {% if user.accessEndDate %}
+                <p class="govuk-hint govuk-!-margin-bottom-0 govuk-!-margin-top-1">Access ends {{ user.accessEndDate }}</p>
+              {% endif %}
+            </td>
+            <td class="govuk-table__cell app-sla-users-table__portfolios" data-sort-value="{{ user.portfoliosAndSystems or 'None' }}">
+              {% if user.portfoliosAndSystemsHtml %}
+                {{ user.portfoliosAndSystemsHtml | safe }}
+              {% else %}
+                <p class="govuk-body-s govuk-!-margin-bottom-0">None</p>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr class="govuk-table__row">
+            <td class="govuk-table__cell" colspan="3">
+              No users match your search or filter.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if pagination and pagination.show %}
+        {{ mojPagination({
+          items: pagination.items,
+          previous: pagination.previous,
+          next: pagination.next,
+          results: pagination.results
+        }) }}
+      {% endif %}
+
+      <p class="govuk-body">
+        <a class="govuk-link" href="{{ headerAccountHref }}">Return to my account</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

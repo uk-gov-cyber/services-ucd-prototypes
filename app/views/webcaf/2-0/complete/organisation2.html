@@ -5,9 +5,10 @@ My organisation details
 {% endblock %}
 
 {% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
   {{ govukBackLink({
-    text: "Back",
-    href: "javascript:window.history.back()"
+    text: "Back to my account",
+    href: headerAccountHref
   }) }}
 {% endblock %}
 
@@ -17,7 +18,7 @@ My organisation details
  {% from "govuk/components/table/macro.njk" import govukTable %}
 
  <div class="govuk-grid-row">
-      <div class="govuk-grid-column-two-thirds">
+      <div class="govuk-grid-column-full">
         {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 
 <h2 class="govuk-heading-l">

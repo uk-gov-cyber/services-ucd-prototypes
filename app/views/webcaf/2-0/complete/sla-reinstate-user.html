@@ -1,0 +1,102 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/character-count/macro.njk" import govukCharacterCount %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}
+  Reinstate user – {{ reinstateUser.name if reinstateUser else 'User' }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back",
+    href: backHref or "sla-view-users"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set user = reinstateUser %}
+  {% set userName = user.name if user else 'User' %}
+  {% set userEmail = user.email if user else '' %}
+  {% set userRole = user.role if user else '' %}
+  {% set removedBy = user.statusMeta.by if user and user.statusMeta and user.statusMeta.by else 'a GovAssure lead' %}
+  {% set removedAt = user.statusMeta.at if user and user.statusMeta and user.statusMeta.at else '' %}
+  {% set removeReasonText = user.removeReasonLabel if user and user.removeReasonLabel else '' %}
+
+  {% set insetHtml %}
+    <p class="govuk-body govuk-!-margin-bottom-1">
+      <strong class="govuk-!-font-weight-bold">Full name:</strong> {{ userName }}
+    </p>
+    <p class="govuk-body govuk-!-margin-bottom-1">
+      <strong class="govuk-!-font-weight-bold">Registered email address:</strong> {{ userEmail }}
+    </p>
+    <p class="govuk-body govuk-!-margin-bottom-3">
+      <strong class="govuk-!-font-weight-bold">User role:</strong> {{ userRole }}
+    </p>
+    <p class="govuk-body govuk-!-margin-bottom-1">
+      {{ userName }} was removed from {{ mock.sla.organisationName }} by {{ removedBy }}{% if removedAt %} on {{ removedAt }}{% endif %}.
+    </p>
+    {% if removeReasonText %}
+      <p class="govuk-body govuk-!-margin-bottom-0">
+        Reason for removing: {{ removeReasonText }}
+      </p>
+    {% endif %}
+  {% endset %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">Reinstate user</span>
+      <h1 class="govuk-heading-l">{{ userName }}</h1>
+
+      {{ govukInsetText({
+        html: insetHtml | trim
+      }) }}
+
+      <form class="form" method="post" action="sla-reinstate-user" novalidate>
+        <input type="hidden" name="userId" value="{{ user.id }}">
+
+        {{ govukCharacterCount({
+          name: "slaReinstateReason",
+          id: "sla-reinstate-reason",
+          maxlength: 200,
+          rows: 5,
+          value: data['slaReinstateReason'],
+          label: {
+            text: "Reason for reinstating (optional)",
+            classes: "govuk-label--s"
+          },
+          hint: {
+            text: "Provide comments"
+          }
+        }) }}
+
+        {{ govukCheckboxes({
+          name: "slaReinstateDeclaration",
+          fieldset: {
+            legend: {
+              text: "Declaration",
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          items: [
+            {
+              value: "confirmed",
+              text: "I confirm that the information provided is correct to the best of my knowledge and understand that the organisation will be held responsible for any inaccuracies.",
+              checked: checked("slaReinstateDeclaration", "confirmed")
+            }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Reinstate user"
+        }) }}
+      </form>
+
+      <p class="govuk-body">
+        <a class="govuk-link" href="{{ backHref or 'sla-view-users' }}">Cancel and go back to user details</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

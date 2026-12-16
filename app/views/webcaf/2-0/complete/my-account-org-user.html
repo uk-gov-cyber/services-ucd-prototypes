@@ -1,0 +1,55 @@
+{% extends "layouts/webcaf-home.html" %}
+
+{% block pageTitle %}
+  My Organisation user account – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+{% endblock %}
+
+{% block content %}
+  {% set organisationName = activePersonaOrganisationName or (activePersona.organisationName if activePersona else mock.organisationName) or 'HMRC' %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">My Organisation user account</h1>
+
+      <p class="govuk-body">On this page you can:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>continue a draft self-assessment</li>
+        <li>view self-assessments already sent for review</li>
+      </ul>
+
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: "Continue a draft self-assessment",
+          href: "start-draft-assessment"
+        }) }}
+      </div>
+
+      <h2 class="govuk-heading-m">Continue a draft self-assessment</h2>
+      <p class="govuk-body">
+        <a class="govuk-link" href="draft-assessments">View draft self-assessments</a>
+      </p>
+
+      <h2 class="govuk-heading-m">Self-assessments sent for review</h2>
+      <p class="govuk-body">You do not have any submitted assessments.</p>
+    </div>
+
+    <div class="govuk-grid-column-one-third">
+      <aside class="app-step-nav-related app-step-nav-related--singular app-account-related" aria-labelledby="account-related-heading">
+        <h2 class="app-step-nav-related__heading" id="account-related-heading">
+          <span class="app-step-nav-related__pretitle">Your organisation</span>
+          {{ organisationName }}
+        </h2>
+        <nav aria-labelledby="account-related-heading">
+          <ul class="app-step-nav-related__links">
+            <li class="app-step-nav-related__link-item">
+              <a class="govuk-link govuk-link--no-visited-state" href="organisation">Your organisation details</a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </div>
+{% endblock %}

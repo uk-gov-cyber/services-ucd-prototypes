@@ -4,16 +4,22 @@ My organisation details – GOV.UK Prototype Kit
 {% endblock %}
 
 {% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
   {{ govukBackLink({
-    text: "Back",
-    href: "javascript:window.history.back()"
+    text: "Back to my account",
+    href: headerAccountHref
   }) }}
 {% endblock %}
 
 {% block content %}
   {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+  {% set organisationName = activePersonaOrganisationName or (activePersona.organisationName if activePersona else mock.organisationName) %}
+  {% set organisationType = data["orgType"] or (activePersona.orgType if activePersona else mock.orgType) or mock.orgType %}
+  {% set contactName = activePersona.name if activePersona else (data["orgfullName"] or mock.orgfullName) %}
+  {% set contactRole = activePersona.role if activePersona else (data["orgRole"] or mock.orgRole) %}
+  {% set contactEmail = activePersona.email if activePersona else (data["orgEmail"] or mock.orgEmail) %}
   <div class="govuk-grid-row">
-    <div class="govuk-grid-column-two-thirds">
+    <div class="govuk-grid-column-full">
       <h1 class="govuk-heading-l">My organisation details</h1>
 
       {{ govukSummaryList({
@@ -28,7 +34,7 @@ My organisation details – GOV.UK Prototype Kit
               text: "Name"
             },
             value: {
-              text: mock.organisationName
+              text: organisationName
             }
           },
           {
@@ -36,7 +42,7 @@ My organisation details – GOV.UK Prototype Kit
               text: "Type"
             },
             value: {
-              text: data["orgType"] or mock.orgType
+              text: organisationType
             },
             actions: {
               items: [
@@ -81,7 +87,7 @@ My organisation details – GOV.UK Prototype Kit
               text: "Name"
             },
             value: {
-              text: data["orgfullName"] or mock.orgfullName
+              text: contactName
             }
           },
           {
@@ -89,7 +95,7 @@ My organisation details – GOV.UK Prototype Kit
               text: "Role"
             },
             value: {
-              text: data["orgRole"] or mock.orgRole
+              text: contactRole
             }
           },
           {
@@ -97,7 +103,7 @@ My organisation details – GOV.UK Prototype Kit
               text: "Email address"
             },
             value: {
-              text: data["orgEmail"] or mock.orgEmail
+              text: contactEmail
             }
           }
         ]

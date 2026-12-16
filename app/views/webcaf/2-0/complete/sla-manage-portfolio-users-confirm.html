@@ -1,0 +1,26 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% set bodyClasses = (bodyClasses + ' app-webcaf-reset-main-pad') if bodyClasses else 'app-webcaf-reset-main-pad' %}
+
+{% block pageTitle %}
+  Portfolio group updated – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukPanel({
+        titleText: "Portfolio group updated"
+      }) }}
+      <p class="govuk-body">
+        You have updated the systems and users for {{ portfolioName }}.
+      </p>
+      <p class="govuk-body">
+        <a class="govuk-link" href="access-and-control">Return to manage portfolio</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

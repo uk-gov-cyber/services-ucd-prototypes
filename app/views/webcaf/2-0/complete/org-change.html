@@ -1,108 +1,48 @@
-{% extends "layouts/webcaf.html" %}
+{% extends "layouts/webcaf-home.html" %}
+
 {% block pageTitle %}
-My organisations – GOV.UK Prototype Kit
+  My organisations – GOV.UK Prototype Kit
 {% endblock %}
 
 {% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
   {{ govukBackLink({
-    text: "Back",
-    href: "javascript:window.history.back()"
+    text: "Back to my account",
+    href: headerAccountHref
   }) }}
 {% endblock %}
 
 {% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">My organisations</h1>
+    <p class="govuk-body">Switch prototype user type. Your current role is shown as Logged in.</p>
 
-{% from "govuk/components/table/macro.njk" import govukTable %}
-{% from "govuk/components/button/macro.njk" import govukButton %}
-
-{% set loginIarButton %}
-  {{ govukButton({
-    text: "Login as Independent assurance reviewer",
-    href: "/webcaf/2-0/review/my-account"
-  }) }}
-{% endset %}
-
-{% set loginPeerButton %}
-  {{ govukButton({
-    text: "Login as Peer reviewer",
-    href: "/webcaf/2-0/peer-review/my-account"
-  }) }}
-{% endset %}
-
-{% set loginOrgUserButton %}
-  {{ govukButton({
-    text: "Login as Organisation user",
-    href: "start-draft-assessment"
-  }) }}
-{% endset %}
-
-{% set loginGovAssureLeadButton %}
-  {{ govukButton({
-    text: "Login as GovAssure lead",
-    href: "my-account-dept-multi"
-  }) }}
-{% endset %}
-
- <div class="govuk-grid-row">
-      <div class="govuk-grid-column-two-thirds">
-
-{{ govukTable({
-  caption: "My organisations",
-  captionClasses: "govuk-table__caption--l",
-  firstCellIsHeader: true,
-  head: [
-    {
-      text: "Organisation name"
-    },
-    {
-      text: "Action"
-    }
-  ],
-  rows: [
-    [
-      {
-        html: '<span class="govuk-body">OTHER - SUPPORT</span>'
-      },
-      {
-        text: "Logged in as Cyber adviser"
-      }
-    ],
-    [
-      {
-        html: '<span class="govuk-body">OTHER - SUPPORT</span>'
-      },
-      {
-        html: loginIarButton
-      }
-    ],
-    [
-      {
-        html: '<span class="govuk-body">OTHER - SUPPORT</span>'
-      },
-      {
-        html: loginPeerButton
-      }
-    ],
-    [
-      {
-        html: '<span class="govuk-body">OTHER - SUPPORT</span>'
-      },
-      {
-        html: loginOrgUserButton
-      }
-    ],
-    [
-      {
-        html: '<span class="govuk-body">OTHER - SUPPORT</span>'
-      },
-      {
-        html: loginGovAssureLeadButton
-      }
-    ]
-  ]
-}) }}
-
-
-</div>
+    <table class="govuk-table">
+      <caption class="govuk-table__caption govuk-table__caption--m">Switch user type</caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Organisation name</th>
+          <th scope="col" class="govuk-table__header">Action</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        {% for row in personaSwitcherRows %}
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">
+            <span class="govuk-body">{{ row.organisationName | upper }}</span>
+          </th>
+          <td class="govuk-table__cell">
+            {% if row.isActive %}
+              Logged in as {{ row.role }}
+            {% else %}
+              <a class="govuk-link" href="{{ versionBase }}/complete/org-change?personaId={{ row.personaId }}{% if row.orgId %}&amp;orgId={{ row.orgId }}{% endif %}">Login as {{ row.role }}</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

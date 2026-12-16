@@ -5,13 +5,7 @@ GovAssure Lead - My account (Submittedf) – GOV.UK Prototype Kit
 {% endblock %}
  
 {% block beforeContent %}
-{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
-  {{ govukPhaseBanner({
-    tag: { text: "Prototype", classes: "govuk-tag--blue" },
-      html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/2-0/start/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
-  }) }}
-
-   
+  {% include "includes/webcaf-account-before-content.njk" %}
 {% endblock %}
 
 {% block content %}

@@ -1,0 +1,80 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}
+  Check users for {{ portfolioName }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% set portfolioFormHref = addUsersHref or ("sla-add-users-to-portfolio?portfolioId=" + (portfolioId or "")) %}
+{% set declarationHtml %}
+By checking this box I confirm that:
+<ul class="govuk-list govuk-list--bullet govuk-!-margin-top-2 govuk-!-margin-bottom-0">
+  <li>I've selected the right users for {{ portfolioName }}</li>
+  <li>I'm authorised to update this portfolio group</li>
+  <li>I understand this will give these users access to the systems in the group</li>
+</ul>
+{% endset %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back",
+    href: portfolioFormHref
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <h1 class="govuk-heading-l">Check users for this portfolio group</h1>
+
+      <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Portfolio group</dt>
+          <dd class="govuk-summary-list__value">{{ portfolioName }}</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Users</dt>
+          <dd class="govuk-summary-list__value">{{ usersDisplay }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="{{ portfolioFormHref }}">Change<span class="govuk-visually-hidden"> users</span></a>
+          </dd>
+        </div>
+      </dl>
+
+      <form action="sla-add-users-to-portfolio-confirm" method="post" novalidate>
+        <input type="hidden" name="slaPortfolioGroup" value="{{ portfolioId }}">
+
+        {{ govukCheckboxes({
+          name: "slaPortfolioUsersDeclaration",
+          fieldset: {
+            legend: {
+              text: "Declaration",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "confirmed",
+              html: declarationHtml | trim,
+              checked: checked("slaPortfolioUsersDeclaration", "confirmed")
+            }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Submit"
+        }) }}
+
+        <p class="govuk-body">
+          {% if fromUserId %}
+            <a class="govuk-link" href="sla-user-details?userId={{ fromUserId }}">Cancel and return to user details</a>
+          {% else %}
+            <a class="govuk-link" href="access-and-control">Cancel and return to Manage portfolio</a>
+          {% endif %}
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

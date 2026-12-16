@@ -118,9 +118,34 @@ function loadMock (version) {
   return require(path.join(__dirname, '..', 'views', 'webcaf', version, 'data.js'))
 }
 
+function loadPersonas (version) {
+  if (version !== '2-0') {
+    return null
+  }
+  return require(path.join(__dirname, '..', 'views', 'webcaf', version, 'personas.js'))
+}
+
+function getActivePersonaState (req, version, personasApi) {
+  const versionData = ensureVersionSession(req, version)
+  if (!versionData.prototypePersona) {
+    versionData.prototypePersona = personasApi.DEFAULT_PERSONA_ID
+  }
+  const persona = personasApi.getPersonaById(versionData.prototypePersona)
+  const orgId = typeof versionData.prototypePersonaOrg === 'string'
+    ? versionData.prototypePersonaOrg
+    : null
+  return {
+    persona,
+    orgId,
+    organisationName: personasApi.getActiveOrganisationName(persona, orgId),
+    accountPath: personasApi.getPersonaAccountPath(persona, orgId, versionBase(version))
+  }
+}
+
 function versionLocalsMiddleware (version) {
   const base = versionBase(version)
   const mock = loadMock(version)
+  const personasApi = loadPersonas(version)
 
   return function versionLocals (req, res, next) {
     res.locals.version = version
@@ -135,9 +160,87 @@ function versionLocalsMiddleware (version) {
     // body class scopes the main padding override in application.scss.
     if (version === '2-0') {
       res.locals.bodyClasses = 'app-webcaf-2-0'
+      if (personasApi) {
+        const { persona, orgId, organisationName, accountPath } = getActivePersonaState(req, version, personasApi)
+        res.locals.activePersona = persona
+        res.locals.activePersonaOrgId = orgId
+        res.locals.activePersonaOrganisationName = organisationName
+        res.locals.headerAccountHref = accountPath
+        res.locals.personaSwitcherHref = `${base}/complete/org-change`
+        res.locals.personaSwitcherRows = personasApi.getSwitcherRows(persona.id, orgId)
+      }
     }
     next()
   }
+}
+
+function mountPersonaRoutes (router, version) {
+  if (version !== '2-0') {
+    return
+  }
+  const base = versionBase(version)
+  const personasApi = loadPersonas(version)
+  const completeView = `webcaf/${version}/complete`
+
+  function applyPersonaSwitch (req, personaId, orgId) {
+    const persona = personasApi.getPersonaById(personaId)
+    const versionData = ensureVersionSession(req, version)
+    versionData.prototypePersona = persona.id
+    if (orgId) {
+      versionData.prototypePersonaOrg = orgId
+    } else {
+      delete versionData.prototypePersonaOrg
+    }
+    return personasApi.getPersonaAccountPath(persona, orgId, base)
+  }
+
+  router.get(`${base}/complete/org-change`, (req, res) => {
+    const personaId = typeof req.query.personaId === 'string' ? req.query.personaId.trim() : ''
+    if (personaId) {
+      const orgId = typeof req.query.orgId === 'string' && req.query.orgId
+        ? req.query.orgId.trim()
+        : null
+      return res.redirect(applyPersonaSwitch(req, personaId, orgId))
+    }
+    return res.render(`${completeView}/org-change`)
+  })
+
+  router.post(`${base}/complete/org-change`, (req, res) => {
+    let personaId = typeof req.body.personaId === 'string' ? req.body.personaId.trim() : ''
+    let orgId = typeof req.body.orgId === 'string' && req.body.orgId
+      ? req.body.orgId.trim()
+      : null
+
+    // Modal radios post personaSelection as "personaId" or "personaId:orgId"
+    const selection = typeof req.body.personaSelection === 'string'
+      ? req.body.personaSelection.trim()
+      : ''
+    if (selection) {
+      const separatorIndex = selection.indexOf(':')
+      if (separatorIndex === -1) {
+        personaId = selection
+        orgId = null
+      } else {
+        personaId = selection.slice(0, separatorIndex)
+        orgId = selection.slice(separatorIndex + 1) || null
+      }
+    }
+
+    return res.redirect(applyPersonaSwitch(req, personaId, orgId))
+  })
+
+  // Soft-guard SLA admin URLs for non–GA-lead personas
+  router.use(base, (req, res, next) => {
+    const slaAdminPath = /\/complete\/(access-and-control|sla-)/
+    if (!slaAdminPath.test(req.path)) {
+      return next()
+    }
+    const { persona, accountPath } = getActivePersonaState(req, version, personasApi)
+    if (persona.id === 'ga-lead') {
+      return next()
+    }
+    return res.redirect(accountPath)
+  })
 }
 
 function mountJourneyRouters (router, version) {
@@ -253,7 +356,7 @@ function mountAuthRoutes (router, version) {
     }
 
     ensureVersionSession(req, version)['authenticator-code'] = authenticatorCode
-    return res.redirect(`${base}/complete/my-account-dept`)
+    return res.redirect(getPostAuthRedirect(req, version, base))
   })
 
   router.post(`${base}/complete/set-up-authenticator`, (req, res) => {
@@ -268,8 +371,17 @@ function mountAuthRoutes (router, version) {
     }
 
     ensureVersionSession(req, version)['authenticator-code'] = authenticatorCode
-    return res.redirect(`${base}/complete/my-account-dept`)
+    return res.redirect(getPostAuthRedirect(req, version, base))
   })
+}
+
+function getPostAuthRedirect (req, version, base) {
+  const personasApi = loadPersonas(version)
+  if (!personasApi) {
+    return `${base}/complete/my-account-dept`
+  }
+  const { accountPath } = getActivePersonaState(req, version, personasApi)
+  return accountPath
 }
 
 function mountStartJourneyRedirects (router, version) {
@@ -317,6 +429,7 @@ function mountDocumentationRoutes (router, version) {
 function mountWebcafVersion (router, version) {
   mountStartJourneyRedirects(router, version)
   mountAuthRoutes(router, version)
+  mountPersonaRoutes(router, version)
   mountLandingRoutes(router, version)
   mountDocumentationRoutes(router, version)
   mountJourneyRouters(router, version)

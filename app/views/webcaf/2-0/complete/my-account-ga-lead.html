@@ -1,0 +1,69 @@
+{% extends "layouts/webcaf-home.html" %}
+
+{% block pageTitle %}
+  My GovAssure lead account – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+{% endblock %}
+
+{% block content %}
+  {% set organisationName = activePersonaOrganisationName or (activePersona.organisationName if activePersona else mock.sla.organisationName or mock.organisationName) %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">My GovAssure lead account</h1>
+
+      <p class="govuk-body">On this page you can:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>manage users and portfolios for {{ organisationName }}</li>
+        <li>start a new self-assessment</li>
+        <li>continue a draft self-assessment</li>
+        <li>view self-assessments already sent for review</li>
+        <li>view stage 4 reviews</li>
+        <li>view stage 5 Targeted Improvement Plans (TIPs)</li>
+      </ul>
+
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: "Start a self-assessment",
+          href: "start-draft-assessment"
+        }) }}
+      </div>
+
+      <h2 class="govuk-heading-m">Continue a draft self-assessment</h2>
+      <p class="govuk-body">You do not have any draft self-assessments.</p>
+
+      <h2 class="govuk-heading-m">Self-assessments sent for review</h2>
+      <p class="govuk-body">You do not have any submitted assessments.</p>
+
+      <h2 class="govuk-heading-m">Stage 4 reviews</h2>
+      <p class="govuk-body">You do not have any stage 4 reviews.</p>
+
+      <h2 class="govuk-heading-m">Stage 5 Targeted Improvement Plan (TIP)</h2>
+      <p class="govuk-body">You do not have any stage 5 TIPs.</p>
+    </div>
+
+    <div class="govuk-grid-column-one-third">
+      <aside class="app-step-nav-related app-step-nav-related--singular app-account-related" aria-labelledby="account-related-heading">
+        <h2 class="app-step-nav-related__heading" id="account-related-heading">
+          <span class="app-step-nav-related__pretitle">Your organisation</span>
+          {{ organisationName }}
+        </h2>
+        <nav aria-labelledby="account-related-heading">
+          <ul class="app-step-nav-related__links">
+            <li class="app-step-nav-related__link-item">
+              <a class="govuk-link govuk-link--no-visited-state" href="sla-view-users">Manage users</a>
+            </li>
+            <li class="app-step-nav-related__link-item">
+              <a class="govuk-link govuk-link--no-visited-state" href="organisation">Your organisation details</a>
+            </li>
+            <li class="app-step-nav-related__link-item">
+              <a class="govuk-link govuk-link--no-visited-state" href="previous-govassure-submissions">View previous GovAssure submissions</a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </div>
+{% endblock %}

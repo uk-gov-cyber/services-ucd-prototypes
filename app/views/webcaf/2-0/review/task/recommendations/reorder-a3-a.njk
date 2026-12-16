@@ -1,0 +1,499 @@
+{% extends "layouts/webcaf.html" %}
+
+{% block pageTitle %}
+  A3.a – Asset management - Change the order of risks and recommendations
+{% endblock %}
+
+{% block beforeContent %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+  {{ govukPhaseBanner({
+    tag: { text: "Prototype", classes: "govuk-tag--blue" },
+      html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/2-0/start/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    href: "/webcaf/2-0/review/task/recommendations/recommendation-a3-a",
+    text: "Back"
+  }) }}
+  <div class="proto-admin">
+    <p id="progress-pages"><strong>You have completed 26% of your review</strong></p>
+      <div class="progress-inactive">
+        <div class="progress-active" style="width: 26%">
+        </div>
+      </div>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+<div class="govuk-grid-column-two-thirds">
+
+<span class="govuk-caption-l">A3.a – Asset management</span>
+<h1 class="govuk-heading-l">Change the order of risks and recommendations</h1>
+
+<p class="govuk-body">You can change the order of risks, and the order of recommendations within each risk.</p>
+<p class="govuk-body">The check page will use this order.</p>
+
+</div>
+</div>
+
+<div class="govuk-grid-row">
+<div class="govuk-grid-column-full">
+
+{% set postedRisks = postedRisks or [] %}
+
+<div id="reorder-empty"{% if postedRisks | length %} hidden{% endif %}>
+  <p class="govuk-body">You have not added any risks.</p>
+  <p class="govuk-body">
+    <a class="govuk-link" id="reorder-empty-link" href="/webcaf/2-0/review/task/recommendations/recommendation-a3-a">Add risks and recommendations</a>
+  </p>
+</div>
+
+<div id="reorder-list">
+  {% for rec in postedRisks %}
+    {% set recNumber = loop.index %}
+    <div class="govuk-summary-card" data-rec-index="{{ loop.index0 }}">
+      <div class="govuk-summary-card__title-wrapper">
+        <h2 class="govuk-summary-card__title">Risk {{ recNumber }}</h2>
+      </div>
+      <div class="govuk-summary-card__content">
+        <dl class="govuk-summary-list">
+          <div class="govuk-summary-list__row">
+            <dt class="govuk-summary-list__key">Risk</dt>
+            <dd class="govuk-summary-list__value app-reorder-text">{{ rec.risk if rec.risk else "Not entered" }}</dd>
+          </div>
+          {% set details = rec.details if rec.details and rec.details | length else [""] %}
+          {% for detail in details %}
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">Recommendation {{ loop.index }}<span class="govuk-visually-hidden"> for risk {{ recNumber }}</span></dt>
+              <dd class="govuk-summary-list__value app-reorder-text">{{ detail if detail else "Not entered" }}</dd>
+            </div>
+          {% endfor %}
+          {% if cafVersion == "v2" %}
+            <div class="govuk-summary-list__row">
+              <dt class="govuk-summary-list__key">IGP statements</dt>
+              <dd class="govuk-summary-list__value">
+                {% if rec.igps and rec.igps | length %}
+                  {% for igp in rec.igps %}{{ igp }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+                {% else %}
+                  None selected
+                {% endif %}
+              </dd>
+            </div>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<p class="govuk-visually-hidden" id="reorder-status" aria-live="polite"></p>
+
+<form id="reorder-form" action="/webcaf/2-0/review/task/recommendations/check-a3-a" method="post"{% if not postedRisks | length %} hidden{% endif %}>
+  <input type="hidden" name="a3a-risks" id="a3a-risks" value="">
+  <div class="govuk-button-group govuk-!-margin-top-6">
+    {{ govukButton({ text: "Continue" }) }}
+  </div>
+</form>
+
+</div>
+</div>
+
+<style>
+  #reorder-list .app-reorder-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #reorder-list .app-reorder-actions li {
+    margin: 0;
+  }
+
+  #reorder-list .app-reorder-text {
+    white-space: pre-wrap;
+  }
+
+  #reorder-list .govuk-summary-card__title-wrapper {
+    align-items: center;
+  }
+</style>
+
+<script>
+const CAF_1025 = {{ "true" if cafVersion == "v2" else "false" }} || new URLSearchParams(window.location.search).has("v2");
+const FORM_HREF = CAF_1025
+  ? "/webcaf/2-0/review/task/recommendations/recommendation-a3-a-v2"
+  : "/webcaf/2-0/review/task/recommendations/recommendation-a3-a";
+const CHECK_HREF = CAF_1025
+  ? "/webcaf/2-0/review/task/recommendations/check-a3-a?v2"
+  : "/webcaf/2-0/review/task/recommendations/check-a3-a";
+
+const STORAGE_KEY = "recs-A1-a";
+const COUNT_KEY = "recs-count-A1-a";
+
+const IGP_LABELS = {
+  "achieved-1": "Achieved statement 1",
+  "achieved-2": "Achieved statement 2",
+  "achieved-3": "Achieved statement 3",
+  "achieved-4": "Achieved statement 4",
+  "achieved-5": "Achieved statement 5",
+  "not-achieved-1": "Not achieved statement 1",
+  "not-achieved-2": "Not achieved statement 2",
+  "not-achieved-3": "Not achieved statement 3",
+  "not-achieved-4": "Not achieved statement 4",
+  "not-achieved-5": "Not achieved statement 5"
+};
+
+const backLink = document.querySelector(".govuk-back-link");
+if (backLink) backLink.setAttribute("href", FORM_HREF);
+document.getElementById("reorder-empty-link").setAttribute("href", FORM_HREF);
+document.getElementById("reorder-form").setAttribute("action", CHECK_HREF);
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/\n/g, "<br>");
+}
+
+function detailsFromItem(item) {
+  if (Array.isArray(item.details) && item.details.length) {
+    return item.details.map(function (detail) {
+      if (detail && typeof detail === "object") {
+        return detail.detail || detail.text || "";
+      }
+      return detail || "";
+    });
+  }
+  if (Object.prototype.hasOwnProperty.call(item, "detail")) {
+    return [item.detail || ""];
+  }
+  return [""];
+}
+
+function hasAnyDetailText(details) {
+  return (details || []).some(function (detail) {
+    return String(detail || "").trim();
+  });
+}
+
+function uniqueValues(values) {
+  const seen = {};
+  const result = [];
+  values.forEach(function (value) {
+    if (!seen[value]) {
+      seen[value] = true;
+      result.push(value);
+    }
+  });
+  return result;
+}
+
+function normalise(saved) {
+  if (!Array.isArray(saved) || saved.length === 0) return [];
+
+  if (
+    Object.prototype.hasOwnProperty.call(saved[0], "details") ||
+    (Object.prototype.hasOwnProperty.call(saved[0], "detail") && !Array.isArray(saved[0].recommendations))
+  ) {
+    return saved.map(function (item) {
+      return {
+        risk: item.risk || item.title || "",
+        details: detailsFromItem(item),
+        igps: Array.isArray(item.igps) ? item.igps : []
+      };
+    });
+  }
+
+  if (Array.isArray(saved[0].recommendations)) {
+    return saved.map(function (risk) {
+      const nested = Array.isArray(risk.recommendations) && risk.recommendations.length
+        ? risk.recommendations
+        : [{ detail: "", igps: [] }];
+      const igps = [];
+      nested.forEach(function (rec) {
+        if (Array.isArray(rec.igps)) {
+          rec.igps.forEach(function (value) {
+            igps.push(value);
+          });
+        }
+      });
+      return {
+        risk: risk.risk || "",
+        details: nested.map(function (rec) {
+          return rec.detail || "";
+        }),
+        igps: uniqueValues(igps)
+      };
+    });
+  }
+
+  return saved.map(function (item) {
+    return {
+      risk: item.title || item.risk || "",
+      details: detailsFromItem(item),
+      igps: []
+    };
+  });
+}
+
+const POSTED_RISKS = {{ postedRisksJson | default("[]") | safe }};
+
+function readStoredRecommendations() {
+  try {
+    return normalise(JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "[]"));
+  } catch (err) {
+    return [];
+  }
+}
+
+let recommendations = readStoredRecommendations();
+if (!recommendations.length) {
+  recommendations = normalise(POSTED_RISKS);
+}
+
+function countSavedRisks(items) {
+  return items.filter(function (rec) {
+    return String(rec.risk || "").trim() || hasAnyDetailText(rec.details);
+  }).length;
+}
+
+function persist() {
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(recommendations));
+  sessionStorage.setItem(COUNT_KEY, String(countSavedRisks(recommendations)));
+  const hidden = document.getElementById("a3a-risks");
+  if (hidden) hidden.value = JSON.stringify(recommendations);
+}
+
+if (recommendations.length) persist();
+
+function moveItem(list, fromIndex, toIndex) {
+  if (toIndex < 0 || toIndex >= list.length || fromIndex === toIndex) return false;
+  const item = list.splice(fromIndex, 1)[0];
+  list.splice(toIndex, 0, item);
+  return true;
+}
+
+function reorderMoveIcon(direction) {
+  const path = direction === "up"
+    ? '<path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 15.5 12 8.5l7 7"/>'
+    : '<path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 8.5 12 15.5l7-7"/>';
+  return '<svg class="app-reorder-action__icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    path +
+    "</svg>";
+}
+
+function actionButton(action, dataAttributes, direction, accessibleName, id) {
+  return '' +
+    '<li>' +
+      '<button type="button" class="govuk-link govuk-link--no-visited-state govuk-link--no-underline app-reorder-action" id="' + id + '" data-action="' + action + '" ' + dataAttributes + ">" +
+        reorderMoveIcon(direction) +
+        '<span class="govuk-visually-hidden">' + accessibleName + "</span>" +
+      "</button>" +
+    "</li>";
+}
+
+function reorderActions(kind, recIndex, detailIndex, total) {
+  const items = [];
+  const recNumber = recIndex + 1;
+  if (kind === "risk") {
+    if (recIndex > 0) {
+      items.push(actionButton(
+        "move-risk-up",
+        'data-rec="' + recIndex + '"',
+        "up",
+        "Move up risk " + recNumber,
+        "move-risk-up-" + recIndex
+      ));
+    }
+    if (recIndex < total - 1) {
+      items.push(actionButton(
+        "move-risk-down",
+        'data-rec="' + recIndex + '"',
+        "down",
+        "Move down risk " + recNumber,
+        "move-risk-down-" + recIndex
+      ));
+    }
+  } else {
+    const detailNumber = detailIndex + 1;
+    if (detailIndex > 0) {
+      items.push(actionButton(
+        "move-detail-up",
+        'data-rec="' + recIndex + '" data-detail="' + detailIndex + '"',
+        "up",
+        "Move up recommendation " + detailNumber + " for risk " + recNumber,
+        "move-detail-up-" + recIndex + "-" + detailIndex
+      ));
+    }
+    if (detailIndex < total - 1) {
+      items.push(actionButton(
+        "move-detail-down",
+        'data-rec="' + recIndex + '" data-detail="' + detailIndex + '"',
+        "down",
+        "Move down recommendation " + detailNumber + " for risk " + recNumber,
+        "move-detail-down-" + recIndex + "-" + detailIndex
+      ));
+    }
+  }
+  if (!items.length) return "";
+  const listClass = kind === "risk"
+    ? "app-reorder-actions govuk-summary-card__actions"
+    : "app-reorder-actions";
+  return '<ul class="' + listClass + '">' + items.join("") + "</ul>";
+}
+
+function setStatus(message) {
+  const status = document.getElementById("reorder-status");
+  status.textContent = "";
+  window.setTimeout(function () {
+    status.textContent = message || "";
+  }, 50);
+}
+
+function render(focusSelector) {
+  const list = document.getElementById("reorder-list");
+  const empty = document.getElementById("reorder-empty");
+  const form = document.getElementById("reorder-form");
+
+  if (!recommendations.length) {
+    empty.hidden = false;
+    list.innerHTML = "";
+    form.hidden = true;
+    return;
+  }
+
+  empty.hidden = true;
+  form.hidden = false;
+
+  list.innerHTML = recommendations.map(function (rec, recIndex) {
+    const recNumber = recIndex + 1;
+    const details = Array.isArray(rec.details) && rec.details.length ? rec.details : [""];
+    const detailRows = details.map(function (detail, detailIndex) {
+      const detailNumber = detailIndex + 1;
+      const actions = reorderActions("detail", recIndex, detailIndex, details.length);
+      return '' +
+        '<div class="govuk-summary-list__row">' +
+          '<dt class="govuk-summary-list__key">Recommendation ' + detailNumber +
+            '<span class="govuk-visually-hidden"> for risk ' + recNumber + "</span>" +
+          "</dt>" +
+          '<dd class="govuk-summary-list__value app-reorder-text">' + escapeHtml(detail || "Not entered") + "</dd>" +
+          (actions ? '<dd class="govuk-summary-list__actions">' + actions + "</dd>" : "") +
+        "</div>";
+    }).join("");
+
+    const igpText = rec.igps && rec.igps.length
+      ? rec.igps.map(function (value) {
+          return "[" + escapeHtml(IGP_LABELS[value] || value) + "]";
+        }).join("<br>")
+      : "None selected";
+    const igpRow = CAF_1025
+      ? '<div class="govuk-summary-list__row">' +
+          '<dt class="govuk-summary-list__key">IGP statements</dt>' +
+          '<dd class="govuk-summary-list__value">' + igpText + "</dd>" +
+        "</div>"
+      : "";
+
+    return '' +
+      '<div class="govuk-summary-card" data-rec-index="' + recIndex + '">' +
+        '<div class="govuk-summary-card__title-wrapper">' +
+          '<h2 class="govuk-summary-card__title" id="risk-heading-' + recIndex + '" tabindex="-1">Risk ' + recNumber + "</h2>" +
+          reorderActions("risk", recIndex, 0, recommendations.length) +
+        "</div>" +
+        '<div class="govuk-summary-card__content">' +
+          '<dl class="govuk-summary-list">' +
+            '<div class="govuk-summary-list__row">' +
+              '<dt class="govuk-summary-list__key">Risk</dt>' +
+              '<dd class="govuk-summary-list__value app-reorder-text">' + escapeHtml(rec.risk || "Not entered") + "</dd>" +
+            "</div>" +
+            detailRows +
+            igpRow +
+          "</dl>" +
+        "</div>" +
+      "</div>";
+  }).join("");
+
+  if (focusSelector) {
+    const focusTarget = list.querySelector(focusSelector) || document.querySelector(focusSelector);
+    if (focusTarget) focusTarget.focus();
+  }
+}
+
+document.getElementById("reorder-list").addEventListener("click", function (event) {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+
+  const recIndex = Number(button.dataset.rec);
+  const detailIndex = Number(button.dataset.detail);
+  let moved = false;
+  let focusSelector = "";
+  let status = "";
+
+  if (button.dataset.action === "move-risk-up") {
+    moved = moveItem(recommendations, recIndex, recIndex - 1);
+    if (moved) {
+      const nextIndex = recIndex - 1;
+      focusSelector = nextIndex > 0 ? "#move-risk-up-" + nextIndex : "#move-risk-down-" + nextIndex;
+      status = "Risk moved up. It is now risk " + (nextIndex + 1) + ".";
+    }
+  }
+
+  if (button.dataset.action === "move-risk-down") {
+    moved = moveItem(recommendations, recIndex, recIndex + 1);
+    if (moved) {
+      const nextIndex = recIndex + 1;
+      focusSelector = nextIndex < recommendations.length - 1 ? "#move-risk-down-" + nextIndex : "#move-risk-up-" + nextIndex;
+      status = "Risk moved down. It is now risk " + (nextIndex + 1) + ".";
+    }
+  }
+
+  if (button.dataset.action === "move-detail-up") {
+    const details = recommendations[recIndex] && recommendations[recIndex].details;
+    if (Array.isArray(details)) {
+      moved = moveItem(details, detailIndex, detailIndex - 1);
+      if (moved) {
+        const nextDetail = detailIndex - 1;
+        focusSelector = nextDetail > 0
+          ? "#move-detail-up-" + recIndex + "-" + nextDetail
+          : "#move-detail-down-" + recIndex + "-" + nextDetail;
+        status = "Recommendation moved up. It is now recommendation " + (nextDetail + 1) + " for risk " + (recIndex + 1) + ".";
+      }
+    }
+  }
+
+  if (button.dataset.action === "move-detail-down") {
+    const details = recommendations[recIndex] && recommendations[recIndex].details;
+    if (Array.isArray(details)) {
+      moved = moveItem(details, detailIndex, detailIndex + 1);
+      if (moved) {
+        const nextDetail = detailIndex + 1;
+        focusSelector = nextDetail < details.length - 1
+          ? "#move-detail-down-" + recIndex + "-" + nextDetail
+          : "#move-detail-up-" + recIndex + "-" + nextDetail;
+        status = "Recommendation moved down. It is now recommendation " + (nextDetail + 1) + " for risk " + (recIndex + 1) + ".";
+      }
+    }
+  }
+
+  if (!moved) return;
+  persist();
+  render(focusSelector);
+  setStatus(status);
+});
+
+document.getElementById("reorder-form").addEventListener("submit", function () {
+  persist();
+});
+
+render();
+</script>
+
+{% endblock %}

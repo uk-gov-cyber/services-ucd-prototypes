@@ -1,0 +1,162 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
+
+{% block pageTitle %}
+  Change role and access – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back to user details",
+    href: "sla-user-details?userId=" + slaUser.id
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ slaUser.name }}</span>
+      <h1 class="govuk-heading-l">Change role and access</h1>
+
+      <form class="form" action="sla-change-role-access-check" method="post" novalidate>
+        <input type="hidden" name="userId" value="{{ slaUser.id }}">
+
+        {{ govukRadios({
+          name: "userRole",
+          fieldset: {
+            legend: {
+              text: "User role",
+              isPageHeading: false,
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: {
+            text: "Select one that applies"
+          },
+          items: [
+            {
+              value: "GovAssure lead",
+              text: "GovAssure lead",
+              checked: checked("userRole", "GovAssure lead"),
+              attributes: { "data-sla-role": "lead" },
+              hint: {
+                html: '<details class="govuk-details govuk-!-margin-bottom-0">
+                  <summary class="govuk-details__summary">
+                    <span class="govuk-details__summary-text">What GovAssure lead can do</span>
+                  </summary>
+                  <div class="govuk-details__text">
+                    <ul class="govuk-list govuk-list--bullet">
+                      <li>start a new assessment</li>
+                      <li>continue a draft assessment</li>
+                      <li>view assessments already sent for review</li>
+                      <li>add organisation users</li>
+                    </ul>
+                  </div>
+                </details>'
+              }
+            },
+            {
+              value: "Organisation user",
+              text: "Organisation user",
+              checked: checked("userRole", "Organisation user"),
+              attributes: { "data-sla-role": "org" },
+              hint: {
+                html: '<details class="govuk-details govuk-!-margin-bottom-0">
+                  <summary class="govuk-details__summary">
+                    <span class="govuk-details__summary-text">What organisation user can do</span>
+                  </summary>
+                  <div class="govuk-details__text">
+                    <ul class="govuk-list govuk-list--bullet">
+                      <li>continue a draft assessment</li>
+                      <li>view assessments already sent for review</li>
+                    </ul>
+                  </div>
+                </details>'
+              }
+            },
+            {
+              value: "Peer reviewer",
+              text: "Peer reviewer",
+              checked: checked("userRole", "Peer reviewer"),
+              attributes: { "data-sla-role": "reviewer" },
+              hint: {
+                html: '<details class="govuk-details govuk-!-margin-bottom-0">
+                  <summary class="govuk-details__summary">
+                    <span class="govuk-details__summary-text">What peer reviewer can do</span>
+                  </summary>
+                  <div class="govuk-details__text">
+                    <ul class="govuk-list govuk-list--bullet">
+                      <li>review a self-assessment</li>
+                      <li>create and edit a peer review report</li>
+                    </ul>
+                  </div>
+                </details>'
+              }
+            },
+            {
+              value: "Independent assurance reviewer",
+              text: "Independent assurance reviewer",
+              checked: checked("userRole", "Independent assurance reviewer"),
+              attributes: { "data-sla-role": "reviewer" },
+              hint: {
+                html: '<details class="govuk-details">
+                  <summary class="govuk-details__summary">
+                    <span class="govuk-details__summary-text">What independent assurance reviewer can do</span>
+                  </summary>
+                  <div class="govuk-details__text">
+                    <ul class="govuk-list govuk-list--bullet">
+                      <li>review a self-assessment</li>
+                      <li>create and edit an IAR report</li>
+                    </ul>
+                  </div>
+                </details>'
+              }
+            }
+          ]
+        }) }}
+
+        <div id="sla-reviewer-access-end" class="govuk-!-margin-bottom-6" hidden>
+          {{ mojDatePicker({
+            id: "slaAccessEnd",
+            name: "slaAccessEnd",
+            label: {
+              text: "Access end date (optional)",
+              classes: "govuk-label--s"
+            },
+            hint: {
+              text: "For example, 31/3/2027. Leave blank if access should not expire on a set date."
+            },
+            value: data['slaAccessEnd']
+          }) }}
+        </div>
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+
+        <p class="govuk-body">
+          <a class="govuk-link" href="sla-user-details?userId={{ slaUser.id }}">Cancel and return to user details</a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var fields = document.getElementById('sla-reviewer-access-end')
+      if (!fields) return
+      function sync () {
+        var selected = document.querySelector('input[name="userRole"]:checked')
+        var isReviewer = selected && selected.getAttribute('data-sla-role') === 'reviewer'
+        fields.hidden = !isReviewer
+      }
+      document.querySelectorAll('input[name="userRole"]').forEach(function (input) {
+        input.addEventListener('change', sync)
+      })
+      sync()
+    })()
+  </script>
+{% endblock %}

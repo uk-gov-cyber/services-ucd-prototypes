@@ -1,0 +1,72 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}
+  Check key details – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {% set changeKeyDetailsHref = "sla-change-key-details?userId=" + (data['userId'] or '') %}
+  {{ govukBackLink({
+    text: "Back",
+    href: changeKeyDetailsHref
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set editUserId = data['userId'] %}
+  {% set changeKeyDetailsHref = "sla-change-key-details?userId=" + editUserId %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <h1 class="govuk-heading-l">Check key details for this user</h1>
+
+      <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Full name</dt>
+          <dd class="govuk-summary-list__value">{{ data['firstname'] }} {{ data['lastname'] }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="{{ changeKeyDetailsHref }}">Change<span class="govuk-visually-hidden"> name</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Registered email address</dt>
+          <dd class="govuk-summary-list__value">{{ data['email'] }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="{{ changeKeyDetailsHref }}">Change<span class="govuk-visually-hidden"> registered email address</span></a>
+          </dd>
+        </div>
+      </dl>
+
+      <form action="sla-change-key-details-confirm" method="post" novalidate>
+        <input type="hidden" name="userId" value="{{ editUserId }}">
+
+        {{ govukCheckboxes({
+          name: "slaKeyDetailsDeclaration",
+          fieldset: {
+            legend: {
+              text: "Declaration",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "confirmed",
+              html: 'By checking this box I confirm that:<ul class="govuk-list govuk-list--bullet govuk-!-margin-top-2 govuk-!-margin-bottom-0"><li>I\'ve given accurate information about this user</li><li>I\'m authorised to make this change</li><li>I understand this will update their key details</li></ul>'
+            }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Submit"
+        }) }}
+
+        <p class="govuk-body">
+          <a class="govuk-link" href="sla-user-details?userId={{ editUserId }}">Cancel and return to user details</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

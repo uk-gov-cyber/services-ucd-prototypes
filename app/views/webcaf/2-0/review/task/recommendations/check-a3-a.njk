@@ -68,7 +68,19 @@ document.addEventListener("DOMContentLoaded", () => {
   if (CAF_1025) {
     document.getElementById("check-intro").textContent = "Check your risks, recommendations and IGP statements before confirming.";
   }
-  const stored = JSON.parse(sessionStorage.getItem("recs-A1-a") || "[]");
+  const POSTED_RISKS = {{ postedRisksJson | default("[]") | safe }};
+  let stored = [];
+  try {
+    stored = JSON.parse(sessionStorage.getItem("recs-A1-a") || "[]");
+  } catch (err) {
+    stored = [];
+  }
+  if (!Array.isArray(stored) || !stored.length) {
+    stored = Array.isArray(POSTED_RISKS) ? POSTED_RISKS : [];
+    if (stored.length) {
+      sessionStorage.setItem("recs-A1-a", JSON.stringify(stored));
+    }
+  }
   const container = document.getElementById("recommendations-summary");
   const changeHref = CAF_1025
     ? "/webcaf/2-0/review/task/recommendations/recommendation-a3-a-v2"
@@ -171,7 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   if (count === 0) {
-    container.innerHTML = '<p class="govuk-body">No recommendations added.</p>';
+    container.innerHTML = '<p class="govuk-body">No risks added.</p>';
   } else {
     const cards = recs.map((rec, recIndex) => {
       const igpText = rec.igps && rec.igps.length
@@ -184,9 +196,7 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>` : "";
       const details = rec.details && rec.details.length ? rec.details : [""];
       const detailRows = details.map((detail, detailIndex) => {
-        const detailLabel = details.length > 1
-          ? "Recommendation details " + (detailIndex + 1)
-          : "Recommendation details";
+        const detailLabel = "Recommendation " + (detailIndex + 1);
         return `
           <div class="govuk-summary-list__row">
             <dt class="govuk-summary-list__key">${detailLabel}</dt>
@@ -194,7 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>`;
       }).join("");
       return `
-        <h2 class="govuk-heading-m">Recommendation ${recIndex + 1}</h2>
+        <h2 class="govuk-heading-m">Risk ${recIndex + 1}</h2>
         <dl class="govuk-summary-list">
           <div class="govuk-summary-list__row">
             <dt class="govuk-summary-list__key">Risk</dt>

@@ -1,0 +1,6 @@
+{# Shared beforeContent for 2-0 account pages: phase banner only (identity lives in site header) #}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{{ govukPhaseBanner({
+  tag: { text: "Prototype", classes: "govuk-tag--blue" },
+  html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/2-0/start/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
+}) }}

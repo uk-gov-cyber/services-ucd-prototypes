@@ -7,6 +7,9 @@
         {% include "includes/govuk-logotype-crown.njk" %}
         <span class="govuk-generic-header__product-name">{{ genericName }}</span>
       </a>
+      {% if genericHeaderUser %}
+      <p class="govuk-generic-header__user govuk-body-s">{{ genericHeaderUser | safe }}</p>
+      {% endif %}
     </div>
   </div>
 </div>

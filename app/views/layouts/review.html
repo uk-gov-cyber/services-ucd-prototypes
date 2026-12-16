@@ -18,11 +18,17 @@ https://prototype-kit.service.gov.uk/docs/how-to-use-layouts
 {% block header %}
   {% set headerServiceName = "Review a WebCAF self-assessment" %}
   {% set headerServiceHref = "/" %}
+  {% if version != '2-0' %}
   {% set headerAccountHref = "/webcaf/review/current/my-account" %}
+  {% endif %}
   {% include "includes/service-header.njk" %}
 {% endblock %}
 
-
-
-
+{% block footer %}
+  {% if version == '2-0' %}
+    {% include "includes/webcaf-2-0-footer.njk" %}
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
 

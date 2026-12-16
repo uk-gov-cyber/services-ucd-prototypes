@@ -1,0 +1,78 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}
+  Change key details – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back to user details",
+    href: "sla-user-details?userId=" + slaUser.id
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ slaUser.name }}</span>
+      <h1 class="govuk-heading-l">Change key details</h1>
+
+      <form class="form" action="sla-change-key-details-check" method="post" novalidate>
+        <input type="hidden" name="userId" value="{{ slaUser.id }}">
+
+        {{ govukInput({
+          label: {
+            text: "First name",
+            classes: "govuk-label--s"
+          },
+          classes: "govuk-input--width-20",
+          id: "firstname",
+          name: "firstname",
+          type: "text",
+          autocomplete: "given-name",
+          spellcheck: false,
+          value: data['firstname']
+        }) }}
+
+        {{ govukInput({
+          label: {
+            text: "Last name",
+            classes: "govuk-label--s"
+          },
+          classes: "govuk-input--width-20",
+          id: "lastname",
+          name: "lastname",
+          type: "text",
+          autocomplete: "family-name",
+          spellcheck: false,
+          value: data['lastname']
+        }) }}
+
+        {{ govukInput({
+          label: {
+            text: "Registered email address",
+            classes: "govuk-label--s"
+          },
+          classes: "govuk-input--width-20",
+          id: "email",
+          name: "email",
+          type: "email",
+          autocomplete: "email",
+          spellcheck: false,
+          value: data['email']
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+
+        <p class="govuk-body">
+          <a class="govuk-link" href="sla-user-details?userId={{ slaUser.id }}">Cancel and return to user details</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

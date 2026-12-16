@@ -1,0 +1,88 @@
+{% extends "layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+  Change portfolio groups – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back to user details",
+    href: "sla-user-details?userId=" + slaUser.id
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ slaUser.name }}</span>
+      <h1 class="govuk-heading-l">Change portfolio groups</h1>
+      <p class="govuk-body">Select the portfolio groups {{ slaUser.name }} should belong to.</p>
+
+      <form class="form" action="sla-change-user-portfolio-check" method="post" novalidate>
+        <input type="hidden" name="userId" value="{{ slaUser.id }}">
+
+        {{ govukCheckboxes({
+          name: "slaUserPortfolioGroups",
+          fieldset: {
+            legend: {
+              text: "Portfolio groups",
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: {
+            text: "Select all that apply"
+          },
+          items: [
+            {
+              value: "p1",
+              text: "Tax portfolio",
+              hint: {
+                html: '<details class="govuk-details govuk-!-margin-bottom-0">
+                  <summary class="govuk-details__summary">
+                    <span class="govuk-details__summary-text">Systems in this portfolio</span>
+                  </summary>
+                  <div class="govuk-details__text">
+                    <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                      <li>MTD Signup system</li>
+                      <li>MTD Chocs system</li>
+                      <li>MTD Agent Services</li>
+                      <li>ITSA</li>
+                      <li>Corporation Tax</li>
+                    </ul>
+                  </div>
+                </details>'
+              },
+              checked: checked("slaUserPortfolioGroups", "p1")
+            },
+            {
+              value: "p2",
+              text: "Customs and borders",
+              hint: {
+                html: '<details class="govuk-details govuk-!-margin-bottom-0">
+                  <summary class="govuk-details__summary">
+                    <span class="govuk-details__summary-text">Systems in this portfolio</span>
+                  </summary>
+                  <div class="govuk-details__text">
+                    <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                      <li>Reg 4 VAT</li>
+                    </ul>
+                  </div>
+                </details>'
+              },
+              checked: checked("slaUserPortfolioGroups", "p2")
+            }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+
+        <p class="govuk-body">
+          <a class="govuk-link" href="sla-user-details?userId={{ slaUser.id }}">Cancel and return to user details</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

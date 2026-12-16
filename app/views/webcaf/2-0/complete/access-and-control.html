@@ -1,0 +1,96 @@
+{% extends "layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+  Manage portfolio – {{ mock.sla.organisationName }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back to my account",
+    href: headerAccountHref
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set portfolios = mock.sla.portfolios or [] %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {{ mojPageHeaderActions({
+        heading: {
+          text: "Manage portfolio",
+          level: 1,
+          classes: "govuk-heading-l"
+        },
+        items: [{
+          text: "Create portfolio",
+          href: "sla-create-portfolio"
+        }]
+      }) }}
+
+      {% if portfolios.length %}
+        {% for portfolio in portfolios %}
+          {% set userCount = (portfolio.userIds or []) | length %}
+          {% set systemsHtml %}
+            {% if portfolio.systems and portfolio.systems.length %}
+              <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0 app-sla-portfolio-card__systems">
+                {% for system in portfolio.systems %}
+                  <li>{{ system }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              None
+            {% endif %}
+          {% endset %}
+          {% set usersText %}
+            {%- if userCount == 1 -%}
+              1 user
+            {%- else -%}
+              {{ userCount }} users
+            {%- endif -%}
+          {% endset %}
+
+          {{ govukSummaryList({
+            card: {
+              classes: "app-sla-portfolio-card",
+              title: { text: portfolio.name },
+              actions: {
+                items: [
+                  {
+                    href: "sla-manage-portfolio-users?portfolioId=" + portfolio.id,
+                    text: "Manage",
+                    classes: "govuk-link--no-visited-state"
+                  },
+                  {
+                    href: "sla-add-users-to-portfolio?portfolioId=" + portfolio.id,
+                    text: "Add",
+                    classes: "govuk-link--no-visited-state"
+                  }
+                ]
+              }
+            },
+            rows: [
+              {
+                key: { text: "Systems in this portfolio" },
+                value: { html: systemsHtml | trim }
+              },
+              {
+                key: { text: "Users" },
+                value: { text: usersText | trim }
+              }
+            ]
+          }) }}
+        {% endfor %}
+      {% else %}
+        <p class="govuk-body">
+          There are no portfolio groups yet. Create a portfolio to get started.
+        </p>
+      {% endif %}
+
+      <p class="govuk-body">
+        <a class="govuk-link" href="{{ headerAccountHref }}">Return to my account</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

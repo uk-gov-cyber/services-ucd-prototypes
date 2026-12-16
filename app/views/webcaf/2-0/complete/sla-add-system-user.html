@@ -1,0 +1,67 @@
+{% extends "layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+  Add a system to a user’s profile – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "access-and-control"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Add a system to that user’s profile</h1>
+      <p class="govuk-body">Choose a user, then select one or more systems they should be able to access.</p>
+
+      <form class="form" action="sla-add-system-user-check" method="post" novalidate>
+        {{ govukSelect({
+          id: "slaAssignUser",
+          name: "slaAssignUser",
+          label: {
+            text: "User",
+            classes: "govuk-label--s"
+          },
+          items: [
+            { value: "", text: "Select a user", selected: data['slaAssignUser'] == "" or not data['slaAssignUser'] },
+            { value: "u1", text: "Joe Bloggs (GovAssure lead)", selected: data['slaAssignUser'] == "u1" },
+            { value: "u2", text: "Amira Khan (Organisation user)", selected: data['slaAssignUser'] == "u2" },
+            { value: "u3", text: "Tom Rees (Organisation user)", selected: data['slaAssignUser'] == "u3" },
+            { value: "u4", text: "Sam Okoye (Independent assurance reviewer)", selected: data['slaAssignUser'] == "u4" },
+            { value: "u5", text: "Priya Nair (Peer reviewer)", selected: data['slaAssignUser'] == "u5" }
+          ]
+        }) }}
+
+        {{ govukCheckboxes({
+          name: "slaAssignSystems",
+          fieldset: {
+            legend: {
+              text: "Systems to add",
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: {
+            text: "Select all that apply"
+          },
+          items: [
+            { value: "MTD Signup system", text: "MTD Signup system", checked: checked("slaAssignSystems", "MTD Signup system") },
+            { value: "MTD Chocs system", text: "MTD Chocs system", checked: checked("slaAssignSystems", "MTD Chocs system") },
+            { value: "MTD Agent Services", text: "MTD Agent Services", checked: checked("slaAssignSystems", "MTD Agent Services") },
+            { value: "ITSA", text: "ITSA", checked: checked("slaAssignSystems", "ITSA") },
+            { value: "Reg 4 VAT", text: "Reg 4 VAT", checked: checked("slaAssignSystems", "Reg 4 VAT") },
+            { value: "Corporation Tax", text: "Corporation Tax", checked: checked("slaAssignSystems", "Corporation Tax") },
+            { value: "Companies House Fraud Platform", text: "Companies House Fraud Platform", checked: checked("slaAssignSystems", "Companies House Fraud Platform") }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -14,9 +14,11 @@
     "@govuk-prototype-kit/common-templates": "2.0.1",
     "@govuk-prototype-kit/step-by-step": "2.2.4",
     "@govuk-prototype-kit/task-list": "2.0.0",
+    "@ministryofjustice/frontend": "^8.0.1",
     "govuk-frontend": "5.12.0",
     "govuk-prototype-kit": "^13.20.6",
-    "jquery": "3.7.1"
+    "jquery": "3.7.1",
+    "moment": "^2.30.1"
   },
   "engines": {
     "node": "20.x"

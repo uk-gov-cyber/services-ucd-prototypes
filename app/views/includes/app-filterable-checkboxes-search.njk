@@ -1,0 +1,23 @@
+{#
+  Filter search for long checkbox lists (progressive enhancement).
+  Set filterSearchId before including. Optional: filterSearchLabel.
+#}
+{% set filterSearchLabel = filterSearchLabel or "Start typing a name or email, then select from the list." %}
+<div class="app-filterable-checkboxes__search govuk-!-margin-bottom-3" data-filterable-checkboxes-search hidden>
+  <label class="govuk-label" for="{{ filterSearchId }}">
+    {{ filterSearchLabel }}
+  </label>
+  <div class="app-filterable-checkboxes__input-wrap">
+    <svg class="app-filterable-checkboxes__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+      <path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 1 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5z"></path>
+    </svg>
+    <input
+      class="govuk-input govuk-!-width-one-half app-filterable-checkboxes__input"
+      id="{{ filterSearchId }}"
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+    >
+  </div>
+  <div class="govuk-visually-hidden" aria-live="polite" data-filterable-checkboxes-status></div>
+</div>

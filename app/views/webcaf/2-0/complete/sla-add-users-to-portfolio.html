@@ -1,0 +1,83 @@
+{% extends "layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+  Add users to {{ portfolioName }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {% if fromUserId %}
+    {{ govukBackLink({
+      text: "Back",
+      href: "sla-user-details?userId=" + fromUserId
+    }) }}
+  {% else %}
+    {{ govukBackLink({
+      text: "Back",
+      href: "access-and-control"
+    }) }}
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ portfolioName }}</span>
+      <h1 class="govuk-heading-l">Add users to this portfolio group</h1>
+      <p class="govuk-body">
+        Select the users who should belong to {{ portfolioName }}.
+      </p>
+
+      {% if portfolioSystems and portfolioSystems.length %}
+        <h2 class="govuk-heading-s">Systems in this portfolio</h2>
+        <ul class="govuk-list govuk-list--bullet">
+          {% for system in portfolioSystems %}
+            <li>{{ system }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <form class="form" action="sla-add-users-to-portfolio-check" method="post" novalidate>
+        <input type="hidden" name="slaPortfolioGroup" value="{{ portfolioId }}">
+
+        {% set filterSearchId = "slaPortfolioUsers-filter" %}
+        {% set filterSearchHtml %}
+          {% include "includes/app-filterable-checkboxes-search.njk" %}
+        {% endset %}
+
+        {{ govukCheckboxes({
+          name: "slaPortfolioUsers",
+          fieldset: {
+            legend: {
+              text: "Users to add",
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: { text: "Select one or more users from your organisation allow list" },
+          formGroup: {
+            classes: "app-filterable-checkboxes",
+            attributes: {
+              "data-module": "app-filterable-checkboxes"
+            },
+            beforeInputs: {
+              html: filterSearchHtml
+            }
+          },
+          items: portfolioUserItems or []
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+
+        <p class="govuk-body">
+          {% if fromUserId %}
+            <a class="govuk-link" href="sla-user-details?userId={{ fromUserId }}">Cancel and return to user details</a>
+          {% else %}
+            <a class="govuk-link" href="access-and-control">Cancel and return to Manage portfolio</a>
+          {% endif %}
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

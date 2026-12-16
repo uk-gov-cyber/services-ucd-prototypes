@@ -1,0 +1,94 @@
+{% extends "layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+  Check systems for user – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "sla-add-system-user"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set userName = 'Not selected' %}
+  {% set userEmail = 'Not selected' %}
+  {% if data['slaAssignUser'] == 'u1' %}
+    {% set userName = 'Joe Bloggs' %}
+    {% set userEmail = 'joe.bloggs@hmrc.gov.uk' %}
+  {% elif data['slaAssignUser'] == 'u2' %}
+    {% set userName = 'Amira Khan' %}
+    {% set userEmail = 'amira.khan@hmrc.gov.uk' %}
+  {% elif data['slaAssignUser'] == 'u3' %}
+    {% set userName = 'Tom Rees' %}
+    {% set userEmail = 'tom.rees@hmrc.gov.uk' %}
+  {% elif data['slaAssignUser'] == 'u4' %}
+    {% set userName = 'Sam Okoye' %}
+    {% set userEmail = 'sam.okoye@example-reviewer.co.uk' %}
+  {% elif data['slaAssignUser'] == 'u5' %}
+    {% set userName = 'Priya Nair' %}
+    {% set userEmail = 'priya.nair@companieshouse.gov.uk' %}
+  {% endif %}
+  {% set systems = data['slaAssignSystems'] %}
+  {% if systems and (systems is string) %}
+    {% set systemsText = systems %}
+  {% elif systems and systems.length %}
+    {% set systemsText = systems | join(', ') %}
+  {% else %}
+    {% set systemsText = 'None selected' %}
+  {% endif %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <h1 class="govuk-heading-l">Check systems for this user</h1>
+
+      <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Full name</dt>
+          <dd class="govuk-summary-list__value">{{ userName }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-add-system-user">Change<span class="govuk-visually-hidden"> full name</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Registered email address</dt>
+          <dd class="govuk-summary-list__value">{{ userEmail }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-add-system-user">Change<span class="govuk-visually-hidden"> registered email address</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Systems</dt>
+          <dd class="govuk-summary-list__value">{{ systemsText }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-add-system-user">Change<span class="govuk-visually-hidden"> systems</span></a>
+          </dd>
+        </div>
+      </dl>
+
+      <form action="sla-add-system-user-confirm" method="post" novalidate>
+        {{ govukCheckboxes({
+          name: "slaSystemsDeclaration",
+          fieldset: {
+            legend: {
+              text: "Declaration",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "confirmed",
+              html: 'By checking this box I confirm that:<ul class="govuk-list govuk-list--bullet govuk-!-margin-top-2 govuk-!-margin-bottom-0"><li>I\'ve given accurate information about this user\'s systems</li><li>I\'m authorised to make this change</li><li>I understand this will update their system access</li></ul>'
+            }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Submit"
+        }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

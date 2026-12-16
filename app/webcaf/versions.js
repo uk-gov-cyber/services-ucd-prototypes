@@ -3,7 +3,7 @@
 const VERSIONS = ['1-0', '2-0']
 const DEFAULT_VERSION = '1-0'
 
-const DOCUMENTATION_SLUGS = ['CAF-738', 'CAF-655', 'CAF-1253', 'CAF-1025', 'CAF-1321']
+const DOCUMENTATION_SLUGS = ['CAF-738', 'CAF-655', 'CAF-1253', 'CAF-1025', 'CAF-1321', 'SLA']
 
 const JOURNEYS = [
   'caf-738',
@@ -18,14 +18,14 @@ const VERSION_META = {
   '1-0': {
     label: 'Version 1.0',
     shortLabel: 'v1.0',
-    lastUpdated: '14 December 2026',
+    lastUpdated: '16 December 2026',
     status: 'Current',
     description: 'Previous version from before November 2026.'
   },
   '2-0': {
     label: 'Version 2.0',
     shortLabel: 'v2.0',
-    lastUpdated: '14 December 2026',
+    lastUpdated: '16 December 2026',
     status: 'Design',
     description: 'Latest version from December 2026 onwards.'
   }
@@ -139,25 +139,25 @@ function versionContents (version) {
         href: `${base}/tip-pr/`,
         description: 'TIP after a Peer Review.',
         icon: 'document'
+      },
+      {
+        title: 'System Level Access (Manage portfolio)',
+        href: `${base}/complete/access-and-control`,
+        description: 'GovAssure lead Manage portfolio: create groups and manage users on Tax / Customs portfolios.',
+        icon: 'person'
       }
     ],
     documentation: [
       {
-        title: 'CAF-738 design history',
-        href: `${documentationBase(version)}/CAF-738`,
-        description: 'WebCAF year 4 start pages and step-by-step design notes.',
+        title: 'System Level Access (SLA)',
+        href: `${documentationBase(version)}/SLA`,
+        description: 'GA lead Manage portfolio and Manage users: systems on profiles, and portfolio groups.',
         icon: 'document'
       },
       {
-        title: 'CAF-655 requirements',
-        href: `${documentationBase(version)}/CAF-655`,
-        description: 'Requirement check for stages 3, 4 and 5 start pages.',
-        icon: 'document'
-      },
-      {
-        title: 'CAF-1253 authenticator app sign-in',
-        href: `${documentationBase(version)}/CAF-1253`,
-        description: 'Notes for the email, one-time code and authenticator sign-in flow.',
+        title: 'CAF-1321 recommendations and actions',
+        href: `${documentationBase(version)}/CAF-1321`,
+        description: 'Risk parent cards with numbered Recommendations, then reorder before check.',
         icon: 'document'
       },
       {
@@ -167,9 +167,21 @@ function versionContents (version) {
         icon: 'document'
       },
       {
-        title: 'CAF-1321 recommendations and actions',
-        href: `${documentationBase(version)}/CAF-1321`,
-        description: 'Recommendation parent cards with Risk, Recommendation details, and Copy | Paste.',
+        title: 'CAF-1253 authenticator app sign-in',
+        href: `${documentationBase(version)}/CAF-1253`,
+        description: 'Notes for the email, one-time code and authenticator sign-in flow.',
+        icon: 'document'
+      },
+      {
+        title: 'CAF-655 requirements',
+        href: `${documentationBase(version)}/CAF-655`,
+        description: 'Requirement check for stages 3, 4 and 5 start pages.',
+        icon: 'document'
+      },
+      {
+        title: 'CAF-738 design history',
+        href: `${documentationBase(version)}/CAF-738`,
+        description: 'WebCAF year 4 start pages and step-by-step design notes.',
         icon: 'document'
       }
     ]

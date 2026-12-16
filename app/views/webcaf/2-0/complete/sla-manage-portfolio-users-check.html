@@ -1,0 +1,102 @@
+{% extends "layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+  Check changes for {{ portfolioName }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% set manageFormHref = "sla-manage-portfolio-users?portfolioId=" + (portfolioId or "") %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back",
+    href: manageFormHref
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <span class="govuk-caption-l">{{ portfolioName }}</span>
+      <h1 class="govuk-heading-l">Check changes for this portfolio group</h1>
+
+      <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Portfolio group</dt>
+          <dd class="govuk-summary-list__value">{{ portfolioName }}</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Systems in this portfolio</dt>
+          <dd class="govuk-summary-list__value">{{ systemsDisplay }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="{{ manageFormHref }}">Change<span class="govuk-visually-hidden"> systems in this portfolio</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Systems to add</dt>
+          <dd class="govuk-summary-list__value">{{ addSystemsDisplay }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="{{ manageFormHref }}">Change<span class="govuk-visually-hidden"> systems to add</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Systems to remove</dt>
+          <dd class="govuk-summary-list__value">{{ removeSystemsDisplay }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="{{ manageFormHref }}">Change<span class="govuk-visually-hidden"> systems to remove</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Users in this portfolio group</dt>
+          <dd class="govuk-summary-list__value">{{ keepUsersDisplay }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="{{ manageFormHref }}">Change<span class="govuk-visually-hidden"> users in this portfolio group</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Users to add</dt>
+          <dd class="govuk-summary-list__value">{{ addUsersDisplay }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="{{ manageFormHref }}">Change<span class="govuk-visually-hidden"> users to add</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Users to remove</dt>
+          <dd class="govuk-summary-list__value">{{ removeUsersDisplay }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="{{ manageFormHref }}">Change<span class="govuk-visually-hidden"> users to remove</span></a>
+          </dd>
+        </div>
+      </dl>
+
+      <form action="sla-manage-portfolio-users-confirm" method="post" novalidate>
+        <input type="hidden" name="slaManagePortfolioId" value="{{ portfolioId }}">
+
+        {{ govukCheckboxes({
+          name: "slaManagePortfolioUsersDeclaration",
+          fieldset: {
+            legend: {
+              text: "Declaration",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "confirmed",
+              html: 'By checking this box I confirm that:<ul class="govuk-list govuk-list--bullet govuk-!-margin-top-2 govuk-!-margin-bottom-0"><li>I\'ve reviewed the right systems and users for this portfolio group</li><li>I\'m authorised to update this portfolio group</li><li>I understand removing a user will stop their access to the systems in the group</li></ul>',
+              checked: checked("slaManagePortfolioUsersDeclaration", "confirmed")
+            }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Submit"
+        }) }}
+
+        <p class="govuk-body">
+          <a class="govuk-link" href="access-and-control">Cancel and return to Manage portfolio</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -17,7 +17,7 @@
 
       <span class="govuk-caption-xl">Documentation</span>
       <h1 class="govuk-heading-xl">CAF-1321 recommendations and actions</h1>
-      <p class="govuk-body">A stage 4 reviewer adds recommendations on the current A3.a page. Each recommendation is the parent card. Risk and Recommendation details are children of that recommendation.</p>
+      <p class="govuk-body">A stage 4 reviewer adds recommendations on the current A3.a page. Each risk is the parent card. Risk and one or more Recommendations are children of that risk.</p>
 
       {{ govukButton({
         text: "Open the A3.a page",
@@ -26,39 +26,48 @@
       }) }}
 
       <h2 class="govuk-heading-l">Call to action rules</h2>
-      <p class="govuk-body">These are the rules on the A3.a page. Each one can be copied into an acceptance criterion. The page opens with one empty recommendation (blank risk and one blank details field). There is no mock prefill on load; mock text appears only when the reviewer chooses Play demo.</p>
-      <p class="govuk-body">Add another recommendation, Add another recommendation details, and Save and continue are buttons. Copy and Paste are text buttons with Material Icons (<code class="govuk-!-font-size-16">content_copy</code> / <code class="govuk-!-font-size-16">content_paste</code>) on the character-count status row for each Recommendation details field, as “[words remaining] …… [Copy | Paste]”, with Paste to the right of Copy and a vertical divider between them. Remove on the card title is a summary card action when there is more than one recommendation. Remove for an extra details field sits in the summary list actions to the right of the details key, and only when that recommendation has more than one details field.</p>
-      <p class="govuk-body">Each recommendation is a summary card. The card title is Recommendation 1, Recommendation 2, and so on. Remove sits on the right of that title. Inside the card are Risk and one or more Recommendation details fields. The risk and recommendation fields use the GOV.UK character count component.</p>
-      <p class="govuk-body">Details labels are numbered only when there is more than one details field on the card: “Recommendation details” when there is one; “Recommendation details 1”, “Recommendation details 2”, and so on when there are several. Screen reader text includes the recommendation number.</p>
+      <p class="govuk-body">These are the rules on the A3.a page. Each one can be used as an acceptance criterion. The page opens with one empty risk (blank Risk and one blank Recommendation 1). There is no mock prefill on load; mock text appears only when the reviewer chooses Play demo.</p>
+      <p class="govuk-body">Add another recommendation, Add another risk, and Save and continue are buttons. Remove on the card title is a summary card action when there is more than one risk. Remove for an extra recommendation sits in the summary list actions to the right of the recommendation key, and only when that risk has more than one recommendation.</p>
+      <p class="govuk-body">Each risk is a summary card. The card title is Risk 1, Risk 2, and so on. Remove sits on the right of that title. Inside the card are Risk and one or more Recommendation fields, labelled Recommendation 1, Recommendation 2. The risk and recommendation fields use the GOV.UK character count component.</p>
+      <p class="govuk-body">The Risk field placeholder is “Enter the risk”. Each Recommendation field placeholder is “Enter the recommendation”. New cards and extra recommendation fields use the same placeholders.</p>
+      <p class="govuk-body">Recommendation labels are always numbered on the card, including when there is only one recommendation. Screen reader text includes the risk number.</p>
+      <p class="govuk-body">Each Recommendation field has the hint “If appropriate, you should use language from the relevant IGP(s).”</p>
+      <p class="govuk-body">The introduction still says that if the reviewer makes more than one recommendation for the same risk, they must select Add another risk and repeat the risk. The form also has Add another recommendation on each risk card, which adds another recommendation under that same risk.</p>
+
+      <h3 class="govuk-heading-m">Add another risk</h3>
+      <p class="govuk-body">When the reviewer chooses Add another risk, then an empty risk card is added, with a blank Risk field and one blank Recommendation 1. Focus moves to the new Risk field.</p>
 
       <h3 class="govuk-heading-m">Add another recommendation</h3>
-      <p class="govuk-body">When the reviewer chooses Add another recommendation, then an empty recommendation card is added, with a blank Risk field and one blank Recommendation details field. If more than one recommendation addresses the same risk, the reviewer repeats the risk on the new card (as the intro copy says). To add another details field under the same risk without a new card, they use Add another recommendation details.</p>
-
-      <h3 class="govuk-heading-m">Add another recommendation details</h3>
-      <p class="govuk-body">When the reviewer chooses Add another recommendation details inside a recommendation card, then a blank Recommendation details field is added under that same recommendation (same Risk). It does not create a new recommendation card. A section-break divider sits above the button.</p>
+      <p class="govuk-body">When the reviewer chooses Add another recommendation inside a risk card, then a blank Recommendation field is added under that same risk. It does not create a new risk card. A section-break divider sits above the button.</p>
 
       <h3 class="govuk-heading-m">Remove</h3>
-      <p class="govuk-body">Given more than one recommendation, when the reviewer chooses Remove on the card title, then that recommendation is removed. The link is read as “Remove recommendation 1”. Given one recommendation, then Remove is not shown on the card. Focus moves to a recommendation that is still there.</p>
-      <p class="govuk-body">Given more than one Recommendation details field on a card, when the reviewer chooses Remove to the right of a details key, then that details field is removed. The Risk field stays.</p>
-
-      <h3 class="govuk-heading-m">Copy</h3>
-      <p class="govuk-body">Given a Recommendation details field, when the reviewer chooses Copy, then that field’s text is stored in one shared clipboard buffer for the page (and the system clipboard when available). The visible label briefly shows “Copied”, and a visually hidden status announces that the details were copied. The original field does not change.</p>
-
-      <h3 class="govuk-heading-m">Paste</h3>
-      <p class="govuk-body">Given another Recommendation details field, when the reviewer chooses Paste and the buffer has text, then that field is filled with the stored recommendation details. Paste sits to the right of Copy, separated by a vertical divider on the character-count toolbar. The reviewer can edit the pasted text without changing the field they copied from.</p>
-      <p class="govuk-body">Given Paste when the buffer is empty, then nothing is pasted and a visually hidden status says to copy recommendation details first. There is no “copy to risk” or “A new risk” select.</p>
+      <p class="govuk-body">Given more than one risk, when the reviewer chooses Remove on the card title, then that risk is removed. The link is read as “Remove risk 1”. Given one risk, then Remove is not shown on the card. Focus moves to a risk that is still there.</p>
+      <p class="govuk-body">Given more than one Recommendation field on a card, when the reviewer chooses Remove to the right of a recommendation key, then that recommendation is removed. The Risk field stays.</p>
 
       <h3 class="govuk-heading-m">Word limits</h3>
-      <p class="govuk-body">A risk can be up to 250 words. Each recommendation details field can be up to 750 words. Each field uses the GOV.UK character count and shows how many words are left. When a field is over its limit, it shows how many words are too many.</p>
+      <p class="govuk-body">A risk can be up to 250 words. Each recommendation field can be up to 750 words. Each field uses the GOV.UK character count and shows how many words are left. When a field is over its limit, it shows how many words are too many.</p>
 
       <h3 class="govuk-heading-m">Save and continue</h3>
-      <p class="govuk-body">When the reviewer chooses Save and continue, then the check page lists each recommendation with its risk and each recommendation details field. A recommendation with no risk text and no details is not listed.</p>
+      <p class="govuk-body">When the reviewer chooses Save and continue, then they go to Change the order of risks and recommendations. The form posts the submitted cards. Submitted risk cards are listed on that page, including cards whose fields are empty. Empty fields show “Not entered”. A risk with no risk text and no recommendation text is not listed on the check page.</p>
+
+      <h3 class="govuk-heading-m">Reorder</h3>
+      <p class="govuk-body">The reorder page is titled Change the order of risks and recommendations. The introduction says the reviewer can change the order of risks, and the order of recommendations within each risk. The check page will use this order.</p>
+      <p class="govuk-body">Each risk is a summary card titled Risk 1, Risk 2, and so on. Inside the card are Risk and each Recommendation. Empty fields show “Not entered”.</p>
+      <p class="govuk-body">The page hydrates from the posted fields. If browser storage already has the saved risks, it uses that list. If browser storage is empty, it uses the posted risk and recommendation fields.</p>
+      <p class="govuk-body">Move up and Move down are SVG up and down arrows. The accessible name is still Move up or Move down, with the risk or recommendation. The arrows sit on the right of the risk title. The first risk has no Move up. The last risk has no Move down. Given one risk, then that card has no move actions.</p>
+      <p class="govuk-body">Move up and Move down for a recommendation sit to the right of that recommendation. Recommendations move only within their own risk. Given one recommendation on a card, then that recommendation has no move actions.</p>
+      <p class="govuk-body">Given Move up or Move down, when the reviewer chooses it, then that risk or recommendation swaps with its neighbour, the cards are numbered again, and a visually hidden status announces the new position. Focus stays on a move control for the item that moved.</p>
+      <p class="govuk-body">Back returns to the A3.a form. Continue goes to the check page. If no risk cards were saved, the page says “You have not added any risks.” and links back to Add risks and recommendations. Continue is hidden in that empty state.</p>
 
       <h3 class="govuk-heading-m">Change, and Confirm and return</h3>
-      <p class="govuk-body">Given the check page, when the reviewer chooses Change, then they return to the A3.a form with the same answers. When the reviewer chooses Confirm and return, then Objective A shows how many recommendations were added. Each recommendation card counts as 1.</p>
+      <p class="govuk-body">Given the check page, when the reviewer chooses Change, then they return to the A3.a form with the same answers, in the current order. When the reviewer chooses Confirm and return, then Objective A shows how many were added. The stored count is the number of risk cards that have risk text or recommendation text. Extra recommendations under the same risk do not increase that count. The Objective A link still says “recommendation” or “recommendations”.</p>
 
       <h3 class="govuk-heading-m">Play demo</h3>
-      <p class="govuk-body">Given the A3.a page, when the reviewer chooses Play demo in the footer next to Clear data, then the page fills the summary cards with mock data and plays each interaction in turn: add details, add recommendation, copy, paste, the character count, and remove.</p>
+      <p class="govuk-body">Given the A3.a page, when the reviewer chooses Play demo in the footer next to Clear data, then the page fills the summary cards with mock data and plays each interaction in turn: add a recommendation, add a risk, the character count, and remove.</p>
+
+      <h2 class="govuk-heading-l">CAF-1025 IGP statements</h2>
+      <p class="govuk-body">CAF-1025 uses the same A3.a form, reorder page and check page, with IGP statement checkboxes on each risk. Open it from <a class="govuk-link" href="{{ webcafVersionBase }}/review/task/recommendations/recommendation-a3-a-v2">Add risks and recommendations (CAF-1025)</a>. The introduction then includes “For each risk, select the IGP statements it addresses.” Each risk card has the legend “Which IGP statements does this risk address?”</p>
+      <p class="govuk-body">On the reorder page and the check page, each risk card lists the selected IGP statements. If none were selected, the page shows “None selected”. Save and continue, reorder, and check keep the CAF-1025 variant so the IGP rows stay on those pages.</p>
     </div>
   </div>
 
@@ -95,14 +104,15 @@
       </div>
       <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-top-2" data-expand="snapshot-before">View full screen</button>
 
-      <h2 class="govuk-heading-m">To-be (prototype aligned to live)</h2>
-      <p class="govuk-body">The same page with GOV.UK summary cards and character counts. Each recommendation is a summary card at the full page width. Inside the card: Risk and one or more Recommendation details fields. Remove sits on the right of the recommendation title. Copy and Paste sit on the word-count status row under each Recommendation details field. Add another recommendation details is a secondary button under the details rows, with a section-break divider above it. Add another recommendation is a button below the cards.</p>
-      <p class="govuk-body">There is no outer Risk card. One recommendation equals one risk field plus one or more recommendation details fields under that same card. Stored data is a flat list of recommendations with risk, details and IGPs. Older nested shapes migrate on load.</p>
+      <h2 class="govuk-heading-m">To-be (prototype)</h2>
+      <p class="govuk-body">The same page with GOV.UK summary cards and character counts. Each risk is a summary card at the full page width. The card title is Risk 1, Risk 2, and so on. Inside the card: Risk and one or more Recommendation fields, with the placeholders “Enter the risk” and “Enter the recommendation”. Remove sits on the right of the risk title. Add another recommendation is a secondary button under the recommendation rows, with a section-break divider above it. Add another risk is a button below the cards.</p>
+      <p class="govuk-body">Save and continue goes to Change the order of risks and recommendations. The reviewer can move risks up or down, and move recommendations within each risk, using SVG up and down arrows. Continue then goes to the check page.</p>
+      <p class="govuk-body">Stored data is a list of risks. Each item has risk text, recommendation details and IGPs. Older nested shapes migrate on load.</p>
       <div class="app-doc-snapshot" id="snapshot-after">
-        <img src="/public/images/caf-1321-to-be-after.png" alt="Stale to-be screenshot of an older A3.a layout. Risk cards wrap nested recommendations, Actions fields and Copy this recommendation to. Current prototype uses Recommendation parent cards with Risk, Recommendation details, and Copy | Paste on the word-count row.">
+        <img src="/public/images/caf-1321-to-be-after.png" alt="Stale to-be screenshot of an older A3.a layout. Risk cards wrap nested recommendations and Actions fields. Current prototype uses Risk parent cards titled Risk 1, Risk 2, with Recommendation 1 and Recommendation 2 inside each card.">
       </div>
       <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-top-2" data-expand="snapshot-after">View full screen</button>
-      <p class="govuk-body govuk-!-margin-top-2">The to-be screenshot is stale. It still shows the older risk-as-parent layout with nested recommendations, Actions, and “Copy this recommendation to”. Re-capture it from the current A3.a page when convenient. The call to action rules above describe the live prototype.</p>
+      <p class="govuk-body govuk-!-margin-top-2">The to-be screenshot is stale. It still shows an older layout with nested recommendations and Actions. Re-capture it from the current A3.a page when convenient. The call to action rules above describe the live prototype.</p>
     </div>
   </div>
 
@@ -110,20 +120,24 @@
     <div class="govuk-grid-column-two-thirds">
       <h2 class="govuk-heading-m">What changed</h2>
       <ul class="govuk-list govuk-list--bullet">
-        <li>Each recommendation is a summary card at the full page width. Risk and one or more Recommendation details sit inside that card</li>
-        <li>Add another recommendation adds a new recommendation card with blank risk and one blank details field</li>
-        <li>Add another recommendation details adds another details field under the same recommendation (same Risk), with a section-break divider above the button</li>
-        <li>Remove sits on the right of the recommendation card title; extra details fields show Remove to the right of the details key</li>
-        <li>Details labels are numbered only when there is more than one details field on the card</li>
-        <li>Copy and Paste (with icons) sit on the word-count status row for each Recommendation details field</li>
-        <li>A risk can be 250 words and each recommendation details field 750 words. Each field uses the GOV.UK character count</li>
-        <li>The check page lists each recommendation with its risk and each details field</li>
+        <li>Each risk is a summary card at the full page width, titled Risk 1, Risk 2. Risk and one or more Recommendations sit inside that card</li>
+        <li>Add another risk adds a new risk card with a blank Risk field and Recommendation 1</li>
+        <li>Add another recommendation adds another Recommendation under the same risk, with a section-break divider above the button</li>
+        <li>Recommendation labels are always numbered: Recommendation 1, Recommendation 2</li>
+        <li>Risk and Recommendation fields use the placeholders “Enter the risk” and “Enter the recommendation”</li>
+        <li>Remove sits on the right of the risk card title; extra recommendations show Remove to the right of the recommendation key</li>
+        <li>A risk can be 250 words and each recommendation 750 words. Each field uses the GOV.UK character count</li>
+        <li>Save and continue goes to a reorder page, then the check page</li>
+        <li>On the reorder page, SVG up and down arrows change the order of risks, and of recommendations within each risk. Empty submitted fields show “Not entered”. The page hydrates from the posted fields</li>
+        <li>The check page lists each risk with its Risk text and each Recommendation, in the chosen order</li>
       </ul>
 
       <h2 class="govuk-heading-m">Where</h2>
       <ul class="govuk-list govuk-list--bullet">
         <li><a class="govuk-link" href="{{ webcafVersionBase }}/review/task/recommendations/recommendation-a3-a">Add risks and recommendations</a></li>
-        <li>Check your answers</li>
+        <li><a class="govuk-link" href="{{ webcafVersionBase }}/review/task/recommendations/reorder-a3-a">Change the order of risks and recommendations</a></li>
+        <li><a class="govuk-link" href="{{ webcafVersionBase }}/review/task/recommendations/check-a3-a">Check your answers</a></li>
+        <li><a class="govuk-link" href="{{ webcafVersionBase }}/review/task/recommendations/recommendation-a3-a-v2">Add risks and recommendations (CAF-1025)</a></li>
       </ul>
     </div>
   </div>

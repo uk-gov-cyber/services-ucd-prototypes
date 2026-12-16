@@ -1,0 +1,109 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}
+  Remove user – {{ removeUser.name if removeUser else 'User' }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: backText or "Back",
+    href: backHref or "sla-view-users"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set removeName = removeUser.name if removeUser else 'Amira Khan' %}
+  {% set removeEmail = removeUser.email if removeUser else 'amira.khan@hmrc.gov.uk' %}
+  {% set removeRole = removeUser.role if removeUser else 'Organisation user' %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">Remove user</span>
+      <h1 class="govuk-heading-l">{{ removeName }}</h1>
+
+      {{ govukInsetText({
+        html: '<p class="govuk-body govuk-!-margin-bottom-1"><strong class="govuk-!-font-weight-bold">Full name:</strong> ' + removeName + '</p><p class="govuk-body govuk-!-margin-bottom-1"><strong class="govuk-!-font-weight-bold">Registered email address:</strong> ' + removeEmail + '</p><p class="govuk-body govuk-!-margin-bottom-0"><strong class="govuk-!-font-weight-bold">User role:</strong> ' + removeRole + '</p>'
+      }) }}
+
+      <form class="form" action="sla-remove-user" method="post" novalidate>
+        {% if removeUser %}
+          <input type="hidden" name="userId" value="{{ removeUser.id }}">
+        {% endif %}
+
+        {% set slaRemoveReasonOtherHtml %}
+          {{ govukTextarea({
+            name: "slaRemoveReasonOther",
+            id: "sla-remove-reason-other",
+            value: data['slaRemoveReasonOther'],
+            rows: 5,
+            label: {
+              text: "Provide comments (optional)",
+              classes: "govuk-label--s"
+            }
+          }) }}
+        {% endset -%}
+
+        {{ govukRadios({
+          name: "slaRemoveReason",
+          fieldset: {
+            legend: {
+              text: "Reason for removing",
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: {
+            text: "Select one option."
+          },
+          items: [
+            {
+              value: "no-longer-works",
+              text: "They no longer work for the organisation.",
+              checked: checked("slaRemoveReason", "no-longer-works")
+            },
+            {
+              value: "no-longer-needs-access",
+              text: "They no longer need access.",
+              checked: checked("slaRemoveReason", "no-longer-needs-access")
+            },
+            {
+              value: "other",
+              text: "Other reason",
+              checked: checked("slaRemoveReason", "other"),
+              conditional: {
+                html: slaRemoveReasonOtherHtml
+              }
+            }
+          ]
+        }) }}
+
+        {{ govukCheckboxes({
+          name: "slaRemoveDeclaration",
+          fieldset: {
+            legend: {
+              text: "Declaration",
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          items: [
+            {
+              value: "confirmed",
+              html: 'By checking this box I confirm that:<ul class="govuk-list govuk-list--bullet govuk-!-margin-top-2 govuk-!-margin-bottom-0"><li>I\'ve given accurate information about this user</li><li>I\'m authorised to remove this user</li><li>I understand this will remove their access</li></ul>',
+              checked: checked("slaRemoveDeclaration", "confirmed")
+            }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Remove user",
+          classes: "govuk-button--warning"
+        }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

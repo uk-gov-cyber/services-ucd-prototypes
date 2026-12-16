@@ -5,7 +5,8 @@
 {% set signInHref = versionBase + '/complete/sign-in' %}
 {% set stepByStepHref = versionBase + '/start/' %}
 {% set stage3Href = versionBase + '/start/self-assessment' %}
-{% set stage4Href = versionBase + '/start/have-an-iarr' %}
+{% set stage4aHref = versionBase + '/start/have-an-iarr' %}
+{% set stage4bHref = versionBase + '/start/have-a-peer-review' %}
 {% set stage5Href = versionBase + '/start/tip' %}
 {% set reviewHref = versionBase + '/start/review' %}
 {% set peerReviewHref = versionBase + '/start/peer-review' %}
@@ -25,7 +26,7 @@
       <p class="govuk-body">GovAssure is a 5-stage cyber assurance process used to understand the level of cyber resilience across government.</p>
       <p class="govuk-body">WebCAF is a digital service used to complete parts of the GovAssure process. It is based on version 4.0 of the National Cyber Security Centre’s (NCSC) <a class="govuk-link" href="https://www.ncsc.gov.uk/collection/cyber-assessment-framework" rel="noreferrer noopener" target="_blank">Cyber Assessment Framework (CAF) (opens in new tab)</a>.</p>
 
-      <h2 class="govuk-heading-m">What you can do in WebCAF</h2>
+      <h2 class="govuk-heading-s">What you can do in WebCAF</h2>
       <p class="govuk-body">You can use this service to:</p>
       <ul class="govuk-list govuk-list--bullet">
         <li>complete and submit stage 3 self-assessments</li>
@@ -34,23 +35,24 @@
         <li>view self-assessments, reviews and TIPs from this year and previous years</li>
       </ul>
 
-      <h2 class="govuk-heading-m">If you are new to GovAssure</h2>
+      <h2 class="govuk-heading-s">If you are new to GovAssure</h2>
       <p class="govuk-body">To understand all 5 stages of GovAssure and what your organisation needs to do, follow the <a class="govuk-link" href="{{ stepByStepHref }}">GovAssure step by step guide</a>.</p>
-      <p class="govuk-body">You can also read the <a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/" rel="noreferrer noopener" target="_blank">GovAssure guidance on security.gov.uk (opens in new tab)</a>.</p>
+      <p class="govuk-body">You can also read the <a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/govassure-guidance/" rel="noreferrer noopener" target="_blank">GovAssure guidance on security.gov.uk (opens in new tab)</a>.</p>
 
-      <h2 class="govuk-heading-m">Access WebCAF</h2>
+      <h2 class="govuk-heading-s">Access WebCAF</h2>
       <p class="govuk-body">Select the stage you want to access:</p>
       <ul class="govuk-list">
         <li><a class="govuk-link" href="{{ stage3Href }}">Stage 3: Complete a self-assessment</a></li>
-        <li><a class="govuk-link" href="{{ stage4Href }}">Stage 4: Have an Independent Assurance Review or Peer Review</a></li>
+        <li><a class="govuk-link" href="{{ stage4aHref }}">Stage 4: Have an Independent Assurance Review</a></li>
+        <li><a class="govuk-link" href="{{ stage4bHref }}">Stage 4: Have a Peer Review</a></li>
         <li><a class="govuk-link" href="{{ stage5Href }}">Stage 5: Complete a TIP</a></li>
       </ul>
 
-      <h2 class="govuk-heading-m">Review a self-assessment</h2>
+      <h2 class="govuk-heading-s">Review a self-assessment</h2>
       <p class="govuk-body">If you are an independent assurance reviewer, <a class="govuk-link" href="{{ reviewHref }}">review a WebCAF self-assessment</a>.</p>
       <p class="govuk-body">If you are a peer reviewer, <a class="govuk-link" href="{{ peerReviewHref }}">peer review a WebCAF self-assessment</a>.</p>
 
-      <h2 class="govuk-heading-m">Session timeout warning</h2>
+      <h2 class="govuk-heading-s">Session timeout warning</h2>
       <p class="govuk-body">If you are inactive for more than 15 minutes, your session will automatically time out. This is to protect the security of your data.</p>
       <p class="govuk-body">You will not get a timeout warning, so remember to save draft pages if you want to resume your work later on.</p>
       <p class="govuk-body">Unsaved draft pages will not be stored. Pages you have saved will be stored securely in WebCAF.</p>

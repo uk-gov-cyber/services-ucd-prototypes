@@ -1,0 +1,77 @@
+{#
+  WebCAF 2-0 prototype persona switcher (client-side dialog).
+  Opened from the footer "Switch user type" link. Falls back to
+  /complete/org-change when JavaScript is unavailable.
+#}
+{% if version == '2-0' and personaSwitcherRows %}
+  {% from "govuk/components/button/macro.njk" import govukButton %}
+
+  <div
+    class="app-webcaf-dialog app-webcaf-persona-switcher"
+    data-module="webcaf-persona-switcher"
+    hidden
+  >
+    <div class="app-webcaf-dialog__overlay" data-webcaf-persona-switcher-cancel tabindex="-1"></div>
+    <div
+      class="app-webcaf-dialog__dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="webcaf-persona-switcher-title"
+      aria-describedby="webcaf-persona-switcher-message"
+      tabindex="-1"
+    >
+      <h2 id="webcaf-persona-switcher-title" class="govuk-heading-m">Switch user type</h2>
+      <p id="webcaf-persona-switcher-message" class="govuk-body">
+        Choose a prototype user type. Confirm to switch and go to that account home.
+      </p>
+
+      <form
+        method="post"
+        action="{{ (versionBase or '/webcaf/2-0') + '/complete/org-change' }}"
+        novalidate
+      >
+        <div class="govuk-form-group">
+          <fieldset class="govuk-fieldset">
+            <legend class="govuk-fieldset__legend govuk-visually-hidden">
+              User type
+            </legend>
+            <div class="govuk-radios" data-module="govuk-radios">
+              {% for row in personaSwitcherRows %}
+                {% set selectionValue = row.personaId %}
+                {% if row.orgId %}
+                  {% set selectionValue = row.personaId + ':' + row.orgId %}
+                {% endif %}
+                {% set inputId = 'persona-selection-' + loop.index %}
+                <div class="govuk-radios__item">
+                  <input
+                    class="govuk-radios__input"
+                    id="{{ inputId }}"
+                    name="personaSelection"
+                    type="radio"
+                    value="{{ selectionValue }}"
+                    {% if row.isActive %}checked{% endif %}
+                  >
+                  <label class="govuk-label govuk-radios__label" for="{{ inputId }}">
+                    {{ row.organisationName | upper }} — {{ row.role }}{% if row.isActive %} (Logged in){% endif %}
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="app-webcaf-dialog__actions">
+          {{ govukButton({
+            text: "Confirm",
+            type: "submit"
+          }) }}
+          <p class="govuk-body app-webcaf-dialog__cancel">
+            <button type="button" class="govuk-link app-webcaf-dialog__cancel-button" data-webcaf-persona-switcher-cancel>
+              Cancel
+            </button>
+          </p>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}

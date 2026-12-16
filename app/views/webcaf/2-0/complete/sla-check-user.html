@@ -1,0 +1,109 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}
+  Check details before submitting – HMRC – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "sla-add-user"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set isReviewer = data['userRole'] == 'Peer reviewer' or data['userRole'] == 'Independent assurance reviewer' %}
+  {% set endDate = data['slaAccessEnd'] or '' %}
+  {% set systems = data['slaReviewerSystems'] %}
+  {% if systems and (systems is string) %}
+    {% set systemsText = systems %}
+  {% elif systems and systems.length %}
+    {% set systemsText = systems | join(', ') %}
+  {% else %}
+    {% set systemsText = 'None selected' %}
+  {% endif %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds-from-desktop">
+      <span class="govuk-caption-l">Add user</span>
+      <h1 class="govuk-heading-l">Check details before submitting</h1>
+
+      <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">First name</dt>
+          <dd class="govuk-summary-list__value">{{ data['firstname'] }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-add-user">Change<span class="govuk-visually-hidden"> first name</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Last name</dt>
+          <dd class="govuk-summary-list__value">{{ data['lastname'] }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-add-user">Change<span class="govuk-visually-hidden"> last name</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Registered email address</dt>
+          <dd class="govuk-summary-list__value">{{ data['email'] }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-add-user">Change<span class="govuk-visually-hidden"> registered email address</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">User role</dt>
+          <dd class="govuk-summary-list__value">{{ data['userRole'] }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-add-user">Change<span class="govuk-visually-hidden"> user role</span></a>
+          </dd>
+        </div>
+        {% if isReviewer %}
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Systems</dt>
+          <dd class="govuk-summary-list__value">{{ systemsText }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-add-user">Change<span class="govuk-visually-hidden"> systems</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Access end date</dt>
+          <dd class="govuk-summary-list__value">{% if endDate %}{{ endDate }}{% else %}No end date{% endif %}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-add-user">Change<span class="govuk-visually-hidden"> access end date</span></a>
+          </dd>
+        </div>
+        {% endif %}
+      </dl>
+
+      <form action="sla-view-users" method="post" novalidate>
+        {{ govukCheckboxes({
+          name: "slaAddUserDeclaration",
+          fieldset: {
+            legend: {
+              text: "Declaration",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "confirmed",
+              html: 'By checking this box I confirm that:<ul class="govuk-list govuk-list--bullet govuk-!-margin-top-2 govuk-!-margin-bottom-0"><li>I\'ve given accurate information about this user</li><li>I\'m authorised to add this user</li><li>I understand this will give them access</li></ul>',
+              checked: checked("slaAddUserDeclaration", "confirmed")
+            }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Submit"
+        }) }}
+
+        <p class="govuk-body">
+          <a class="govuk-link" href="sla-view-users">Cancel</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -1,3 +1,10 @@
+{# WebCAF 2-0 site chrome: generic header (+ identity) then service navigation #}
+{# Show signed-in user only after sign-in Continue sets session email (headerSignedOut false). #}
+{% if activePersona and not headerSignedOut %}
+  {% set genericHeaderUser %}
+    <strong>{{ activePersona.name }}</strong> ({{ activePersona.role }}), {{ activePersonaOrganisationName or activePersona.organisationName }}
+  {% endset %}
+{% endif %}
 {% include "includes/generic-header.njk" %}
 {% include "includes/service-navigation.njk" %}
 {% include "includes/webcaf-session-timeout.njk" %}

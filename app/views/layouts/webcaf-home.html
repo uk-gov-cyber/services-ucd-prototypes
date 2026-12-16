@@ -17,11 +17,14 @@ https://prototype-kit.service.gov.uk/docs/how-to-use-layouts
 
 {% block header %}
   {% set headerServiceHref = "/" %}
-  {% set headerAccountHref = "#" %}
   {% include "includes/service-header.njk" %}
 {% endblock %}
 
-
-
-
+{% block footer %}
+  {% if version == '2-0' %}
+    {% include "includes/webcaf-2-0-footer.njk" %}
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
 

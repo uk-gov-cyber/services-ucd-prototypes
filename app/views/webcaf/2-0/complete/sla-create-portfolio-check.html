@@ -1,0 +1,83 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}
+  Check portfolio group – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "sla-create-portfolio"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set systems = data['slaPortfolioSystems'] %}
+  {% if systems and (systems is string) %}
+    {% set systemsText = systems %}
+  {% elif systems and systems.length %}
+    {% set systemsText = systems | join(', ') %}
+  {% else %}
+    {% set systemsText = 'None selected' %}
+  {% endif %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <h1 class="govuk-heading-l">Check portfolio group details</h1>
+
+      <dl class="govuk-summary-list govuk-!-margin-bottom-9">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Portfolio group name</dt>
+          <dd class="govuk-summary-list__value">{{ data['slaPortfolioName'] }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-create-portfolio">Change<span class="govuk-visually-hidden"> portfolio group name</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Directorate or portfolio</dt>
+          <dd class="govuk-summary-list__value">{{ data['slaPortfolioDirectorate'] }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-create-portfolio">Change<span class="govuk-visually-hidden"> directorate</span></a>
+          </dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Systems</dt>
+          <dd class="govuk-summary-list__value">{{ systemsText }}</dd>
+          <dd class="govuk-summary-list__actions">
+            <a class="govuk-link" href="sla-create-portfolio">Change<span class="govuk-visually-hidden"> systems</span></a>
+          </dd>
+        </div>
+      </dl>
+
+      <form action="sla-create-portfolio-confirm" method="post" novalidate>
+        {{ govukCheckboxes({
+          name: "slaPortfolioDeclaration",
+          fieldset: {
+            legend: {
+              text: "Declaration",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "confirmed",
+              html: 'By checking this box I confirm that:<ul class="govuk-list govuk-list--bullet govuk-!-margin-top-2 govuk-!-margin-bottom-0"><li>I\'ve given accurate information about this portfolio group</li><li>I\'m authorised to create this portfolio group</li><li>I understand this will add the portfolio group for ' + mock.sla.organisationName + '</li></ul>',
+              checked: checked("slaPortfolioDeclaration", "confirmed")
+            }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Submit"
+        }) }}
+
+        <p class="govuk-body">
+          <a class="govuk-link" href="access-and-control">Cancel and return to Manage portfolio</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

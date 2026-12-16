@@ -1,0 +1,26 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% set bodyClasses = (bodyClasses + ' app-webcaf-reset-main-pad') if bodyClasses else 'app-webcaf-reset-main-pad' %}
+
+{% block pageTitle %}
+  Systems added – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukPanel({
+        titleText: "Systems added to the user’s profile"
+      }) }}
+      <p class="govuk-body">
+        <a class="govuk-link" href="{{ headerAccountHref }}">Return to my account</a>
+      </p>
+      <p class="govuk-body">
+        <a class="govuk-link" href="sla-view-users">View the list of permitted users</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

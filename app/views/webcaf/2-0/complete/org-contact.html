@@ -19,13 +19,13 @@ Select organisation type – GOV.UK Prototype Kit
 {% endblock  %}
 
 {% block content %}
-
+{% set organisationName = activePersonaOrganisationName or (activePersona.organisationName if activePersona else mock.organisationName) %}
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
           
 <h1 class="govuk-heading-l">
-  <span class="govuk-caption-l">Civil Aviation Authority</span>
+  <span class="govuk-caption-l">{{ organisationName }}</span>
 Add contact details
 </h1>
       

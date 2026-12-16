@@ -1,0 +1,35 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% set bodyClasses = (bodyClasses + ' app-webcaf-reset-main-pad') if bodyClasses else 'app-webcaf-reset-main-pad' %}
+
+{% block pageTitle %}
+  Portfolio group created – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukPanel({
+        titleText: "Portfolio group created",
+        html: data['slaPortfolioName'] or 'Your portfolio group'
+      }) }}
+
+      <h2 class="govuk-heading-m">What you can do next</h2>
+      <p class="govuk-body">
+        You can add people to this portfolio group so they can work on the systems you’ve selected.
+      </p>
+      <p class="govuk-body">
+        <a class="govuk-link" href="access-and-control">Add users from Manage portfolio</a>
+      </p>
+
+      <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+
+      <p class="govuk-body">
+        <a class="govuk-link" href="access-and-control">Return to manage portfolio</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

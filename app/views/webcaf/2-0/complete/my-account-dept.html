@@ -5,17 +5,11 @@ My Cyber adviser account – GOV.UK Prototype Kit
 {% endblock %}
  
 {% block beforeContent %}
-{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
-  {{ govukPhaseBanner({
-    tag: { text: "Prototype", classes: "govuk-tag--blue" },
-      html: 'This is a new service. Help us improve it and <a class="govuk-link" href="/webcaf/2-0/start/feedback" rel="noreferrer noopener" target="_blank">give your feedback (opens in new tab)</a>.'
-  }) }}
-
-   
+  {% include "includes/webcaf-account-before-content.njk" %}
 {% endblock %}
 
 {% block content %}
-
+  {% set organisationName = activePersonaOrganisationName or (activePersona.organisationName if activePersona else mock.organisationName) or 'GSU Support' %}
   <div class="govuk-grid-row app-account-grid">
     <div class="govuk-grid-column-two-thirds">
       <h1 class="govuk-heading-l">My Cyber adviser account</h1>
@@ -54,24 +48,25 @@ My Cyber adviser account – GOV.UK Prototype Kit
     </div>
 
     <div class="govuk-grid-column-one-third">
-      <p class="govuk-body govuk-!-margin-bottom-1" id="subsection-title">
-        Logged in as (<a class="govuk-link" href="org-change">change<span class="govuk-visually-hidden"> organisation</span></a>)
-      </p>
-      <p class="govuk-heading-m govuk-!-margin-top-0">Other - Support</p>
-
-      <nav aria-labelledby="subsection-title">
-        <ul class="govuk-list">
-          <li>
-            <a class="govuk-link govuk-link--no-visited-state" href="organisation">Your organisation details</a>
-          </li>
-          <li>
-            <a class="govuk-link govuk-link--no-visited-state" href="view-users2">Manage users</a>
-          </li>
-          <li>
-            <a class="govuk-link govuk-link--no-visited-state" href="previous-govassure-submissions">View previous GovAssure submissions</a>
-          </li>
-        </ul>
-      </nav>
+      <aside class="app-step-nav-related app-step-nav-related--singular app-account-related" aria-labelledby="account-related-heading">
+        <h2 class="app-step-nav-related__heading" id="account-related-heading">
+          <span class="app-step-nav-related__pretitle">Your organisation</span>
+          {{ organisationName }}
+        </h2>
+        <nav aria-labelledby="account-related-heading">
+          <ul class="app-step-nav-related__links">
+            <li class="app-step-nav-related__link-item">
+              <a class="govuk-link govuk-link--no-visited-state" href="organisation">Your organisation details</a>
+            </li>
+            <li class="app-step-nav-related__link-item">
+              <a class="govuk-link govuk-link--no-visited-state" href="view-users2">Manage users</a>
+            </li>
+            <li class="app-step-nav-related__link-item">
+              <a class="govuk-link govuk-link--no-visited-state" href="previous-govassure-submissions">View previous GovAssure submissions</a>
+            </li>
+          </ul>
+        </nav>
+      </aside>
     </div>
   </div>
 

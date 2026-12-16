@@ -1,0 +1,457 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% from "moj/components/alert/macro.njk" import mojAlert %}
+{% from "moj/components/badge/macro.njk" import mojBadge %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}
+  User details – {{ slaUser.name }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back to manage users",
+    href: "sla-view-users"
+  }) }}
+  {% if reinstateSuccess %}
+    {{ mojAlert({
+      variant: "success",
+      title: "Success",
+      text: "The user has been reinstated successfully.",
+      classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-4"
+    }) }}
+  {% endif %}
+  {% if resendInviteSuccess %}
+    {{ mojAlert({
+      variant: "success",
+      title: "Success",
+      text: "The invitation has been resent successfully.",
+      classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-4"
+    }) }}
+  {% endif %}
+  {% if keyDetailsUpdated %}
+    {{ mojAlert({
+      variant: "success",
+      title: "Success",
+      text: "Key details have been updated successfully.",
+      classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-4"
+    }) }}
+  {% endif %}
+  {% if roleAccessUpdated %}
+    {{ mojAlert({
+      variant: "success",
+      title: "Success",
+      text: "Role and access have been updated successfully.",
+      classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-4"
+    }) }}
+  {% endif %}
+  {% if systemsUpdated %}
+    {{ mojAlert({
+      variant: "success",
+      title: "Success",
+      text: "The user's systems have been updated successfully.",
+      classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-4"
+    }) }}
+  {% endif %}
+  {% if portfolioGroupsUpdated %}
+    {{ mojAlert({
+      variant: "success",
+      title: "Success",
+      text: "The user's portfolio groups have been updated successfully.",
+      classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-4"
+    }) }}
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+  {% set user = slaUser %}
+  {% set status = user.status or "Active" %}
+  {% set isRemoved = status == "Removed" %}
+  {% set endDateText = ("Access ends " + user.accessEndDate) if user.accessEndDate else "No access end date" %}
+  {% set changeKeyDetailsHref = "sla-change-key-details?userId=" + user.id %}
+  {% set changeRoleAccessHref = "sla-change-role-access?userId=" + user.id %}
+  {% set changeSystemsHref = "sla-change-system-user?userId=" + user.id %}
+  {% set changePortfolioHref = "sla-change-user-portfolio?userId=" + user.id %}
+  {% set isReviewer = user.role == 'Peer reviewer' or user.role == 'Independent assurance reviewer' %}
+  {% set showAccessEnd = isReviewer or user.accessEndDate %}
+
+  {% set systemsHtml %}
+    {% if user.systems and user.systems.length %}
+      <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+        {% for system in user.systems %}
+          <li>{{ system }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      None
+    {% endif %}
+  {% endset %}
+
+  {% set portfolioGroupsValueHtml = portfolioGroupsHtml if portfolioGroupsHtml else "None" %}
+
+  {% set roleTagHtml %}
+    {% if user.role == 'GovAssure lead' %}
+      <strong class="govuk-tag govuk-tag--green">{{ user.role }}</strong>
+    {% elif user.role == 'Organisation user' %}
+      <strong class="govuk-tag govuk-tag--yellow">{{ user.role }}</strong>
+    {% elif user.role == 'Peer reviewer' %}
+      <strong class="govuk-tag govuk-tag--blue">{{ user.role }}</strong>
+    {% else %}
+      <strong class="govuk-tag govuk-tag--purple">{{ user.role }}</strong>
+    {% endif %}
+  {% endset %}
+
+  {% set statusBadgeHtml %}
+    {% if status == "Invited" %}
+      {{ mojBadge({ text: "Invited", classes: "moj-badge--blue app-sla-users-table__status-tag" }) }}
+    {% elif status == "Removed" %}
+      {{ mojBadge({ text: "Removed", classes: "moj-badge--grey app-sla-users-table__status-tag" }) }}
+    {% else %}
+      {{ mojBadge({ text: "Active", classes: "moj-badge--green app-sla-users-table__status-tag" }) }}
+    {% endif %}
+  {% endset %}
+
+  {% set statusMetaText %}
+    {%- if status == "Invited" and user.statusMeta -%}
+      New user added by {{ user.statusMeta.by }} on {{ user.statusMeta.at }}
+    {%- elif status == "Removed" and user.statusMeta -%}
+      User removed by {{ user.statusMeta.by }}, {{ user.statusMeta.at }}
+    {%- elif status == "Active" and user.statusMeta and user.statusMeta.kind == "reinstated" -%}
+      User reinstated by {{ user.statusMeta.by }} on {{ user.statusMeta.at }}
+    {%- elif status == "Active" and user.lastLoggedIn -%}
+      Last logged in {{ user.lastLoggedIn }}
+    {%- endif -%}
+  {% endset %}
+  {% set statusMetaText = statusMetaText | trim %}
+
+  {% set statusExtraMetaText %}
+    {%- if status == "Active" and user.statusMeta and user.statusMeta.kind == "reinstated" and user.lastLoggedIn -%}
+      Last logged in {{ user.lastLoggedIn }}
+    {%- endif -%}
+  {% endset %}
+  {% set statusExtraMetaText = statusExtraMetaText | trim %}
+
+  {% set statusCardActions = null %}
+  {% if status == "Invited" %}
+    {% set statusCardActions = {
+      items: [{
+        href: "sla-resend-invite?userId=" + user.id,
+        text: "Resend invite",
+        visuallyHiddenText: "for " + user.name,
+        classes: "govuk-link--no-visited-state"
+      }]
+    } %}
+  {% elif status == "Removed" %}
+    {% set statusCardActions = {
+      items: [{
+        href: "sla-reinstate-user?userId=" + user.id,
+        text: "Reinstate",
+        visuallyHiddenText: user.name,
+        classes: "govuk-link--no-visited-state"
+      }]
+    } %}
+  {% endif %}
+
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <h1 class="govuk-heading-l">User details</h1>
+
+      {% if isRemoved %}
+        {{ mojAlert({
+          variant: "information",
+          title: "This user is removed",
+          text: "Their details cannot be changed. You can reinstate them to restore access.",
+          classes: "govuk-!-margin-bottom-4"
+        }) }}
+      {% endif %}
+
+      {% if isRemoved %}
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Key details" }
+          },
+          rows: [
+            {
+              key: { text: "Full name" },
+              value: { text: user.name }
+            },
+            {
+              key: { text: "Registered email address" },
+              value: { text: user.email }
+            }
+          ]
+        }) }}
+      {% else %}
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Key details" },
+            actions: {
+              items: [{
+                href: changeKeyDetailsHref,
+                text: "Change",
+                visuallyHiddenText: "key details",
+                classes: "govuk-link--no-visited-state"
+              }]
+            }
+          },
+          rows: [
+            {
+              key: { text: "Full name" },
+              value: { text: user.name }
+            },
+            {
+              key: { text: "Registered email address" },
+              value: { text: user.email }
+            }
+          ]
+        }) }}
+      {% endif %}
+
+      {% if showAccessEnd %}
+        {% if isRemoved %}
+          {{ govukSummaryList({
+            card: {
+              title: { text: "Role and access" }
+            },
+            rows: [
+              {
+                key: { text: "User role", classes: "govuk-visually-hidden" },
+                value: { html: roleTagHtml | trim }
+              },
+              {
+                key: { text: "Access end date", classes: "govuk-visually-hidden" },
+                value: { text: endDateText }
+              }
+            ]
+          }) }}
+        {% else %}
+          {{ govukSummaryList({
+            card: {
+              title: { text: "Role and access" },
+              actions: {
+                items: [{
+                  href: changeRoleAccessHref,
+                  text: "Change",
+                  visuallyHiddenText: "role and access",
+                  classes: "govuk-link--no-visited-state"
+                }]
+              }
+            },
+            rows: [
+              {
+                key: { text: "User role", classes: "govuk-visually-hidden" },
+                value: { html: roleTagHtml | trim }
+              },
+              {
+                key: { text: "Access end date", classes: "govuk-visually-hidden" },
+                value: { text: endDateText }
+              }
+            ]
+          }) }}
+        {% endif %}
+      {% else %}
+        {% if isRemoved %}
+          {{ govukSummaryList({
+            card: {
+              title: { text: "Role and access" }
+            },
+            rows: [
+              {
+                key: { text: "User role", classes: "govuk-visually-hidden" },
+                value: { html: roleTagHtml | trim }
+              }
+            ]
+          }) }}
+        {% else %}
+          {{ govukSummaryList({
+            card: {
+              title: { text: "Role and access" },
+              actions: {
+                items: [{
+                  href: changeRoleAccessHref,
+                  text: "Change",
+                  visuallyHiddenText: "role and access",
+                  classes: "govuk-link--no-visited-state"
+                }]
+              }
+            },
+            rows: [
+              {
+                key: { text: "User role", classes: "govuk-visually-hidden" },
+                value: { html: roleTagHtml | trim }
+              }
+            ]
+          }) }}
+        {% endif %}
+      {% endif %}
+
+      {% if isRemoved %}
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Systems" }
+          },
+          rows: [
+            {
+              key: { text: "Systems", classes: "govuk-visually-hidden" },
+              value: { html: systemsHtml | trim }
+            }
+          ]
+        }) }}
+      {% else %}
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Systems" },
+            actions: {
+              items: [{
+                href: changeSystemsHref,
+                text: "Change",
+                visuallyHiddenText: "systems",
+                classes: "govuk-link--no-visited-state"
+              }]
+            }
+          },
+          rows: [
+            {
+              key: { text: "Systems", classes: "govuk-visually-hidden" },
+              value: { html: systemsHtml | trim }
+            }
+          ]
+        }) }}
+      {% endif %}
+
+      {% if isRemoved %}
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Portfolio groups" }
+          },
+          rows: [
+            {
+              key: { text: "Portfolio groups", classes: "govuk-visually-hidden" },
+              value: { html: portfolioGroupsValueHtml | trim }
+            }
+          ]
+        }) }}
+      {% else %}
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Portfolio groups" },
+            actions: {
+              items: [{
+                href: changePortfolioHref,
+                text: "Change",
+                visuallyHiddenText: "portfolio groups",
+                classes: "govuk-link--no-visited-state"
+              }]
+            }
+          },
+          rows: [
+            {
+              key: { text: "Portfolio groups", classes: "govuk-visually-hidden" },
+              value: { html: portfolioGroupsValueHtml | trim }
+            }
+          ]
+        }) }}
+      {% endif %}
+
+      {% if statusMetaText and statusCardActions %}
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Status" },
+            actions: statusCardActions
+          },
+          rows: [
+            {
+              key: { text: "Status", classes: "govuk-visually-hidden" },
+              value: { html: statusBadgeHtml | trim }
+            },
+            {
+              key: { text: "Details", classes: "govuk-visually-hidden" },
+              value: { text: statusMetaText }
+            }
+          ]
+        }) }}
+      {% elif statusMetaText and statusExtraMetaText %}
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Status" }
+          },
+          rows: [
+            {
+              key: { text: "Status", classes: "govuk-visually-hidden" },
+              value: { html: statusBadgeHtml | trim }
+            },
+            {
+              key: { text: "Details", classes: "govuk-visually-hidden" },
+              value: { text: statusMetaText }
+            },
+            {
+              key: { text: "Last logged in", classes: "govuk-visually-hidden" },
+              value: { text: statusExtraMetaText }
+            }
+          ]
+        }) }}
+      {% elif statusMetaText %}
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Status" }
+          },
+          rows: [
+            {
+              key: { text: "Status", classes: "govuk-visually-hidden" },
+              value: { html: statusBadgeHtml | trim }
+            },
+            {
+              key: { text: "Details", classes: "govuk-visually-hidden" },
+              value: { text: statusMetaText }
+            }
+          ]
+        }) }}
+      {% elif statusCardActions %}
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Status" },
+            actions: statusCardActions
+          },
+          rows: [
+            {
+              key: { text: "Status", classes: "govuk-visually-hidden" },
+              value: { html: statusBadgeHtml | trim }
+            }
+          ]
+        }) }}
+      {% else %}
+        {{ govukSummaryList({
+          card: {
+            title: { text: "Status" }
+          },
+          rows: [
+            {
+              key: { text: "Status", classes: "govuk-visually-hidden" },
+              value: { html: statusBadgeHtml | trim }
+            }
+          ]
+        }) }}
+      {% endif %}
+
+      {% if not isRemoved and user.role != 'GovAssure lead' %}
+        <h2 class="govuk-heading-m">Remove user</h2>
+        <p class="govuk-body">
+          Remove {{ user.name }} from the allow list of permitted users for {{ mock.sla.organisationName }}.
+        </p>
+        {{ govukButton({
+          text: "Remove " + user.name,
+          href: "sla-remove-user?userId=" + user.id,
+          classes: "govuk-button--warning"
+        }) }}
+      {% endif %}
+
+      <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+
+      <p class="govuk-body">
+        <a class="govuk-link" href="sla-view-users">Return to manage users</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

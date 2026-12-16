@@ -1154,8 +1154,30 @@ $generic-header-link-underline-thickness: 3px;
 }
 
 .govuk-generic-header__logo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: govuk-spacing(3);
   padding-top: govuk-spacing(3);
   padding-bottom: govuk-spacing(3);
+}
+
+.govuk-generic-header__user {
+  margin: 0;
+  color: govuk-colour("white");
+  text-align: right;
+  // Prefer a single line opposite the logo; allow wrap on narrow viewports
+  white-space: nowrap;
+  max-width: 55%;
+
+  @include govuk-media-query($until: tablet) {
+    white-space: normal;
+    max-width: 50%;
+  }
+
+  @media print {
+    color: $govuk-text-colour;
+  }
 }
 
 .govuk-generic-header__product-name {
@@ -1216,6 +1238,11 @@ $generic-header-link-underline-thickness: 3px;
 
 @import "service-navigation";
 
+/* WebCAF 2-0: align page chrome and content to a 1024px template width */
+.app-webcaf-2-0 .govuk-width-container {
+  max-width: 1024px;
+}
+
 /* WebCAF 2-0: service navigation already separates chrome from content */
 .app-webcaf-2-0 .govuk-main-wrapper {
   padding-top: 0;
@@ -1234,6 +1261,260 @@ $generic-header-link-underline-thickness: 3px;
 /* Account landing pages: restore space under 2-0 header/nav */
 .app-webcaf-2-0 .app-account-grid {
   margin-top: govuk-spacing(6); // 30px
+}
+
+/* Manage account related sidebar: subtle rule under org heading; links at 19px (step-nav-related default is 16) */
+.app-webcaf-2-0 .app-account-related .app-step-nav-related__heading {
+  padding-bottom: govuk-spacing(2); // 10px
+  margin-bottom: govuk-spacing(2); // 10px
+  border-bottom: 1px solid $govuk-border-colour;
+}
+
+.app-webcaf-2-0 .app-account-related .app-step-nav-related__links {
+  @include govuk-font(19);
+}
+
+/* User details: card title is enough — collapse duplicate visually-hidden keys */
+.app-webcaf-2-0 .govuk-summary-list__key.govuk-visually-hidden {
+  display: none;
+}
+
+.app-webcaf-2-0 .govuk-summary-list__row:has(> .govuk-summary-list__key.govuk-visually-hidden) {
+  .govuk-summary-list__value {
+    width: 100%;
+  }
+}
+
+/* WebCAF 2-0 reviewer My account: MoJ filter column 30% narrower than default (385px → 270px) */
+.app-webcaf-2-0 .moj-filter-layout__filter {
+  @include govuk-media-query(desktop) {
+    max-width: 270px; // 385px × 0.7
+    min-width: 182px; // 260px × 0.7
+  }
+}
+
+/* SLA Access and control dashboard (GOV.UK topic / Services and information list) */
+.app-sla-dashboard__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: govuk-spacing(4);
+  padding-bottom: govuk-spacing(4);
+  margin-bottom: govuk-spacing(4);
+  border-bottom: 1px solid $govuk-border-colour;
+}
+
+.app-sla-dashboard__actions {
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.app-sla-dashboard__list {
+  margin: govuk-spacing(2) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid $govuk-border-colour;
+}
+
+.app-sla-dashboard__item {
+  margin: 0;
+  border-bottom: 1px solid $govuk-border-colour;
+}
+
+.app-sla-dashboard__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: govuk-spacing(4);
+  padding: govuk-spacing(4) 0;
+  text-decoration: none;
+
+  &:link,
+  &:visited {
+    color: inherit;
+  }
+
+  &:hover .app-sla-dashboard__title {
+    color: $govuk-link-hover-colour;
+  }
+
+  &:focus {
+    @include govuk-focused-text;
+  }
+
+  &:focus .app-sla-dashboard__title,
+  &:focus .app-sla-dashboard__desc {
+    color: $govuk-focus-text-colour;
+  }
+}
+
+.app-sla-dashboard__content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-sla-dashboard__title {
+  @include govuk-font($size: 19, $weight: "bold");
+  display: block;
+  margin-bottom: govuk-spacing(1);
+  color: $govuk-link-colour;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.app-sla-dashboard__link:visited .app-sla-dashboard__title {
+  color: $govuk-link-visited-colour;
+}
+
+.app-sla-dashboard__desc {
+  @include govuk-font($size: 19);
+  display: block;
+  margin: 0;
+  color: $govuk-text-colour;
+}
+
+.app-sla-dashboard__chevron {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-right: 3px solid govuk-colour("blue");
+  border-bottom: 3px solid govuk-colour("blue");
+  transform: rotate(-45deg);
+  margin-right: govuk-spacing(1);
+}
+
+/* GA lead Manage users: light search panel (Find-a-job home-hero panel adapted for GOV.UK) */
+.app-sla-users-filter {
+  background-color: #f4f8fb;
+  padding: govuk-spacing(5);
+  margin-bottom: govuk-spacing(6);
+
+  .govuk-input,
+  .govuk-select {
+    background-color: govuk-colour("white");
+  }
+}
+
+.app-sla-users-filter__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 30px;
+}
+
+.app-sla-users-filter__clear {
+  @include govuk-font($size: 19);
+}
+
+/* WebCAF 2-0 Manage portfolio: one summary card per portfolio */
+.app-sla-portfolio-card .govuk-summary-card__title {
+  overflow-wrap: anywhere;
+}
+
+.app-sla-portfolio-card__systems {
+  @include govuk-font($size: 16);
+}
+
+/* WebCAF 2-0 Manage users: fixed layout so Name and email / Portfolios / Status fit */
+.app-sla-users-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.app-sla-users-table__name {
+  width: 16rem;
+  overflow-wrap: anywhere;
+}
+
+.app-sla-users-table__portfolios {
+  width: 13.2rem; /* ~20% wider than 11rem (~196px → ~235px) */
+}
+
+.app-sla-users-table__portfolios .govuk-body-s {
+  overflow-wrap: anywhere;
+}
+
+.app-sla-users-table__systems {
+  color: $govuk-secondary-text-colour;
+}
+
+/* Role was unconstrained (~360px leftover); ~40% narrower → ~216px */
+.app-sla-users-table__role {
+  width: 13.5rem;
+}
+
+.app-sla-users-table__role .govuk-tag {
+  @include govuk-font($size: 16);
+}
+
+.app-sla-users-table__role .govuk-hint {
+  @include govuk-font($size: 16);
+}
+
+.app-sla-users-table__status {
+  width: 12rem;
+}
+
+.app-sla-users-table__status-button {
+  @include govuk-font($size: 16);
+  background: none;
+  border: 0;
+  padding: 0;
+  color: $govuk-link-colour;
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    color: $govuk-link-hover-colour;
+  }
+
+  &:focus {
+    @include govuk-focused-text;
+  }
+}
+
+.app-sla-users-table__status-feedback {
+  @include govuk-font($size: 16);
+  color: govuk-colour("dark-grey");
+  display: inline-block;
+  animation: app-sla-status-fade-in 0.25s ease-out;
+}
+
+.app-sla-users-table__status-cell.is-updating {
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.app-sla-users-table__status-cell.is-updated {
+  animation: app-sla-status-pulse 0.6s ease;
+}
+
+@keyframes app-sla-status-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes app-sla-status-pulse {
+  0% {
+    background-color: transparent;
+  }
+
+  40% {
+    background-color: govuk-colour("light-green");
+  }
+
+  100% {
+    background-color: transparent;
+  }
 }
 
 /* Prototype hub (versions index and contents) */
@@ -1643,20 +1924,24 @@ $generic-header-link-underline-thickness: 3px;
   margin-right: govuk-spacing(1);
 }
 
-/* WebCAF 2-0 session timeout dialog (GOV.UK / HMRC-style warning) */
-.app-webcaf-timeout-body--locked {
+/* WebCAF 2-0 dialogs (session timeout + persona switcher) */
+.app-webcaf-timeout-body--locked,
+.app-webcaf-dialog-body--locked {
   overflow: hidden;
 }
 
-.app-webcaf-timeout {
+.app-webcaf-timeout,
+.app-webcaf-dialog {
   display: none;
 }
 
-.app-webcaf-timeout--open {
+.app-webcaf-timeout--open,
+.app-webcaf-dialog--open {
   display: block;
 }
 
-.app-webcaf-timeout__overlay {
+.app-webcaf-timeout__overlay,
+.app-webcaf-dialog__overlay {
   position: fixed;
   z-index: 1000;
   inset: 0;
@@ -1664,7 +1949,8 @@ $generic-header-link-underline-thickness: 3px;
   opacity: 0.8;
 }
 
-.app-webcaf-timeout__dialog {
+.app-webcaf-timeout__dialog,
+.app-webcaf-dialog__dialog {
   box-sizing: border-box;
   position: fixed;
   z-index: 1001;
@@ -1693,9 +1979,102 @@ $generic-header-link-underline-thickness: 3px;
   }
 }
 
-.app-webcaf-timeout__sign-out {
+.app-webcaf-persona-switcher .app-webcaf-dialog__dialog {
+  max-width: 560px;
+}
+
+.app-webcaf-timeout__sign-out,
+.app-webcaf-dialog__cancel {
   margin-top: govuk-spacing(6);
   margin-bottom: 0;
+}
+
+.app-webcaf-dialog__cancel-button {
+  // Match govuk-link appearance when used as a button control
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: $govuk-link-colour;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: $govuk-link-hover-colour;
+  }
+
+  &:focus {
+    @include govuk-focused-text;
+  }
+}
+
+/* Filterable checkbox lists (search above checkboxes) */
+.app-filterable-checkboxes__search {
+  .govuk-label {
+    margin-bottom: govuk-spacing(2);
+  }
+}
+
+.app-filterable-checkboxes__input-wrap {
+  position: relative;
+}
+
+.app-filterable-checkboxes__icon {
+  position: absolute;
+  left: govuk-spacing(2);
+  top: 50%;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  fill: currentColor;
+}
+
+.app-filterable-checkboxes__input {
+  padding-left: govuk-spacing(7);
+}
+
+// .govuk-checkboxes__item { display: flex } overrides the HTML hidden attribute
+// (presentational hint / low-priority UA rule), so filtered items stay visible
+// unless we force display:none when [hidden] is set by the filter script.
+.app-filterable-checkboxes .govuk-checkboxes__item[hidden] {
+  display: none !important;
+}
+
+/* WebCAF 2-0 A3.a reorder: icon move controls. Buttons do not inherit GOV.UK body type. */
+#reorder-list .app-reorder-action {
+  @include govuk-font($size: 19);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 2px;
+  background: none;
+  border: 0;
+  color: $govuk-link-colour;
+  text-decoration: none;
+  cursor: pointer;
+  vertical-align: middle;
+
+  &:hover {
+    color: $govuk-link-hover-colour;
+  }
+
+  &:focus {
+    @include govuk-focused-text;
+  }
+}
+
+#reorder-list .app-reorder-action__icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
 }
 
 

@@ -1,4 +1,28 @@
 import './webcaf-session-timeout.js'
+import './webcaf-persona-switcher.js'
+import './app-filterable-checkboxes.js'
+
+// MoJ FilterToggleButton is exported but not wired by MOJFrontend.initAll() (v8).
+// Initialise it for filter-a-list layouts; keep the panel closed until Show filter.
+window.GOVUKPrototypeKit.documentReady(() => {
+  const FilterToggleButton = window.MOJFrontend && window.MOJFrontend.FilterToggleButton
+  if (!FilterToggleButton) {
+    return
+  }
+
+  document.querySelectorAll('[data-module="moj-filter"]').forEach((element) => {
+    if (element.hasAttribute('data-moj-filter-init')) {
+      return
+    }
+
+    // Prefer always-toggleable behaviour (hidden until Show filter) over MoJ
+    // desktop default which forces the panel open above 48.0625em.
+    new FilterToggleButton(element, {
+      startHidden: true,
+      bigModeMediaQuery: '(min-width: 100000px)'
+    })
+  })
+})
 
 window.GOVUKPrototypeKit.documentReady(() => {
   function initServiceNavigation (root) {

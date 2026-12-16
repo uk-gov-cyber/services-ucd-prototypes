@@ -1,5 +1,9 @@
 {% set serviceHome = (versionBase or '/webcaf/2-0') + '/landing' %}
+{% if headerAccountHref %}
+{% set accountHome = headerAccountHref %}
+{% elif not accountHome %}
 {% set accountHome = (versionBase or '/webcaf/2-0') + '/complete/my-account-dept' %}
+{% endif %}
 {% set signInHome = (versionBase or '/webcaf/2-0') + '/complete/sign-in' %}
 {% set signOutHome = headerSignOutHref or ((versionBase or '/webcaf/2-0') + '/complete/sign-out') %}
 

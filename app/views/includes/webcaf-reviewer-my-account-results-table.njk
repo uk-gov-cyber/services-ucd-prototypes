@@ -1,0 +1,94 @@
+{#-
+  Shared reviewer My account results table + MoJ pagination.
+  Expected vars (set before include):
+  - reviewerTableShowReviewType (bool) — include Review type column
+  - reviewerTableSentHeading (optional) — column heading; default "Sent for review"
+  - reviewerDraftReviewHref (optional) — default "draft-review"
+  - reviewerReportHistoryHref (optional) — Closed action link
+
+  Page size: 10 (20 mock rows → 2 pages). Current page from ?page= via data.page.
+-#}
+{%- from "moj/components/pagination/macro.njk" import mojPagination -%}
+
+{%- set _showReviewType = reviewerTableShowReviewType -%}
+{%- set _sentHeading = reviewerTableSentHeading or "Sent for review" -%}
+{%- set _draftHref = reviewerDraftReviewHref or "draft-review" -%}
+{%- set _historyHref = reviewerReportHistoryHref or "/webcaf/2-0/review/task/9/report-history" -%}
+{%- set _pageSize = 10 -%}
+{%- set _allRows = mock.reviewerMyAccountRows or [] -%}
+{%- set _totalCount = _allRows | length -%}
+{%- set _rawPage = data.page | int if data.page else 1 -%}
+{%- set _totalPages = ((_totalCount + _pageSize - 1) / _pageSize) | round(0, 'floor') -%}
+{%- if _totalPages < 1 %}{% set _totalPages = 1 %}{% endif -%}
+{%- set _currentPage = _rawPage if _rawPage >= 1 and _rawPage <= _totalPages else 1 -%}
+{%- set _startIndex = (_currentPage - 1) * _pageSize -%}
+{%- set _endIndex = _startIndex + _pageSize -%}
+{%- if _endIndex > _totalCount %}{% set _endIndex = _totalCount %}{% endif -%}
+{%- set _from = _startIndex + 1 if _totalCount else 0 -%}
+{%- set _to = _endIndex -%}
+
+<table class="govuk-table" data-module="moj-sortable-table">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">{{ _sentHeading }}</th>
+      <th scope="col" class="govuk-table__header" aria-sort="ascending">System name and reference</th>
+      {% if _showReviewType %}
+        <th scope="col" class="govuk-table__header">Review type</th>
+      {% endif %}
+      <th scope="col" class="govuk-table__header">Review status</th>
+      <th scope="col" class="govuk-table__header">Action</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    {% for row in _allRows %}
+      {% if loop.index0 >= _startIndex and loop.index0 < _endIndex %}
+        <tr class="govuk-table__row">
+          <td class="govuk-table__cell">{{ row.sentForReview }}</td>
+          <td class="govuk-table__cell">{{ row.systemName }} ({{ row.reference }})</td>
+          {% if _showReviewType %}
+            <td class="govuk-table__cell">
+              <p>{{ row.reviewType }}</p>
+            </td>
+          {% endif %}
+          <td class="govuk-table__cell">
+            <strong class="govuk-tag govuk-tag--{{ row.statusTag }}">{{ row.status }}</strong>
+          </td>
+          <td class="govuk-table__cell">
+            {% if row.action == "history" %}
+              <a href="{{ _historyHref }}" class="govuk-link">View report history</a>
+            {% else %}
+              <a href="{{ _draftHref }}" class="govuk-link">Review</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% endif %}
+    {% endfor %}
+  </tbody>
+</table>
+
+{%- set paginationItems = [] -%}
+{%- for pageNum in range(1, _totalPages + 1) -%}
+  {%- set paginationItems = paginationItems.concat([{
+    text: pageNum | string,
+    href: "?page=" + (pageNum | string),
+    selected: pageNum == _currentPage
+  }]) -%}
+{%- endfor -%}
+
+{{ mojPagination({
+  items: paginationItems,
+  previous: {
+    text: "Previous",
+    href: "?page=" + ((_currentPage - 1) | string)
+  } if _currentPage > 1 else undefined,
+  next: {
+    text: "Next",
+    href: "?page=" + ((_currentPage + 1) | string)
+  } if _currentPage < _totalPages else undefined,
+  results: {
+    count: _totalCount,
+    from: _from,
+    to: _to,
+    text: "self-assessments"
+  }
+}) }}

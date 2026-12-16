@@ -1,0 +1,81 @@
+{% extends "layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+  Manage {{ portfolioName }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back",
+    href: "access-and-control"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ portfolioName }}</span>
+      <h1 class="govuk-heading-l">Manage this portfolio group</h1>
+      <p class="govuk-body">
+        Choose which systems belong to {{ portfolioName }}, and who should be in the group.
+      </p>
+
+      <form class="form" action="sla-manage-portfolio-users-check" method="post" novalidate>
+        <input type="hidden" name="slaManagePortfolioId" value="{{ portfolioId }}">
+
+        {{ govukCheckboxes({
+          name: "slaManagePortfolioSystems",
+          fieldset: {
+            legend: {
+              text: "Systems in this portfolio",
+              classes: "govuk-fieldset__legend--m",
+              isPageHeading: false
+            }
+          },
+          hint: {
+            text: "Select all that apply. Clear a checkbox to remove a system from the group."
+          },
+          items: portfolioSystemItems or []
+        }) }}
+
+        {% set filterSearchId = "slaManagePortfolioUsers-filter" %}
+        {% set filterSearchHtml %}
+          {% include "includes/app-filterable-checkboxes-search.njk" %}
+        {% endset %}
+
+        {{ govukCheckboxes({
+          name: "slaManagePortfolioUsers",
+          fieldset: {
+            legend: {
+              text: "Users in this portfolio group",
+              classes: "govuk-fieldset__legend--m",
+              isPageHeading: false
+            }
+          },
+          hint: {
+            text: "Select who should belong to the group. Clear a checkbox to remove someone."
+          },
+          formGroup: {
+            classes: "app-filterable-checkboxes",
+            attributes: {
+              "data-module": "app-filterable-checkboxes"
+            },
+            beforeInputs: {
+              html: filterSearchHtml
+            }
+          },
+          items: memberUserItems or []
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+      </form>
+
+      <p class="govuk-body">
+        <a class="govuk-link" href="access-and-control">Cancel and return to Manage portfolio</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "layouts/webcaf-cyber.html" %}
+
+{% block pageTitle %}
+  Change systems – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBackLink({
+    text: "Back to user details",
+    href: "sla-user-details?userId=" + slaUser.id
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ slaUser.name }}</span>
+      <h1 class="govuk-heading-l">Change systems</h1>
+      <p class="govuk-body">Select the systems {{ slaUser.name }} should be able to access.</p>
+
+      <form class="form" action="sla-change-system-user-check" method="post" novalidate>
+        <input type="hidden" name="userId" value="{{ slaUser.id }}">
+
+        {{ govukCheckboxes({
+          name: "slaAssignSystems",
+          fieldset: {
+            legend: {
+              text: "Systems",
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: {
+            text: "Select all that apply"
+          },
+          items: [
+            { value: "MTD Signup system", text: "MTD Signup system", checked: checked("slaAssignSystems", "MTD Signup system") },
+            { value: "MTD Chocs system", text: "MTD Chocs system", checked: checked("slaAssignSystems", "MTD Chocs system") },
+            { value: "MTD Agent Services", text: "MTD Agent Services", checked: checked("slaAssignSystems", "MTD Agent Services") },
+            { value: "ITSA", text: "ITSA", checked: checked("slaAssignSystems", "ITSA") },
+            { value: "Reg 4 VAT", text: "Reg 4 VAT", checked: checked("slaAssignSystems", "Reg 4 VAT") },
+            { value: "Corporation Tax", text: "Corporation Tax", checked: checked("slaAssignSystems", "Corporation Tax") },
+            { value: "Companies House Fraud Platform", text: "Companies House Fraud Platform", checked: checked("slaAssignSystems", "Companies House Fraud Platform") }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+
+        <p class="govuk-body">
+          <a class="govuk-link" href="sla-user-details?userId={{ slaUser.id }}">Cancel and return to user details</a>
+        </p>
+      </form>
+    </div>
+  </div>
+{% endblock %}

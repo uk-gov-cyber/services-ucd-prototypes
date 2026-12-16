@@ -5,9 +5,10 @@ Manage organisations' details
 {% endblock %}
 
 {% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
   {{ govukBackLink({
-    text: "Back",
-    href: "javascript:window.history.back()"
+    text: "Back to my account",
+    href: headerAccountHref
   }) }}
 {% endblock %}
 

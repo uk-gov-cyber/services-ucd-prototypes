@@ -1,0 +1,30 @@
+{% extends "layouts/webcaf-cyber.html" %}
+{% set bodyClasses = (bodyClasses + ' app-webcaf-reset-main-pad') if bodyClasses else 'app-webcaf-reset-main-pad' %}
+
+{% block pageTitle %}
+  Users added to {{ portfolioName }} – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukPanel({
+        titleText: "Users added to the portfolio group"
+      }) }}
+      <p class="govuk-body">
+        You have added users to {{ portfolioName }}.
+      </p>
+      <p class="govuk-body">
+        {% if fromUserId %}
+          <a class="govuk-link" href="sla-user-details?userId={{ fromUserId }}">Return to user details</a>
+        {% else %}
+          <a class="govuk-link" href="access-and-control">Return to manage portfolio</a>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+{% endblock %}

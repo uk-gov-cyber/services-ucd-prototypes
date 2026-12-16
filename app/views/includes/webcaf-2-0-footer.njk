@@ -1,0 +1,93 @@
+{% from "govuk/components/footer/macro.njk" import govukFooter %}
+{% set orgChangeHref = (versionBase or "/webcaf/2-0") + "/complete/org-change" %}
+{% set manageUsersBase = (versionBase or "/webcaf/2-0") + "/complete" %}
+{% set manageUsersToggleItem = null %}
+{% if slaManageUsersVariant == "v1" %}
+  {% set manageUsersToggleItem = {
+    href: manageUsersBase + "/sla-view-users-v2",
+    text: "Manage users with status (v2)"
+  } %}
+{% elif slaManageUsersVariant == "v2" %}
+  {% set manageUsersToggleItem = {
+    href: manageUsersBase + "/sla-view-users",
+    text: "Manage users without status (v1)"
+  } %}
+{% endif %}
+{% if (GOVUKPrototypeKit.isDevelopment) %}
+  {% if manageUsersToggleItem %}
+    {% set footerItems = [
+      {
+        href: "/manage-prototype",
+        text: "Manage your prototype"
+      },
+      {
+        href: "/manage-prototype/clear-data",
+        text: "Clear data"
+      },
+      {
+        href: orgChangeHref,
+        text: "Switch user type",
+        attributes: {
+          "data-webcaf-persona-switcher-open": "true"
+        }
+      },
+      manageUsersToggleItem
+    ] %}
+  {% else %}
+    {% set footerItems = [
+      {
+        href: "/manage-prototype",
+        text: "Manage your prototype"
+      },
+      {
+        href: "/manage-prototype/clear-data",
+        text: "Clear data"
+      },
+      {
+        href: orgChangeHref,
+        text: "Switch user type",
+        attributes: {
+          "data-webcaf-persona-switcher-open": "true"
+        }
+      }
+    ] %}
+  {% endif %}
+{% else %}
+  {% if manageUsersToggleItem %}
+    {% set footerItems = [
+      {
+        href: "/manage-prototype/clear-data",
+        text: "Clear data"
+      },
+      {
+        href: orgChangeHref,
+        text: "Switch user type",
+        attributes: {
+          "data-webcaf-persona-switcher-open": "true"
+        }
+      },
+      manageUsersToggleItem
+    ] %}
+  {% else %}
+    {% set footerItems = [
+      {
+        href: "/manage-prototype/clear-data",
+        text: "Clear data"
+      },
+      {
+        href: orgChangeHref,
+        text: "Switch user type",
+        attributes: {
+          "data-webcaf-persona-switcher-open": "true"
+        }
+      }
+    ] %}
+  {% endif %}
+{% endif %}
+{{ govukFooter({
+  meta: {
+    items: footerItems,
+    visuallyHiddenTitle: "Footer links"
+  }
+}) }}
+{% include "includes/webcaf-persona-switcher.njk" %}
