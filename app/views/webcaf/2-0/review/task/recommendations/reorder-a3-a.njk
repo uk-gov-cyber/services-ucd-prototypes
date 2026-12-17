@@ -26,13 +26,13 @@
 
 {% block content %}
 <div class="govuk-grid-row">
-<div class="govuk-grid-column-two-thirds">
+<div class="govuk-grid-column-full">
 
 <span class="govuk-caption-l">A3.a – Asset management</span>
 <h1 class="govuk-heading-l">Change the order of risks and recommendations</h1>
 
 <p class="govuk-body">You can change the order of risks, and the order of recommendations within each risk.</p>
-<p class="govuk-body">The check page will use this order.</p>
+<p class="govuk-body">Risks and recommendations will appear in the organisation’s Independent Assurance Review Report (IARR) in this order.</p>
 
 </div>
 </div>
@@ -66,7 +66,9 @@
           {% for detail in details %}
             <div class="govuk-summary-list__row">
               <dt class="govuk-summary-list__key">Recommendation {{ loop.index }}<span class="govuk-visually-hidden"> for risk {{ recNumber }}</span></dt>
-              <dd class="govuk-summary-list__value app-reorder-text">{{ detail if detail else "Not entered" }}</dd>
+              <dd class="govuk-summary-list__value app-reorder-recommendation">
+                <div class="app-reorder-text">{{ detail if detail else "Not entered" }}</div>
+              </dd>
             </div>
           {% endfor %}
           {% if cafVersion == "v2" %}
@@ -91,8 +93,15 @@
 
 <form id="reorder-form" action="/webcaf/2-0/review/task/recommendations/check-a3-a" method="post"{% if not postedRisks | length %} hidden{% endif %}>
   <input type="hidden" name="a3a-risks" id="a3a-risks" value="">
-  <div class="govuk-button-group govuk-!-margin-top-6">
-    {{ govukButton({ text: "Continue" }) }}
+  <hr class="govuk-section-break govuk-section-break--visible govuk-section-break--l">
+  <div class="govuk-button-group">
+    {{ govukButton({ text: "Save and continue" }) }}
+    {{ govukButton({
+      text: "Edit risks and recommendations",
+      href: ("/webcaf/2-0/review/task/recommendations/recommendation-a3-a-v2" if cafVersion == "v2" else "/webcaf/2-0/review/task/recommendations/recommendation-a3-a"),
+      classes: "govuk-button--secondary",
+      attributes: { id: "reorder-add-back-link" }
+    }) }}
   </div>
 </form>
 
@@ -105,7 +114,7 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     align-items: center;
-    column-gap: 10px;
+    column-gap: 16px;
     row-gap: 5px;
     margin: 0;
     padding: 0;
@@ -152,6 +161,8 @@ const IGP_LABELS = {
 
 const backLink = document.querySelector(".govuk-back-link");
 if (backLink) backLink.setAttribute("href", FORM_HREF);
+const addBackLink = document.getElementById("reorder-add-back-link");
+if (addBackLink) addBackLink.setAttribute("href", FORM_HREF);
 document.getElementById("reorder-empty-link").setAttribute("href", FORM_HREF);
 document.getElementById("reorder-form").setAttribute("action", CHECK_HREF);
 
@@ -292,11 +303,18 @@ function reorderMoveIcon(direction) {
 }
 
 function actionButton(action, dataAttributes, direction, accessibleName, id) {
+  const visibleLabel = direction === "up" ? "Move up" : "Move down";
+  const hiddenContext = accessibleName.indexOf(visibleLabel) === 0
+    ? accessibleName.slice(visibleLabel.length)
+    : "";
   return '' +
     '<li>' +
       '<button type="button" class="govuk-link govuk-link--no-visited-state govuk-link--no-underline app-reorder-action" id="' + id + '" data-action="' + action + '" ' + dataAttributes + ">" +
         reorderMoveIcon(direction) +
-        '<span class="govuk-visually-hidden">' + accessibleName + "</span>" +
+        '<span class="app-reorder-action__label">' + visibleLabel + "</span>" +
+        (hiddenContext
+          ? '<span class="govuk-visually-hidden">' + hiddenContext + "</span>"
+          : "") +
       "</button>" +
     "</li>";
 }
@@ -385,8 +403,10 @@ function render(focusSelector) {
           '<dt class="govuk-summary-list__key">Recommendation ' + detailNumber +
             '<span class="govuk-visually-hidden"> for risk ' + recNumber + "</span>" +
           "</dt>" +
-          '<dd class="govuk-summary-list__value app-reorder-text">' + escapeHtml(detail || "Not entered") + "</dd>" +
-          (actions ? '<dd class="govuk-summary-list__actions">' + actions + "</dd>" : "") +
+          '<dd class="govuk-summary-list__value app-reorder-recommendation">' +
+            '<div class="app-reorder-text">' + escapeHtml(detail || "Not entered") + "</div>" +
+            actions +
+          "</dd>" +
         "</div>";
     }).join("");
 

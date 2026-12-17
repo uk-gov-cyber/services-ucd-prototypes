@@ -88,6 +88,23 @@
           </div>
 
           <div class="govuk-grid-column-one-half app-version-contents__split-docs">
+            <section class="app-version-contents__featured" aria-labelledby="user-stories-heading">
+              <h2 class="govuk-heading-m" id="user-stories-heading">User stories</h2>
+              <ul class="app-version-contents__featured-list">
+                {% for item in contents.userStories %}
+                  <li class="app-version-contents__featured-item">
+                    <a class="app-version-contents__featured-link" href="{{ item.href }}">
+                      <span class="app-version-contents__featured-icon app-version-contents__featured-icon--user-stories" aria-hidden="true"></span>
+                      <span class="app-version-contents__featured-body">
+                        <span class="app-version-contents__featured-title">{{ item.title }}</span>
+                        <span class="app-version-contents__featured-description">{{ item.description }}</span>
+                      </span>
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </section>
+
             <section class="app-version-contents__featured" aria-labelledby="documentation-heading">
               <h2 class="govuk-heading-m" id="documentation-heading">Documentation</h2>
               <ul class="app-version-contents__featured-list">
@@ -95,6 +112,23 @@
                   <li class="app-version-contents__featured-item">
                     <a class="app-version-contents__featured-link" href="{{ item.href }}">
                       <span class="app-version-contents__featured-icon app-version-contents__featured-icon--document" aria-hidden="true"></span>
+                      <span class="app-version-contents__featured-body">
+                        <span class="app-version-contents__featured-title">{{ item.title }}</span>
+                        <span class="app-version-contents__featured-description">{{ item.description }}</span>
+                      </span>
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </section>
+
+            <section class="app-version-contents__featured" aria-labelledby="work-in-progress-heading">
+              <h2 class="govuk-heading-m" id="work-in-progress-heading">Work in progress</h2>
+              <ul class="app-version-contents__featured-list">
+                {% for item in contents.workInProgress %}
+                  <li class="app-version-contents__featured-item">
+                    <a class="app-version-contents__featured-link" href="{{ item.href }}">
+                      <span class="app-version-contents__featured-icon app-version-contents__featured-icon--work-in-progress" aria-hidden="true"></span>
                       <span class="app-version-contents__featured-body">
                         <span class="app-version-contents__featured-title">{{ item.title }}</span>
                         <span class="app-version-contents__featured-description">{{ item.description }}</span>

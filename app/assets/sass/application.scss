@@ -1799,6 +1799,12 @@ $generic-header-link-underline-thickness: 3px;
   margin: 0 0 govuk-spacing(4);
 }
 
+.app-version-contents__split-docs {
+  .app-version-contents__featured + .app-version-contents__featured {
+    margin-top: govuk-spacing(6);
+  }
+}
+
 .app-version-contents__featured-list {
   margin: 0;
   padding: 0;
@@ -1843,6 +1849,16 @@ $generic-header-link-underline-thickness: 3px;
 .app-version-contents__featured-icon--document {
   background-color: govuk-colour("purple");
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.8'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v5h5M9 12h6M9 16h6'/%3E%3C/svg%3E");
+}
+
+.app-version-contents__featured-icon--user-stories {
+  background-color: govuk-colour("purple");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.8'%3E%3Cpath d='M9 5h12M9 12h12M9 19h12'/%3E%3Ccircle cx='4' cy='5' r='1.5' fill='%23ffffff' stroke='none'/%3E%3Ccircle cx='4' cy='12' r='1.5' fill='%23ffffff' stroke='none'/%3E%3Ccircle cx='4' cy='19' r='1.5' fill='%23ffffff' stroke='none'/%3E%3C/svg%3E");
+}
+
+.app-version-contents__featured-icon--work-in-progress {
+  background-color: govuk-colour("purple");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.8'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z'/%3E%3C/svg%3E");
 }
 
 .app-version-contents__featured-body {
@@ -2042,17 +2058,18 @@ $generic-header-link-underline-thickness: 3px;
   display: none !important;
 }
 
-/* WebCAF 2-0 A3.a reorder: icon move controls. Buttons do not inherit GOV.UK body type. */
+/* WebCAF 2-0 A3.a reorder: move controls with visible labels. Buttons do not inherit GOV.UK body type. */
 #reorder-list .app-reorder-action {
   @include govuk-font($size: 19);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   box-sizing: border-box;
   min-width: 24px;
   min-height: 24px;
   margin: 0;
-  padding: 2px;
+  padding: 2px 4px;
   background: none;
   border: 0;
   color: $govuk-link-colour;
@@ -2062,6 +2079,7 @@ $generic-header-link-underline-thickness: 3px;
 
   &:hover {
     color: $govuk-link-hover-colour;
+    text-decoration: underline;
   }
 
   &:focus {
@@ -2075,6 +2093,18 @@ $generic-header-link-underline-thickness: 3px;
   height: 20px;
   fill: none;
   stroke: currentColor;
+  flex-shrink: 0;
+}
+
+#reorder-list .app-reorder-action__label {
+  text-decoration: underline;
+}
+
+/* Recommendation move controls sit under the paragraph, aligned to the right of the row. */
+#reorder-list .app-reorder-recommendation .app-reorder-actions {
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: govuk-spacing(2);
 }
 
 /* Access and control hub: GOV.UK account-style icon action list */
@@ -2165,5 +2195,441 @@ $generic-header-link-underline-thickness: 3px;
     color: CanvasText;
   }
 }
+
+// MoJ modal dialog pattern. Installed @ministryofjustice/frontend does not ship this component.
+// Source: https://design-patterns.service.justice.gov.uk/components/modal-dialog/
+$govuk-dialogue-width: 640px;
+$govuk-modal-dialogue-z-index: 1000;
+
+.govuk-modal-dialogue,
+.govuk-modal-dialogue__backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.govuk-modal-dialogue {
+  z-index: $govuk-modal-dialogue-z-index;
+}
+
+.govuk-modal-dialogue__backdrop {
+  z-index: 0;
+}
+
+.govuk-modal-dialogue {
+  display: none;
+}
+
+.govuk-modal-dialogue--open {
+  display: block;
+}
+
+.govuk-modal-dialogue__wrapper {
+  box-sizing: border-box;
+  display: flex;
+  height: 100%;
+  @include govuk-responsive-padding(7, "top");
+  @include govuk-responsive-padding(7, "bottom");
+  overflow-y: auto;
+  align-items: flex-start;
+  align-items: safe center;
+}
+
+.govuk-modal-dialogue__box {
+  box-sizing: border-box;
+  display: block;
+  position: relative;
+  z-index: 1;
+  width: 90%;
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: $govuk-focus-width solid govuk-colour("black");
+  background: govuk-colour("white");
+
+  &:focus {
+    outline: $govuk-focus-width solid $govuk-focus-colour;
+  }
+
+  &::backdrop {
+    display: none;
+  }
+}
+
+.govuk-modal-dialogue__header {
+  @include govuk-clearfix;
+  @include govuk-responsive-margin(5, "bottom");
+  padding-bottom: $govuk-focus-width;
+  color: govuk-colour("white");
+  background-color: govuk-colour("black");
+  text-align: right;
+}
+
+.govuk-modal-dialogue__content {
+  @include govuk-font($size: 16);
+  @include govuk-responsive-padding(6);
+  padding-top: 0;
+}
+
+.govuk-modal-dialogue__description {
+  @include govuk-responsive-margin(4, "bottom");
+}
+
+.govuk-modal-dialogue__description:last-child,
+.govuk-modal-dialogue__description > :last-child,
+.govuk-modal-dialogue__content > :last-child {
+  margin-bottom: 0;
+}
+
+.govuk-modal-dialogue__backdrop {
+  opacity: .8;
+  background: govuk-colour("black");
+  pointer-events: none;
+  touch-action: none;
+}
+
+.govuk-modal-dialogue__heading:last-child {
+  margin-bottom: 0;
+}
+
+.govuk-modal-dialogue__close {
+  $font-size: 36px;
+  $line-height: 1;
+
+  display: block;
+  width: auto;
+  min-width: 44px;
+  margin: 0;
+  padding: 2px 5px;
+  float: right;
+  color: govuk-colour("white");
+  background-color: govuk-colour("black");
+  box-shadow: none !important;
+  font-size: govuk-px-to-rem($font-size);
+  @include govuk-typography-weight-bold;
+  line-height: $line-height;
+
+  &:hover {
+    color: govuk-colour("black");
+    background-color: govuk-colour("yellow");
+  }
+
+  &:active {
+    top: 0;
+  }
+}
+
+@include govuk-media-query($from: tablet) {
+  .govuk-modal-dialogue__content {
+    padding-top: 0;
+  }
+
+  .govuk-modal-dialogue__box {
+    width: percentage($govuk-dialogue-width / map-get($govuk-breakpoints, desktop));
+  }
+}
+
+@include govuk-media-query($from: desktop) {
+  .govuk-modal-dialogue__box {
+    width: $govuk-dialogue-width;
+  }
+}
+
+/* Design-docs style story board + detail (adapted from BUS backlog / story pages) */
+.app-docs-stories {
+  --docs-ink: #0b0c0c;
+  --docs-muted: #505a5f;
+  --docs-border: #b1b4b6;
+  --docs-canvas: #f3f2f1;
+  --docs-card: #ffffff;
+  --docs-link: #1d70b8;
+  --docs-inc1: #00703c;
+  --docs-inc2: #1d70b8;
+  --docs-inc3: #4c2c92;
+}
+
+.app-docs-stories .docs-board-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: govuk-spacing(4);
+  margin: govuk-spacing(6) 0 govuk-spacing(8);
+  width: 100%;
+  align-items: start;
+}
+
+.app-docs-stories .docs-board-increment {
+  min-width: 0;
+  width: 100%;
+}
+
+.app-docs-stories .docs-board-increment__title {
+  margin-bottom: 0;
+  padding-bottom: govuk-spacing(2);
+  border-bottom: 4px solid var(--docs-muted);
+}
+
+.app-docs-stories .docs-board-increment[data-increment="increment-1"] .docs-board-increment__title {
+  border-bottom-color: var(--docs-inc1);
+}
+
+.app-docs-stories .docs-board-increment[data-increment="increment-2"] .docs-board-increment__title {
+  border-bottom-color: var(--docs-inc2);
+}
+
+.app-docs-stories .docs-board-increment[data-increment="increment-3"] .docs-board-increment__title {
+  border-bottom-color: var(--docs-inc3);
+}
+
+.app-docs-stories .docs-board-increment__count {
+  color: var(--docs-muted);
+  margin: govuk-spacing(2) 0 govuk-spacing(3);
+}
+
+.app-docs-stories .docs-board-increment > .govuk-body {
+  margin-bottom: govuk-spacing(3);
+
+  &:last-of-type {
+    margin-bottom: 0;
+  }
+}
+
+.app-docs-stories .docs-board-increment__stories {
+  display: flex;
+  flex-direction: column;
+  gap: govuk-spacing(3);
+  margin-top: govuk-spacing(5);
+  width: 100%;
+}
+
+.app-docs-stories .docs-card {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: govuk-spacing(4) govuk-spacing(5);
+  background: var(--docs-card);
+  border: 1px solid #dfe1e3;
+  border-bottom: 1px solid #c8cbcf;
+  border-radius: 0;
+  text-decoration: none;
+  color: var(--docs-ink);
+  box-shadow: 0 2px 4px rgba(11, 12, 12, 0.06);
+}
+
+.app-docs-stories .docs-card:hover {
+  border-color: var(--docs-link);
+  box-shadow: 0 3px 6px rgba(11, 12, 12, 0.1);
+
+  .docs-card__heading-text {
+    color: #003078;
+  }
+}
+
+.app-docs-stories .docs-card:focus {
+  @include govuk-focused-text;
+}
+
+.app-docs-stories .docs-card__heading {
+  @include govuk-font($size: 19, $weight: "bold");
+  margin: 0;
+  padding: 0;
+}
+
+.app-docs-stories .docs-card__heading-text {
+  color: var(--docs-link);
+  text-decoration: underline;
+  text-decoration-thickness: max(1px, 0.0625rem);
+  text-underline-offset: 0.1em;
+}
+
+.app-docs-stories .docs-card__description {
+  @include govuk-font($size: 16);
+  margin: govuk-spacing(2) 0 0;
+  line-height: 1.4;
+  color: var(--docs-ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.app-docs-stories .docs-card__meta {
+  display: flex;
+  align-items: center;
+  gap: govuk-spacing(2);
+  margin: govuk-spacing(4) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.app-docs-stories .docs-card__meta-icon {
+  display: flex;
+  flex-shrink: 0;
+  color: govuk-colour("purple");
+}
+
+.app-docs-stories .docs-card__meta-text {
+  @include govuk-font($size: 14);
+  color: var(--docs-muted);
+  line-height: 1.25;
+}
+
+.app-docs-stories .app-doc-snapshot img,
+.app-docs-stories .guide-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  border: 1px solid var(--docs-border);
+}
+
+.app-docs-stories .app-doc-snapshot:fullscreen {
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 20px;
+  background: #ffffff;
+}
+
+.app-docs-stories .app-doc-snapshot:fullscreen img {
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.app-docs-stories .guide-shots {
+  display: grid;
+  gap: govuk-spacing(5);
+}
+
+.app-docs-stories .guide-shots figure {
+  margin: 0;
+}
+
+.app-docs-stories .guide-shots figcaption {
+  margin-top: 5px;
+  color: var(--docs-muted);
+  @include govuk-font($size: 16);
+}
+
+.app-docs-stories .gem-c-related-navigation {
+  margin: 0 0 govuk-spacing(6);
+  border-top: 2px solid govuk-colour("blue");
+}
+
+.app-docs-stories .gem-c-related-navigation__main-heading {
+  @include govuk-font($size: 19, $weight: "bold");
+  margin: govuk-spacing(3) 0 govuk-spacing(2);
+}
+
+.app-docs-stories .gem-c-related-navigation__link-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-docs-stories .gem-c-related-navigation__link {
+  margin: 0;
+  padding: govuk-spacing(2) 0;
+  border-top: 1px solid var(--docs-border);
+}
+
+.app-docs-stories .app-copy-block-wrap {
+  position: relative;
+  margin: 0 0 15px;
+}
+
+.app-docs-stories .app-gherkin-display {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 44px 48px 15px 15px;
+  overflow: visible;
+  border: 1px solid var(--docs-border);
+  background: var(--docs-canvas);
+}
+
+.app-docs-stories .app-gherkin-display .app-gherkin-line {
+  margin-bottom: govuk-spacing(1);
+  overflow-wrap: anywhere;
+}
+
+.app-docs-stories .app-gherkin-display .app-gherkin-line--spacer {
+  margin-bottom: govuk-spacing(2);
+  line-height: 0.25;
+}
+
+.app-docs-stories .app-copy-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.app-docs-stories .app-copy-control--pre {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+}
+
+.app-docs-stories .app-user-story-copy-wrap {
+  position: relative;
+  margin-bottom: 0;
+}
+
+.app-docs-stories #acceptance-criteria {
+  margin-top: govuk-spacing(8);
+}
+
+.app-docs-stories .app-copy-control--summary {
+  position: absolute;
+  top: govuk-spacing(2);
+  right: 0;
+  z-index: 1;
+}
+
+.app-docs-stories .app-user-story-copy-wrap .govuk-summary-list {
+  padding-right: 44px;
+}
+
+.app-docs-stories .app-copy-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--docs-link);
+  cursor: pointer;
+  line-height: 0;
+}
+
+.app-docs-stories .app-copy-icon-button:hover {
+  color: #003078;
+}
+
+.app-docs-stories .app-copy-icon-button:focus {
+  outline: 3px solid #ffdd00;
+  outline-offset: 0;
+  background-color: #ffdd00;
+  color: #0b0c0c;
+  box-shadow: 0 -2px #0b0c0c inset;
+}
+
+.app-docs-stories .app-copy-status {
+  margin: 0;
+  color: #00703c;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.app-docs-stories .app-copy-status[hidden] {
+  display: none !important;
+}
+
 
 

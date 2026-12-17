@@ -4,6 +4,8 @@
   A3.a – Asset management - Add risks and recommendations
 {% endblock %}
 
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
 {% block beforeContent %}
 {% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
   {{ govukPhaseBanner({
@@ -41,10 +43,11 @@
 
 {% block content %}
 <div class="govuk-grid-row">
-<div class="govuk-grid-column-two-thirds">
+<div class="govuk-grid-column-full">
 
 <style>
-  #demo-status[hidden] {
+  #demo-status[hidden],
+  #rec-error-summary-wrap[hidden] {
     display: none !important;
   }
 
@@ -160,11 +163,23 @@
   }
 </style>
 
+<div id="rec-error-summary-wrap" hidden>
+  {{ govukErrorSummary({
+    titleText: "There is a problem",
+    errorList: [],
+    disableAutoFocus: true,
+    attributes: {
+      id: "rec-error-summary"
+    }
+  }) }}
+</div>
+
 <span class="govuk-caption-l">A3.a – Asset management</span>
 <h1 class="govuk-heading-l">Add risks and recommendations</h1>
 
-<p class="govuk-body">Each recommendation must address a risk that you have identified.</p>
-<p class="govuk-body">Each recommendation must be recorded separately. If you make more than one recommendation for the same risk, you must select ‘Add another risk’ and repeat the risk for each one.</p>
+<p class="govuk-body">Add a risk and recommendation for this contributing outcome. You can add more than one recommendation to the same risk by selecting 'Add another recommendation'.</p>
+<p class="govuk-body">You can add another risk by selecting 'Add another risk'.</p>
+<p class="govuk-body">You will be able to change the order of risks and recommendations on the next page.</p>
 {# Descoped: clipboard copy/paste intro hidden until the feature is restored #}
 <p class="govuk-body" hidden>You can copy risk details to the clipboard, then paste them into another risk. You can change the pasted text without changing the original.</p>
 <p class="govuk-body" id="caf-1025-intro" hidden>For each risk, select the IGP statements it addresses.</p>
@@ -178,7 +193,7 @@
 
 <div id="demo-status" class="govuk-inset-text" hidden></div>
 
-<form id="rec-form" action="/webcaf/2-0/review/task/recommendations/reorder-a3-a" method="post">
+<form id="rec-form" action="/webcaf/2-0/review/task/recommendations/reorder-a3-a" method="post" novalidate>
   <input type="hidden" name="a3a-risks" id="a3a-risks" value="">
 
   <div id="recommendation-list"></div>
@@ -196,6 +211,35 @@
 </div>
 </div>
 
+<div class="govuk-modal-dialogue" id="remove-risk-modal" data-inert-container=".govuk-modal-dialogue-inert-container">
+  <div class="govuk-modal-dialogue__wrapper">
+    <dialog class="govuk-modal-dialogue__box" aria-labelledby="remove-risk-modal-title" aria-describedby="remove-risk-modal-description" aria-modal="true" tabindex="-1">
+      <div class="govuk-modal-dialogue__header">
+        <button type="button" class="govuk-button govuk-modal-dialogue__close" aria-label="close" data-element="govuk-modal-dialogue-close">x</button>
+      </div>
+      <div class="govuk-modal-dialogue__content">
+        <h2 class="govuk-modal-dialogue__heading govuk-heading-l" id="remove-risk-modal-title">
+          Are you sure you want to remove this risk?
+        </h2>
+        <div class="govuk-modal-dialogue__description govuk-body" id="remove-risk-modal-description">
+          <p>This will remove the risk and its recommendations.</p>
+        </div>
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Remove risk",
+            type: "button",
+            attributes: {
+              id: "remove-risk-confirm"
+            }
+          }) }}
+          <a class="govuk-link" href="#" data-element="govuk-modal-dialogue-close">Cancel</a>
+        </div>
+      </div>
+    </dialog>
+  </div>
+  <div class="govuk-modal-dialogue__backdrop"></div>
+</div>
+
 <script>
 const CAF_1025 = {{ "true" if cafVersion == "v2" else "false" }} || new URLSearchParams(window.location.search).has("v2");
 if (CAF_1025) {
@@ -205,6 +249,7 @@ if (CAF_1025) {
 
 const STORAGE_KEY = "recs-A1-a";
 const COUNT_KEY = "recs-count-A1-a";
+const SKIP_PREFILL_KEY = "recs-A1-a-skip-prefill";
 const CLIPBOARD_KEY = "webcaf-recommendation-details-clipboard";
 const CLIPBOARD_CONFIRM_MS = 2000;
 // Material Icons (filled): content_copy / content_paste — 24px viewBox, scaled to 19px
@@ -219,6 +264,11 @@ const PASTE_CLIPBOARD_ICON =
 
 const list = document.getElementById("recommendation-list");
 const addRecBtn = document.getElementById("add-rec-btn");
+const RISK_MAX_WORDS = 250;
+const REC_MAX_WORDS = 750;
+const PAGE_TITLE = document.title;
+let fieldErrors = {};
+let errorsVisible = false;
 
 const IGP_STATEMENTS = [
   { value: "achieved-1", label: "Achieved statement 1", text: "All assets relevant to the secure operation of essential function(s) are identified and inventoried (at a suitable level of detail). The inventory is kept up-to-date." },
@@ -256,17 +306,73 @@ function detailsFromItem(item) {
   return blankDetails();
 }
 
-const MOCK_RISKS = [
-  "Legacy and integration assets are not fully inventoried or owned.",
-  "Supplier-managed assets have no named owner in the organisation.",
-  "Unsupported assets remain in use without a recorded exception or replacement date."
+const MOCK_CARDS = [
+  {
+    risk: "The asset inventory for the essential function is incomplete and out of date. Legacy servers, integration middleware and some cloud resources that support citizen-facing services are missing from the record. The organisation cannot rely on the inventory for vulnerability management or incident response. Dependencies on supporting infrastructure, such as power, cooling and network, are only recorded for the main data centres.",
+    details: [
+      "Complete the inventory for every asset that supports the essential function, including legacy, integration and cloud resources. Keep it at a level of detail that supports security processes such as vulnerability management and incident response.",
+      "Record dependencies on supporting infrastructure, such as power, cooling and network, for the assets that run the essential function. Keep those records with the inventory, not only for the main data centres.",
+      "Reconcile the inventory with the configuration database and cloud accounts at least every 3 months. Correct gaps before the next review and keep evidence of each reconciliation.",
+      "Include newly added and recently decommissioned assets in the same inventory, so records stay current through creation, change and disposal."
+    ],
+    igps: ["not-achieved-1", "not-achieved-2", "not-achieved-5", "achieved-1", "achieved-2"]
+  },
+  {
+    risk: "Asset ownership and prioritisation are unclear. Several supplier-managed and shared platforms have no named owner in the organisation. When a system fails or needs a security change, nobody is accountable for the decision. Knowledge of how to recover some essential services is held by one or two people, with no deputy or succession plan.",
+    details: [
+      "Assign a named owner in the organisation for every asset that supports the essential function, including supplier-managed and physical assets.",
+      "Record that ownership in the inventory, with a deputy, so knowledge of management, operation and recovery is not held by one or two people.",
+      "Prioritise assets by their importance to the essential function. Use that ranking for patching, access control, monitoring and recovery.",
+      "Review ownership at least every 12 months, and whenever a supplier, team or essential service changes. Report overdue reviews to the accountable owner."
+    ],
+    igps: ["not-achieved-4", "achieved-3", "achieved-4"]
+  },
+  {
+    risk: "Unsupported and end-of-life assets remain in use without a recorded exception, compensating control or replacement date. Some information assets, including personal data, are also kept for long periods with no clear business need or retention policy.",
+    details: [
+      "Record each unsupported asset with an exception, a compensating control and a replacement date, or remove it from the essential function. Manage those assets with cyber security in mind until they are replaced or disposed of.",
+      "Set retention rules for information assets, including personal data and other important data. Dispose of data that is no longer needed, and record that disposal."
+    ],
+    igps: ["not-achieved-3", "achieved-5"]
+  }
 ];
 
-const MOCK_DETAILS = [
-  "Complete the inventory for legacy and integration assets and assign an accountable owner, with a review at least every 12 months.",
-  "Name an owner in the organisation for each supplier-managed asset and record that ownership in the inventory.",
-  "Record unsupported assets with an exception and replacement date, or remove them from the essential function."
-];
+function mockRecommendations() {
+  return MOCK_CARDS.map(function (card) {
+    return {
+      risk: card.risk,
+      details: card.details.slice(),
+      igps: CAF_1025 ? (card.igps || []).slice() : []
+    };
+  });
+}
+
+const DEMO_EXTRA_DETAILS = {
+  0: [
+    "Give each inventory record an owner and a last-reviewed date, so missing or out-of-date assets are found before they affect vulnerability management or incident response.",
+    "Record cloud resources in the same inventory as other assets, including the account and service that support the essential function."
+  ],
+  2: [
+    "Keep a dated plan for replacing unsupported assets, and review that plan when support ends or a compensating control changes."
+  ]
+};
+
+function unusedMockDetails(recIndex, existingDetails, count) {
+  const used = {};
+  (existingDetails || []).forEach(function (detail) {
+    used[String(detail || "").trim()] = true;
+  });
+  const pool = (MOCK_CARDS[recIndex] ? MOCK_CARDS[recIndex].details : []).concat(DEMO_EXTRA_DETAILS[recIndex] || []);
+  const next = [];
+  pool.forEach(function (text) {
+    if (next.length >= count) return;
+    if (!used[text]) {
+      next.push(text);
+      used[text] = true;
+    }
+  });
+  return next;
+}
 
 function escapeHtml(value) {
   return String(value)
@@ -340,8 +446,6 @@ function normalise(saved) {
   });
 }
 
-let recommendations = normalise(JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "[]"));
-
 function hasAnyDetailText(details) {
   return (details || []).some(function (detail) {
     return String(detail || "").trim();
@@ -354,9 +458,37 @@ function isEntirelyEmpty(items) {
   });
 }
 
-if (isEntirelyEmpty(recommendations)) {
-  recommendations = [blankRecommendation()];
+function readSavedRecommendations() {
+  const raw = sessionStorage.getItem(STORAGE_KEY);
+  if (raw === null || raw === "") return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch (err) {
+    return null;
+  }
 }
+
+function loadRecommendations() {
+  const skipPrefill = sessionStorage.getItem(SKIP_PREFILL_KEY) === "1";
+  if (skipPrefill) {
+    sessionStorage.removeItem(SKIP_PREFILL_KEY);
+  }
+
+  const saved = readSavedRecommendations();
+  if (saved) {
+    const normalised = normalise(saved);
+    return isEntirelyEmpty(normalised) ? [blankRecommendation()] : normalised;
+  }
+
+  if (skipPrefill) {
+    return [blankRecommendation()];
+  }
+
+  return mockRecommendations();
+}
+
+let recommendations = loadRecommendations();
 
 function readForm() {
   const next = [];
@@ -379,19 +511,168 @@ function readForm() {
   if (next.length) recommendations = next;
 }
 
+function autoResizeTextarea(textarea) {
+  if (!textarea) return;
+  textarea.style.overflowY = "hidden";
+  textarea.style.height = "auto";
+  const minHeight = textarea.offsetHeight;
+  const borderHeight = textarea.offsetHeight - textarea.clientHeight;
+  textarea.style.height = Math.max(minHeight, textarea.scrollHeight + borderHeight) + "px";
+}
+
+function autoResizeAllTextareas() {
+  list.querySelectorAll(".risk-text, .rec-text").forEach(autoResizeTextarea);
+}
+
+function wordCount(value) {
+  const tokens = String(value || "").match(/\S+/g);
+  return tokens ? tokens.length : 0;
+}
+
+function riskFieldError(recIndex, value) {
+  const recNumber = recIndex + 1;
+  if (!String(value || "").trim()) {
+    return "Enter the risk for risk " + recNumber;
+  }
+  if (wordCount(value) > RISK_MAX_WORDS) {
+    return "Risk for risk " + recNumber + " must be " + RISK_MAX_WORDS + " words or fewer";
+  }
+  return "";
+}
+
+function recommendationFieldError(recIndex, detailIndex, value) {
+  const recNumber = recIndex + 1;
+  const detailNumber = detailIndex + 1;
+  if (!String(value || "").trim()) {
+    return "Enter recommendation " + detailNumber + " for risk " + recNumber;
+  }
+  if (wordCount(value) > REC_MAX_WORDS) {
+    return "Recommendation " + detailNumber + " for risk " + recNumber + " must be " + REC_MAX_WORDS + " words or fewer";
+  }
+  return "";
+}
+
+function collectFieldErrors(items) {
+  const errors = [];
+  const errorMap = {};
+  items.forEach(function (rec, recIndex) {
+    const riskId = "risk-" + recIndex;
+    const riskMessage = riskFieldError(recIndex, rec.risk);
+    if (riskMessage) {
+      errorMap[riskId] = riskMessage;
+      errors.push({ id: riskId, text: riskMessage });
+    }
+    const details = Array.isArray(rec.details) && rec.details.length ? rec.details : blankDetails();
+    details.forEach(function (detail, detailIndex) {
+      const detailId = "rec-" + recIndex + "-" + detailIndex;
+      const detailMessage = recommendationFieldError(recIndex, detailIndex, detail);
+      if (detailMessage) {
+        errorMap[detailId] = detailMessage;
+        errors.push({ id: detailId, text: detailMessage });
+      }
+    });
+  });
+  return { errors: errors, errorMap: errorMap };
+}
+
+function pruneFieldErrors() {
+  const next = {};
+  Object.keys(fieldErrors).forEach(function (id) {
+    if (document.getElementById(id)) {
+      next[id] = fieldErrors[id];
+    }
+  });
+  fieldErrors = next;
+}
+
+function currentErrorList() {
+  const errors = [];
+  list.querySelectorAll(".risk-text, .rec-text").forEach(function (textarea) {
+    if (fieldErrors[textarea.id]) {
+      errors.push({ id: textarea.id, text: fieldErrors[textarea.id] });
+    }
+  });
+  return errors;
+}
+
+function setPageTitleForErrors(hasErrors) {
+  if (hasErrors) {
+    document.title = PAGE_TITLE.indexOf("Error: ") === 0 ? PAGE_TITLE : "Error: " + PAGE_TITLE;
+  } else {
+    document.title = PAGE_TITLE.indexOf("Error: ") === 0 ? PAGE_TITLE.replace(/^Error: /, "") : PAGE_TITLE;
+  }
+}
+
+function hideErrorSummary() {
+  const wrap = document.getElementById("rec-error-summary-wrap");
+  if (wrap) wrap.hidden = true;
+  errorsVisible = false;
+  setPageTitleForErrors(false);
+}
+
+function showErrorSummary(errors, moveFocus) {
+  const wrap = document.getElementById("rec-error-summary-wrap");
+  const summary = document.getElementById("rec-error-summary");
+  if (!wrap || !summary || !errors.length) {
+    hideErrorSummary();
+    return;
+  }
+
+  let listEl = summary.querySelector(".govuk-error-summary__list");
+  if (!listEl) {
+    const body = summary.querySelector(".govuk-error-summary__body");
+    listEl = document.createElement("ul");
+    listEl.className = "govuk-list govuk-error-summary__list";
+    if (body) body.appendChild(listEl);
+  }
+
+  listEl.innerHTML = errors.map(function (error) {
+    return '<li><a href="#' + error.id + '">' + escapeHtml(error.text) + "</a></li>";
+  }).join("");
+
+  wrap.hidden = false;
+  errorsVisible = true;
+  setPageTitleForErrors(true);
+
+  if (moveFocus) {
+    summary.setAttribute("tabindex", "-1");
+    summary.focus();
+    wrap.scrollIntoView();
+  }
+}
+
+function refreshVisibleErrors(moveFocus) {
+  pruneFieldErrors();
+  const errors = currentErrorList();
+  if (!errors.length) {
+    hideErrorSummary();
+    return;
+  }
+  showErrorSummary(errors, moveFocus);
+}
+
 function characterCountField(options) {
   const infoId = options.id + "-info";
-  const describedBy = options.hintId ? options.hintId + " " + infoId : infoId;
+  const errorId = options.id + "-error";
+  const errorMessage = options.errorMessage || "";
+  let describedBy = options.hintId ? options.hintId + " " + infoId : infoId;
+  if (errorMessage) {
+    describedBy = (options.hintId ? options.hintId + " " : "") + errorId + " " + infoId;
+  }
   const hint = options.hintId
     ? '<div id="' + options.hintId + '" class="govuk-hint">' + options.hint + "</div>"
     : "";
   const placeholder = options.placeholder
     ? ' placeholder="' + escapeHtml(options.placeholder) + '"'
     : "";
+  const errorHtml = errorMessage
+    ? '<p id="' + errorId + '" class="govuk-error-message"><span class="govuk-visually-hidden">Error:</span> ' + escapeHtml(errorMessage) + "</p>"
+    : "";
   return '' +
-    '<div class="govuk-form-group govuk-character-count govuk-!-margin-bottom-0" data-module="govuk-character-count" data-maxwords="' + options.maxWords + '">' +
+    '<div class="govuk-form-group govuk-character-count govuk-!-margin-bottom-0' + (errorMessage ? " govuk-form-group--error" : "") + '" data-module="govuk-character-count" data-maxwords="' + options.maxWords + '">' +
       hint +
-      '<textarea class="govuk-textarea govuk-js-character-count ' + options.textareaClass + '" id="' + options.id + '" name="' + options.name + '" rows="' + options.rows + '" aria-describedby="' + describedBy + '"' + placeholder + '>' + escapeHtml(options.value) + "</textarea>" +
+      errorHtml +
+      '<textarea class="govuk-textarea govuk-js-character-count ' + options.textareaClass + (errorMessage ? " govuk-textarea--error" : "") + '" id="' + options.id + '" name="' + options.name + '" rows="' + options.rows + '" aria-describedby="' + describedBy + '"' + placeholder + '>' + escapeHtml(options.value) + "</textarea>" +
       '<div id="' + infoId + '" class="govuk-hint govuk-character-count__message">You can enter up to ' + options.limitText + "</div>" +
     "</div>";
 }
@@ -493,7 +774,8 @@ function detailRowsHtml(rec, recIndex) {
             textareaClass: "rec-text",
             placeholder: "Enter the recommendation",
             hintId: detailId + "-hint",
-            hint: "If appropriate, you should use language from the relevant IGP(s)."
+            hint: "If appropriate, you should use language from the relevant IGP(s).",
+            errorMessage: fieldErrors[detailId] || ""
           }) +
           '<p class="govuk-visually-hidden" aria-live="polite" id="' + statusId + '"></p>' +
         "</dd>" +
@@ -538,7 +820,8 @@ function render(focusSelector) {
                   maxWords: 250,
                   limitText: "250 words",
                   textareaClass: "risk-text",
-                  placeholder: "Enter the risk"
+                  placeholder: "Enter the risk",
+                  errorMessage: fieldErrors[riskId] || ""
                 }) +
               "</dd>" +
             "</div>" +
@@ -558,6 +841,11 @@ function render(focusSelector) {
   }
 
   placeClipboardActions();
+  autoResizeAllTextareas();
+
+  if (errorsVisible) {
+    refreshVisibleErrors(false);
+  }
 
   if (focusSelector) {
     const focusTarget = list.querySelector(focusSelector);
@@ -644,6 +932,14 @@ function countFilled(items) {
   }).length;
 }
 
+list.addEventListener("input", function (event) {
+  if (event.target.classList.contains("risk-text") || event.target.classList.contains("rec-text")) {
+    autoResizeTextarea(event.target);
+  }
+});
+
+window.addEventListener("resize", autoResizeAllTextareas);
+
 list.addEventListener("click", function (event) {
   const button = event.target.closest("[data-action]");
   if (!button) return;
@@ -700,10 +996,9 @@ list.addEventListener("click", function (event) {
 
   if (button.dataset.action === "remove-rec") {
     if (recommendations.length > 1) {
-      recommendations.splice(recIndex, 1);
-      const nextIndex = Math.min(recIndex, recommendations.length - 1);
-      focusSelector = "#risk-" + nextIndex;
+      openRemoveRiskDialog(recIndex, button);
     }
+    return;
   }
 
   if (button.dataset.action === "add-detail") {
@@ -732,8 +1027,18 @@ addRecBtn.addEventListener("click", function () {
   render("#risk-" + (recommendations.length - 1));
 });
 
-document.getElementById("rec-form").addEventListener("submit", function () {
+document.getElementById("rec-form").addEventListener("submit", function (event) {
   readForm();
+  const result = collectFieldErrors(recommendations);
+  if (result.errors.length) {
+    event.preventDefault();
+    fieldErrors = result.errorMap;
+    render();
+    showErrorSummary(result.errors, true);
+    return;
+  }
+  fieldErrors = {};
+  hideErrorSummary();
   const saved = persistable(recommendations);
   sessionStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
   sessionStorage.setItem(COUNT_KEY, String(countFilled(saved)));
@@ -742,6 +1047,247 @@ document.getElementById("rec-form").addEventListener("submit", function () {
 
 render();
 
+const removeRiskModalRoot = document.getElementById("remove-risk-modal");
+let pendingRemoveRiskIndex = null;
+let removeRiskDialog = null;
+
+function ensureModalPageWrap(modalRoot) {
+  if (!modalRoot) return;
+  if (modalRoot.parentNode !== document.body) {
+    document.body.appendChild(modalRoot);
+  }
+  if (document.querySelector(".govuk-modal-dialogue-inert-container")) return;
+
+  const container = document.createElement("div");
+  container.className = "govuk-modal-dialogue-inert-container";
+  const moving = [];
+  Array.prototype.forEach.call(document.body.childNodes, function (node) {
+    if (node === modalRoot) return;
+    if (node.nodeType === 1 && node.tagName === "SCRIPT") return;
+    moving.push(node);
+  });
+  moving.forEach(function (node) {
+    container.appendChild(node);
+  });
+  document.body.insertBefore(container, modalRoot);
+}
+
+function ModalDialog($module) {
+  this.$module = $module;
+  this.$dialogBox = $module.querySelector("dialog");
+  this.$container = document.documentElement;
+  this.focussable = [
+    "button",
+    "[href]",
+    "input",
+    "select",
+    "textarea"
+  ];
+  this.open = this.handleOpen.bind(this);
+  this.close = this.handleClose.bind(this);
+  this.focus = this.handleFocus.bind(this);
+  this.focusTrap = this.handleFocusTrap.bind(this);
+  this.boundKeyDown = this.handleKeyDown.bind(this);
+  this.$closeButtons = this.$dialogBox.querySelectorAll('[data-element="govuk-modal-dialogue-close"]');
+  this.$focussable = this.$dialogBox.querySelectorAll(this.focussable.toString());
+  this.$focusableLast = this.$focussable[this.$focussable.length - 1];
+  this.$inertContainer = document.querySelector(this.$module.dataset.inertContainer || ".govuk-modal-dialogue-inert-container");
+}
+
+ModalDialog.prototype.init = function (options) {
+  if (!this.$module) {
+    return;
+  }
+
+  this.options = options || {};
+  this.$focusElement = this.options.focusElement || this.$dialogBox;
+
+  if (!this.dialogSupported()) {
+    if (typeof this.options.onDialogNotSupported === "function") {
+      this.options.onDialogNotSupported.call();
+    }
+    return;
+  }
+
+  if (this.$dialogBox.hasAttribute("open")) {
+    this.open();
+  }
+
+  this.initEvents();
+  return this;
+};
+
+ModalDialog.prototype.dialogSupported = function () {
+  if (typeof HTMLDialogElement === "function") {
+    return true;
+  }
+  try {
+    window.dialogPolyfill.registerDialog(this.$dialogBox);
+    return true;
+  } catch (error) {
+    return false;
+  }
+};
+
+ModalDialog.prototype.initEvents = function () {
+  const dialog = this;
+  if (this.options.triggerElement) {
+    this.options.triggerElement.addEventListener("click", this.open);
+  }
+  Array.prototype.forEach.call(this.$closeButtons, function (element) {
+    element.addEventListener("click", dialog.close);
+  });
+};
+
+ModalDialog.prototype.handleOpen = function (event) {
+  if (event) {
+    event.preventDefault();
+  }
+
+  this.$lastActiveElement = document.activeElement;
+  this.$container.classList.add("govuk-!-scroll-disabled");
+  this.$module.classList.add("govuk-modal-dialogue--open");
+  this.$inertContainer.inert = true;
+  this.$inertContainer.setAttribute("aria-hidden", "true");
+  document.addEventListener("keydown", this.boundKeyDown, true);
+
+  if (typeof this.options.onOpen === "function") {
+    this.options.onOpen.call(this);
+  }
+
+  if (this.$dialogBox.hasAttribute("open")) {
+    return;
+  }
+
+  this.$dialogBox.setAttribute("open", "");
+  this.focus();
+};
+
+ModalDialog.prototype.handleClose = function (event) {
+  if (event) {
+    event.preventDefault();
+  }
+
+  if (!this.$dialogBox.hasAttribute("open")) {
+    return;
+  }
+
+  this.$dialogBox.removeAttribute("open");
+  this.$module.classList.remove("govuk-modal-dialogue--open");
+  this.$container.classList.remove("govuk-!-scroll-disabled");
+  this.$inertContainer.inert = false;
+  this.$inertContainer.setAttribute("aria-hidden", "false");
+
+  if (this.$lastActiveElement && typeof this.$lastActiveElement.focus === "function") {
+    this.$lastActiveElement.focus();
+  }
+
+  if (typeof this.options.onClose === "function") {
+    this.options.onClose.call(this);
+  }
+
+  document.removeEventListener("keydown", this.boundKeyDown, true);
+};
+
+ModalDialog.prototype.isOpen = function () {
+  return this.$dialogBox.hasAttribute("open");
+};
+
+ModalDialog.prototype.handleFocus = function () {
+  this.$dialogBox.scrollIntoView();
+  this.$focusElement.focus({ preventScroll: true });
+};
+
+ModalDialog.prototype.handleFocusTrap = function (event) {
+  let $focusElement;
+  let hasFocusEscaped = document.activeElement !== this.$dialogBox;
+
+  if (hasFocusEscaped) {
+    Array.prototype.forEach.call(this.$focussable, function (element) {
+      if (hasFocusEscaped && document.activeElement === element) {
+        hasFocusEscaped = false;
+      }
+    });
+    $focusElement = hasFocusEscaped ? this.$dialogBox : undefined;
+  }
+
+  if (!$focusElement) {
+    if ((document.activeElement === this.$focusableLast && !event.shiftKey) || !this.$focussable.length) {
+      $focusElement = this.$dialogBox;
+    } else if (document.activeElement === this.$dialogBox && event.shiftKey) {
+      $focusElement = this.$focusableLast;
+    }
+  }
+
+  if ($focusElement) {
+    event.preventDefault();
+    $focusElement.focus({ preventScroll: true });
+  }
+};
+
+ModalDialog.prototype.handleKeyDown = function (event) {
+  const KEY_TAB = 9;
+  const KEY_ESCAPE = 27;
+
+  switch (event.keyCode) {
+    case KEY_TAB:
+      this.focusTrap(event);
+      break;
+    case KEY_ESCAPE:
+      this.close();
+      break;
+  }
+};
+
+function openRemoveRiskDialog(recIndex, trigger) {
+  pendingRemoveRiskIndex = recIndex;
+  if (!removeRiskDialog) return;
+  removeRiskDialog.open();
+  removeRiskDialog.$lastActiveElement = trigger;
+}
+
+function confirmRemoveRisk(event) {
+  if (event) event.preventDefault();
+  const recIndex = pendingRemoveRiskIndex;
+  pendingRemoveRiskIndex = null;
+  readForm();
+
+  if (recommendations.length > 1 && recIndex !== null && recIndex >= 0 && recIndex < recommendations.length) {
+    recommendations.splice(recIndex, 1);
+    const nextIndex = Math.min(recIndex, recommendations.length - 1);
+    const focusSelector = "#risk-" + nextIndex;
+    render(focusSelector);
+    const focusTarget = list.querySelector(focusSelector);
+    if (removeRiskDialog && focusTarget) {
+      removeRiskDialog.$lastActiveElement = focusTarget;
+    }
+  }
+
+  if (removeRiskDialog) {
+    removeRiskDialog.close();
+  }
+}
+
+function initRemoveRiskDialog() {
+  ensureModalPageWrap(removeRiskModalRoot);
+  if (!removeRiskModalRoot || removeRiskDialog) return;
+  removeRiskDialog = new ModalDialog(removeRiskModalRoot).init({
+    onClose: function () {
+      pendingRemoveRiskIndex = null;
+    }
+  });
+  const confirmRemoveRiskButton = document.getElementById("remove-risk-confirm");
+  if (confirmRemoveRiskButton) {
+    confirmRemoveRiskButton.addEventListener("click", confirmRemoveRisk);
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initRemoveRiskDialog);
+} else {
+  initRemoveRiskDialog();
+}
+
 const DEMO_STEP_MS = 1600;
 let demoTimer = null;
 
@@ -749,13 +1295,6 @@ function showDemoStatus(text) {
   const status = document.getElementById("demo-status");
   status.hidden = false;
   status.textContent = text;
-}
-
-function fieldCount(selector) {
-  const field = document.querySelector(selector);
-  if (!field) return "";
-  const status = field.parentElement.querySelector(".govuk-character-count__status");
-  return status ? status.textContent.trim() : "";
 }
 
 function scrollDemoCard(selector) {
@@ -783,74 +1322,101 @@ function clickDemoControl(selector) {
   control.click();
 }
 
+function tickMockIgps(recIndex) {
+  if (!CAF_1025) return;
+  const card = MOCK_CARDS[recIndex];
+  if (!card) return;
+  (card.igps || []).forEach(function (value) {
+    const input = document.getElementById("igp-" + recIndex + "-" + value);
+    if (input) input.checked = true;
+  });
+}
+
+function fillDemoRisk(recIndex, details) {
+  const card = MOCK_CARDS[recIndex];
+  if (!card) return;
+  setDemoField("#risk-" + recIndex, card.risk);
+  (details || []).forEach(function (detail, detailIndex) {
+    setDemoField("#rec-" + recIndex + "-" + detailIndex, detail);
+  });
+  tickMockIgps(recIndex);
+}
+
+function currentDetailCount(recIndex) {
+  const card = document.querySelector('.recommendation-item[data-rec-index="' + recIndex + '"]');
+  return card ? card.querySelectorAll(".rec-text").length : 0;
+}
+
+function addDemoRecommendations(recIndex, texts) {
+  texts.forEach(function (text) {
+    clickDemoControl('[data-rec="' + recIndex + '"][data-action="add-detail"]');
+    const detailIndex = currentDetailCount(recIndex) - 1;
+    setDemoField("#rec-" + recIndex + "-" + detailIndex, text);
+  });
+}
+
+function ensureDemoDetails(recIndex, count) {
+  let guard = 0;
+  while (currentDetailCount(recIndex) < count && guard < count + 2) {
+    clickDemoControl('[data-rec="' + recIndex + '"][data-action="add-detail"]');
+    guard += 1;
+  }
+}
+
+function prepareDemoRisk1() {
+  readForm();
+  const current = recommendations[0] || blankRecommendation();
+  const risk1 = {
+    risk: current.risk || "",
+    details: Array.isArray(current.details) && current.details.length ? current.details.slice() : blankDetails(),
+    igps: Array.isArray(current.igps) ? current.igps.slice() : []
+  };
+
+  if (!String(risk1.risk || "").trim() && !hasAnyDetailText(risk1.details)) {
+    risk1.risk = MOCK_CARDS[0].risk;
+    risk1.details = [MOCK_CARDS[0].details[0]];
+    risk1.igps = CAF_1025 ? (MOCK_CARDS[0].igps || []).slice() : [];
+  }
+
+  recommendations = [risk1];
+  render();
+  tickMockIgps(0);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function playDemo() {
   if (demoTimer) {
     clearTimeout(demoTimer);
     demoTimer = null;
   }
 
-  recommendations = [blankRecommendation()];
-  render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  prepareDemoRisk1();
 
   const steps = [
     function () {
-      setDemoField("#risk-0", MOCK_RISKS[0]);
-      setDemoField("#rec-0-0", MOCK_DETAILS[0]);
-      showDemoStatus("Risk 1 is a summary card with Risk and Recommendation. Character count: " + fieldCount("#risk-0") + ". Recommendation: " + fieldCount("#rec-0-0") + ".");
+      readForm();
+      const extra = unusedMockDetails(0, recommendations[0] && recommendations[0].details, 2);
+      showDemoStatus("Add another recommendation adds another recommendation field under the same risk.");
+      addDemoRecommendations(0, extra);
+      tickMockIgps(0);
+      scrollDemoCard("#rec-0-" + (currentDetailCount(0) - 1));
     },
     function () {
-      showDemoStatus("Add another recommendation adds a second recommendation field under the same risk.");
-      clickDemoControl('[data-rec="0"][data-action="add-detail"]');
-      setDemoField("#rec-0-1", "Include integration middleware in the same inventory and ownership model.");
-      scrollDemoCard("#rec-0-1");
-    },
-    function () {
-      showDemoStatus("Add another risk adds a second risk card. Repeat the risk if both address the same risk.");
+      showDemoStatus("Add another risk adds Risk 2, with 3 recommendations.");
       clickDemoControl("#add-rec-btn");
-      setDemoField("#risk-1", MOCK_RISKS[0]);
-      setDemoField("#rec-1-0", MOCK_DETAILS[1]);
+      ensureDemoDetails(1, 3);
+      fillDemoRisk(1, MOCK_CARDS[1].details.slice(0, 3));
       scrollDemoCard("#risk-1");
     },
     function () {
-      showDemoStatus("Copy stores a recommendation. The control briefly shows Copied.");
-      clickDemoControl('[data-rec="0"][data-detail="0"][data-action="copy-clipboard"]');
-    },
-    function () {
-      showDemoStatus("Add another risk for a different risk.");
+      showDemoStatus("Add another risk adds Risk 3, with 3 recommendations.");
       clickDemoControl("#add-rec-btn");
-      setDemoField("#risk-2", MOCK_RISKS[1]);
+      ensureDemoDetails(2, 3);
+      fillDemoRisk(2, MOCK_CARDS[2].details.concat(DEMO_EXTRA_DETAILS[2]));
       scrollDemoCard("#risk-2");
     },
     function () {
-      showDemoStatus("Paste puts the stored recommendation into another field.");
-      clickDemoControl('[data-rec="2"][data-detail="0"][data-action="paste-clipboard"]');
-      scrollDemoCard("#rec-2-0");
-    },
-    function () {
-      showDemoStatus("Remove, on the right of the risk card, removes that risk.");
-      clickDemoControl('[data-rec="2"][data-action="remove-rec"]');
-    },
-    function () {
-      const rec = document.querySelector("#rec-0-0");
-      rec.value = new Array(751).fill("word").join(" ");
-      rec.dispatchEvent(new Event("input", { bubbles: true }));
-      rec.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true }));
-      const status = rec.parentElement.querySelector(".govuk-character-count__status");
-      if (status) status.scrollIntoView({ block: "center", behavior: "smooth" });
-      showDemoStatus("The recommendation character count says: " + fieldCount("#rec-0-0") + ".");
-    },
-    function () {
-      setDemoField("#rec-0-0", MOCK_DETAILS[0]);
-      showDemoStatus("The recommendation is back within 750 words. Character count: " + fieldCount("#rec-0-0") + ".");
-    },
-    function () {
-      showDemoStatus("Paste with an empty buffer announces that there is nothing to paste.");
-      sessionStorage.setItem(CLIPBOARD_KEY, "");
-      clickDemoControl('[data-rec="0"][data-detail="0"][data-action="paste-clipboard"]');
-    },
-    function () {
-      showDemoStatus("Demo finished. Each risk card has one Risk and one or more Recommendations. Copy and Paste sit on the word-count status row for each recommendation field.");
+      showDemoStatus("Demo finished. The filled risk cards stay on the page.");
       scrollDemoCard("#risk-0");
     }
   ];
@@ -874,6 +1440,17 @@ function playDemo() {
   runNext();
 }
 
+function bindClearDataEmpty() {
+  const clearData = document.querySelector('a[href="/manage-prototype/clear-data"]');
+  if (!clearData || clearData.dataset.a3aClearBound) return;
+  clearData.dataset.a3aClearBound = "true";
+  clearData.addEventListener("click", function () {
+    sessionStorage.removeItem(STORAGE_KEY);
+    sessionStorage.removeItem(COUNT_KEY);
+    sessionStorage.setItem(SKIP_PREFILL_KEY, "1");
+  });
+}
+
 function addDemoLink() {
   const footerList = document.querySelector(".govuk-footer__inline-list");
   if (!footerList || document.getElementById("play-caf1321-demo")) return;
@@ -890,12 +1467,17 @@ function addDemoLink() {
     event.preventDefault();
     playDemo();
   });
+  bindClearDataEmpty();
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", addDemoLink);
+  document.addEventListener("DOMContentLoaded", function () {
+    addDemoLink();
+    bindClearDataEmpty();
+  });
 } else {
   addDemoLink();
+  bindClearDataEmpty();
 }
 </script>
 

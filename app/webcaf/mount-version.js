@@ -8,6 +8,11 @@ const {
   documentationBase,
   DOCUMENTATION_SLUGS
 } = require('./versions')
+const {
+  INCREMENTS,
+  getStoryBySlug,
+  getStorySlugs
+} = require('./recommendations-user-stories')
 
 function emailAddressError (email) {
   const value = typeof email === 'string' ? email.trim() : ''
@@ -410,16 +415,49 @@ function mountDocumentationRoutes (router, version) {
   const base = versionBase(version)
   const docBase = documentationBase(version)
   const startBase = startJourneyBase(version)
+  const docLocals = {
+    version,
+    webcafVersionBase: base,
+    webcafStartBase: startBase,
+    documentationBaseHref: docBase,
+    webcafVersionContentsHref: `${base}/`
+  }
+  const storiesBoardSlug = 'recommendations-user-stories'
+  const storiesBoardHref = `${docBase}/${storiesBoardSlug}`
+
+  const renderStoriesBoard = (req, res) => {
+    res.render(`documentation/${storiesBoardSlug}/index`, {
+      ...docLocals,
+      increments: INCREMENTS,
+      storiesBoardHref
+    })
+  }
+  router.get(storiesBoardHref, renderStoriesBoard)
+  router.get(`${storiesBoardHref}/`, renderStoriesBoard)
+
+  for (const storySlug of getStorySlugs()) {
+    const renderStory = (req, res) => {
+      const story = getStoryBySlug(storySlug)
+      if (!story) {
+        res.status(404).send('Story not found')
+        return
+      }
+      res.render(`documentation/${storiesBoardSlug}/story`, {
+        ...docLocals,
+        story,
+        storiesBoardHref
+      })
+    }
+    router.get(`${storiesBoardHref}/${storySlug}`, renderStory)
+    router.get(`${storiesBoardHref}/${storySlug}/`, renderStory)
+  }
 
   for (const slug of DOCUMENTATION_SLUGS) {
+    if (slug === storiesBoardSlug) {
+      continue
+    }
     const renderDoc = (req, res) => {
-      res.render(`documentation/${slug}/index`, {
-        version,
-        webcafVersionBase: base,
-        webcafStartBase: startBase,
-        documentationBaseHref: docBase,
-        webcafVersionContentsHref: `${base}/`
-      })
+      res.render(`documentation/${slug}/index`, docLocals)
     }
     router.get(`${docBase}/${slug}`, renderDoc)
     router.get(`${docBase}/${slug}/`, renderDoc)

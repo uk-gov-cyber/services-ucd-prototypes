@@ -1,0 +1,195 @@
+{% extends "layouts/main.html" %}
+{% include "documentation/_version-locals.njk" %}
+
+{% set pageName = story.id %}
+{% set storiesBoardHref = storiesBoardHref | default(documentationBaseHref + '/recommendations-user-stories') %}
+{% set gherkinId = story.slug + '-gherkin' %}
+{% set userStoryCopyId = story.slug + '-user-story' %}
+{% set hasScreenshots = story.screenshots and story.screenshots.length %}
+{% set hasDocumentation = story.documentation and story.documentation.length %}
+
+{% block pageTitle %}
+  {{ story.id }} – Risks and recommendations user stories - GOV.UK Prototype Kit
+{% endblock %}
+
+{% block content %}
+  <div class="app-docs-stories">
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-full">
+        {{ govukBackLink({
+          text: "Back to user stories",
+          href: storiesBoardHref
+        }) }}
+
+        <span class="govuk-caption-xl">{{ story.increment.shortTitle }} · {{ story.title }}</span>
+        <h1 class="govuk-heading-xl">{{ story.id }}</h1>
+        <p class="govuk-body-l">{{ story.valueLine }}</p>
+
+        <nav class="gem-c-contents-list govuk-!-margin-bottom-6" aria-label="Contents">
+          <h2 class="gem-c-contents-list__title">Contents</h2>
+          <ol class="gem-c-contents-list__list">
+            <li class="gem-c-contents-list__list-item gem-c-contents-list__list-item--numbered">
+              <a class="gem-c-contents-list__link govuk-link govuk-link--no-underline" href="#user-story">User story</a>
+            </li>
+            <li class="gem-c-contents-list__list-item gem-c-contents-list__list-item--numbered">
+              <a class="gem-c-contents-list__link govuk-link govuk-link--no-underline" href="#acceptance-criteria">Acceptance criteria</a>
+            </li>
+            <li class="gem-c-contents-list__list-item gem-c-contents-list__list-item--numbered">
+              <a class="gem-c-contents-list__link govuk-link govuk-link--no-underline" href="#prototype">Prototype</a>
+            </li>
+            <li class="gem-c-contents-list__list-item gem-c-contents-list__list-item--numbered">
+              <a class="gem-c-contents-list__link govuk-link govuk-link--no-underline" href="#screenshots">Screenshots</a>
+            </li>
+            {% if hasDocumentation %}
+              <li class="gem-c-contents-list__list-item gem-c-contents-list__list-item--numbered">
+                <a class="gem-c-contents-list__link govuk-link govuk-link--no-underline" href="#documentation">Documentation</a>
+              </li>
+            {% endif %}
+          </ol>
+        </nav>
+
+        <article id="story">
+          <h2 class="govuk-heading-l" id="user-story">User story</h2>
+          <div class="app-user-story-copy-wrap">
+            <div class="app-copy-control app-copy-control--summary">
+              <button type="button" class="app-copy-icon-button" data-copy-target="{{ userStoryCopyId }}" aria-label="Copy user story">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                </svg>
+              </button>
+              <span class="govuk-body-s app-copy-status" hidden aria-live="polite">Copied</span>
+            </div>
+            <pre class="govuk-visually-hidden" id="{{ userStoryCopyId }}">As a {{ story.asA | replace("a ", "") }}
+I need {{ story.iNeed }}
+So that {{ story.soThat }}</pre>
+            <dl class="govuk-summary-list govuk-!-margin-bottom-0">
+              <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">As a</dt>
+                <dd class="govuk-summary-list__value">{{ story.asA }}</dd>
+              </div>
+              <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">I need</dt>
+                <dd class="govuk-summary-list__value">{{ story.iNeed }}</dd>
+              </div>
+              <div class="govuk-summary-list__row">
+                <dt class="govuk-summary-list__key">So that</dt>
+                <dd class="govuk-summary-list__value">{{ story.soThat }}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <h2 class="govuk-heading-l" id="acceptance-criteria">Acceptance criteria</h2>
+          <div class="app-copy-block-wrap">
+            <div class="app-copy-control app-copy-control--pre">
+              <button type="button" class="app-copy-icon-button" data-copy-target="{{ gherkinId }}" aria-label="Copy acceptance criteria">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                </svg>
+              </button>
+              <span class="govuk-body-s app-copy-status" hidden aria-live="polite">Copied</span>
+            </div>
+            <pre class="govuk-visually-hidden" id="{{ gherkinId }}">{{ story.gherkin }}</pre>
+            <div class="app-gherkin-display" tabindex="0">
+              {% for line in story.gherkin.split('\n') %}
+                {% set trimmedLine = line | trim %}
+                {% if trimmedLine %}
+                  <p class="govuk-body app-gherkin-line">{{ trimmedLine }}</p>
+                {% else %}
+                  <p class="govuk-body app-gherkin-line app-gherkin-line--spacer" aria-hidden="true">&nbsp;</p>
+                {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+
+          <h2 class="govuk-heading-l" id="prototype">Prototype</h2>
+          {% if story.prototypes and story.prototypes.length %}
+            <ul class="govuk-list">
+              {% for prototype in story.prototypes %}
+                <li>
+                  <a class="govuk-link" href="{{ webcafVersionBase }}{{ prototype.path }}">{{ prototype.label }}</a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="govuk-body">No prototype path recorded.</p>
+          {% endif %}
+
+          <h2 class="govuk-heading-l" id="screenshots">Screenshots</h2>
+          {% if hasScreenshots %}
+            <div class="guide-shots">
+              {% for shot in story.screenshots %}
+                <figure>
+                  <div class="app-doc-snapshot" id="snapshot-{{ story.slug }}-{{ loop.index }}">
+                    <img src="{{ shot.src }}" alt="{{ shot.alt }}">
+                  </div>
+                  <figcaption>
+                    <strong>{{ shot.label }}</strong>
+                    {% if shot.alt %} — {{ shot.alt }}{% endif %}
+                  </figcaption>
+                  <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-top-2" data-expand="snapshot-{{ story.slug }}-{{ loop.index }}">View full screen</button>
+                </figure>
+              {% endfor %}
+            </div>
+          {% else %}
+            {% set layoutScreenshotsStoryHref = storiesBoardHref + '/inc1-us1' %}
+            {% set caf1025ScreenshotsStoryHref = storiesBoardHref + '/inc3-us1' %}
+            {{ govukInsetText({
+              html: 'No screenshots linked to this story. Use the prototype links above, or see layout screenshots on <a class="govuk-link" href="' ~ layoutScreenshotsStoryHref ~ '">INC1-US1</a> and CAF-1025 screenshots on <a class="govuk-link" href="' ~ caf1025ScreenshotsStoryHref ~ '">INC3-US1</a>.'
+            }) }}
+          {% endif %}
+
+          {% if hasDocumentation %}
+            <h2 class="govuk-heading-l" id="documentation">Documentation</h2>
+            <ul class="govuk-list govuk-list--bullet">
+              {% for doc in story.documentation %}
+                <li><a class="govuk-link" href="{{ documentationBaseHref }}/{{ doc.slug }}">{{ doc.label }}</a></li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll("[data-expand]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var panel = document.getElementById(button.getAttribute("data-expand"));
+        if (panel && panel.requestFullscreen) {
+          panel.requestFullscreen();
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-copy-target]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var targetId = button.getAttribute("data-copy-target");
+        var block = document.getElementById(targetId);
+        var control = button.closest(".app-copy-control");
+        var status = control ? control.querySelector(".app-copy-status") : null;
+        if (!block) return;
+
+        var text = block.textContent || "";
+        function showCopied() {
+          document.querySelectorAll(".app-copy-status").forEach(function (el) {
+            el.hidden = true;
+          });
+          if (!status) return;
+          status.hidden = false;
+          window.setTimeout(function () {
+            status.hidden = true;
+          }, 2000);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showCopied).catch(function () {
+            window.prompt("Copy the story text:", text);
+          });
+          return;
+        }
+
+        window.prompt("Copy the story text:", text);
+      });
+    });
+  </script>
+{% endblock %}

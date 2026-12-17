@@ -80,6 +80,7 @@ Assess each system against the CAF and gather supporting evidence. An organisati
 | --- | --- | --- |
 | Start or continue a self-assessment in WebCAF | `/webcaf/caf-738/self-assessment` | Live path `/self-assessment` |
 | Preparing for your self-assessment | `https://www.security.gov.uk/policy-and-guidance/govassure/stage-3-self-assessment/#section_3_preparing-for-your-webcaf-self-assessment` | |
+| Writing contributing outcome summaries and preparing your evidence | `https://www.security.gov.uk/policy-and-guidance/govassure/stage-3-self-assessment/govassure-detailed-contributing-outcome-summary-guidance/` | On the 2.0 start step-by-step as link 3.3 |
 | Completing your self-assessment | `https://www.security.gov.uk/policy-and-guidance/govassure/stage-3-self-assessment/#section_4_completing-your-webcaf-self-assessment` | |
 | Submitting your self-assessment | `https://www.security.gov.uk/policy-and-guidance/govassure/stage-3-self-assessment/#section_5_submitting-your-webcaf-self-assessment` | |
 

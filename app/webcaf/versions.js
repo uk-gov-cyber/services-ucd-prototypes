@@ -3,7 +3,7 @@
 const VERSIONS = ['1-0', '2-0']
 const DEFAULT_VERSION = '1-0'
 
-const DOCUMENTATION_SLUGS = ['CAF-738', 'CAF-655', 'CAF-1253', 'CAF-1025', 'CAF-1321', 'SLA']
+const DOCUMENTATION_SLUGS = ['recommendations-user-stories', 'CAF-738', 'CAF-655', 'CAF-1253', 'CAF-1025', 'CAF-1321', 'SLA']
 
 const JOURNEYS = [
   'caf-738',
@@ -18,14 +18,14 @@ const VERSION_META = {
   '1-0': {
     label: 'Version 1.0',
     shortLabel: 'v1.0',
-    lastUpdated: '16 December 2026',
+    lastUpdated: '17 December 2026',
     status: 'Current',
     description: 'Previous version from before November 2026.'
   },
   '2-0': {
     label: 'Version 2.0',
     shortLabel: 'v2.0',
-    lastUpdated: '16 December 2026',
+    lastUpdated: '17 December 2026',
     status: 'Design',
     description: 'Latest version from December 2026 onwards.'
   }
@@ -139,21 +139,17 @@ function versionContents (version) {
         href: `${base}/tip-pr/`,
         description: 'TIP after a Peer Review.',
         icon: 'document'
-      },
+      }
+    ],
+    userStories: [
       {
-        title: 'System Level Access (Access and control)',
-        href: `${base}/complete/access-and-control`,
-        description: 'GovAssure lead hub for user access and management: add users, assign systems, and open Manage portfolio.',
-        icon: 'person'
+        title: 'Risks and recommendations user stories',
+        href: `${documentationBase(version)}/recommendations-user-stories`,
+        description: 'CAF-1321 and CAF-1025 Gherkin stories in 3 increments for BA and developers.',
+        icon: 'document'
       }
     ],
     documentation: [
-      {
-        title: 'System Level Access (SLA)',
-        href: `${documentationBase(version)}/SLA`,
-        description: 'GA lead Manage portfolio and Manage users: systems on profiles, and portfolio groups.',
-        icon: 'document'
-      },
       {
         title: 'CAF-1321 recommendations and actions',
         href: `${documentationBase(version)}/CAF-1321`,
@@ -182,6 +178,14 @@ function versionContents (version) {
         title: 'CAF-738 design history',
         href: `${documentationBase(version)}/CAF-738`,
         description: 'WebCAF year 4 start pages and step-by-step design notes.',
+        icon: 'document'
+      }
+    ],
+    workInProgress: [
+      {
+        title: 'System Level Access (SLA)',
+        href: `${documentationBase(version)}/SLA`,
+        description: 'GA lead Manage portfolio and Manage users: systems on profiles, and portfolio groups.',
         icon: 'document'
       }
     ]
