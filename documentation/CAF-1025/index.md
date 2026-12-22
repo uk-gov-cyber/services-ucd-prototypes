@@ -85,23 +85,23 @@ Show the same grouping after the review is submitted.
 - A GovAssure lead sees that grouping.
 - Stage 5 targeted improvement plan receives it, so the organisation does not type the link again.
 
-The report samples in this prototype do not show what the reviewer just typed. That work is separate from the A3.a form.
+The original report samples in this prototype do not show what the reviewer just typed. Separate CAF-1531 report variations show A3.a risks, recommendations and, in the IGP variation, the statements linked to each risk. See [CAF-1531](../CAF-1531/index.md).
 
 ## Pages
 
 | Page | URL |
 | --- | --- |
-| Independent review, Objective A | `/webcaf/review/current/task/7/outcome-review-a` |
-| Independent review, A3.a IGP statements | `/webcaf/review/current/task/7/review-a3-a` |
-| Independent review, add risks and recommendations (CAF-1321) | `/webcaf/review/current/task/recommendations/recommendation-a3-a` |
-| Independent review, add risks and recommendations (CAF-1025) | `/webcaf/review/current/task/recommendations/recommendation-a3-a-v2` |
-| Independent review, change the order of risks and recommendations (CAF-1025) | `/webcaf/review/current/task/recommendations/reorder-a3-a?v2` |
-| Independent review, check your answers (CAF-1025) | `/webcaf/review/current/task/recommendations/check-a3-a?v2` |
-| Peer review, add recommendations | `/webcaf/peer-review/current/task/recommendations/recommendation-A3-a` |
+| Independent review, Objective A | `/webcaf/2-0/review/task/7/outcome-review-a` |
+| Independent review, A3.a IGP statements | `/webcaf/2-0/review/task/7/review-a3-a` |
+| Independent review, add risks and recommendations (CAF-1321) | `/webcaf/2-0/review/task/recommendations/recommendation-a3-a` |
+| Independent review, add risks and recommendations (CAF-1025) | `/webcaf/2-0/review/task/recommendations/recommendation-a3-a-v2` |
+| Independent review, change the order of risks and recommendations (CAF-1025) | `/webcaf/2-0/review/task/recommendations/reorder-a3-a?v2` |
+| Independent review, check your answers (CAF-1025) | `/webcaf/2-0/review/task/recommendations/check-a3-a?v2` |
+| Peer review, add recommendations | `/webcaf/2-0/peer-review/task/recommendations/recommendation-A3-a` |
 
 ## Still to agree
 
 - Whether every recommendation must have at least one IGP statement selected.
 - Whether peer review should gain a risk field. The ticket includes peer reviewers. The current peer review page has no risk.
 - Whether a recommendation can link only to statements on the same contributing outcome.
-- The report and targeted improvement plan wording. Those screens are the large change.
+- Whether the IGP variation should be the live IAR report. CAF-1531 already has prototype report pages, including Stage 5, that show A3.a risks and the IGP statements linked to each risk.

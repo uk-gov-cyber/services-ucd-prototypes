@@ -3,7 +3,7 @@
 const VERSIONS = ['1-0', '2-0']
 const DEFAULT_VERSION = '1-0'
 
-const DOCUMENTATION_SLUGS = ['recommendations-user-stories', 'CAF-738', 'CAF-655', 'CAF-1253', 'CAF-1025', 'CAF-1321', 'SLA']
+const DOCUMENTATION_SLUGS = ['recommendations-user-stories', 'caf-1531-user-stories', 'CAF-738', 'CAF-655', 'CAF-1253', 'CAF-1025', 'CAF-1321', 'CAF-1531', 'SLA']
 
 const JOURNEYS = [
   'caf-738',
@@ -18,14 +18,14 @@ const VERSION_META = {
   '1-0': {
     label: 'Version 1.0',
     shortLabel: 'v1.0',
-    lastUpdated: '17 December 2026',
+    lastUpdated: '21 December 2026',
     status: 'Current',
     description: 'Previous version from before November 2026.'
   },
   '2-0': {
     label: 'Version 2.0',
     shortLabel: 'v2.0',
-    lastUpdated: '17 December 2026',
+    lastUpdated: '21 December 2026',
     status: 'Design',
     description: 'Latest version from December 2026 onwards.'
   }
@@ -163,6 +163,12 @@ function versionContents (version) {
         icon: 'document'
       },
       {
+        title: 'CAF-1531 IAR report format',
+        href: `${documentationBase(version)}/CAF-1531`,
+        description: 'Show each recorded risk with its recommendations in the Independent Assurance Review report, including a variation with IGPs.',
+        icon: 'document'
+      },
+      {
         title: 'CAF-1253 authenticator app sign-in',
         href: `${documentationBase(version)}/CAF-1253`,
         description: 'Notes for the email, one-time code and authenticator sign-in flow.',
@@ -182,6 +188,12 @@ function versionContents (version) {
       }
     ],
     workInProgress: [
+      {
+        title: 'CAF-1531 IAR report user stories',
+        href: `${documentationBase(version)}/caf-1531-user-stories`,
+        description: 'CAF-1531 Gherkin stories in 3 increments for BA and developers.',
+        icon: 'document'
+      },
       {
         title: 'System Level Access (SLA)',
         href: `${documentationBase(version)}/SLA`,

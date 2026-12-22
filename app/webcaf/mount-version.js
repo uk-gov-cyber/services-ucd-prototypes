@@ -8,11 +8,24 @@ const {
   documentationBase,
   DOCUMENTATION_SLUGS
 } = require('./versions')
-const {
-  INCREMENTS,
-  getStoryBySlug,
-  getStorySlugs
-} = require('./recommendations-user-stories')
+const recommendationsStories = require('./recommendations-user-stories')
+const caf1531Stories = require('./caf-1531-user-stories')
+
+const STORIES_BOARDS = [
+  {
+    slug: 'recommendations-user-stories',
+    INCREMENTS: recommendationsStories.INCREMENTS,
+    getStoryBySlug: recommendationsStories.getStoryBySlug,
+    getStorySlugs: recommendationsStories.getStorySlugs
+  },
+  {
+    slug: 'caf-1531-user-stories',
+    INCREMENTS: caf1531Stories.INCREMENTS,
+    getStoryBySlug: caf1531Stories.getStoryBySlug,
+    getStorySlugs: caf1531Stories.getStorySlugs
+  }
+]
+const STORIES_BOARD_SLUGS = STORIES_BOARDS.map(board => board.slug)
 
 function emailAddressError (email) {
   const value = typeof email === 'string' ? email.trim() : ''
@@ -422,38 +435,39 @@ function mountDocumentationRoutes (router, version) {
     documentationBaseHref: docBase,
     webcafVersionContentsHref: `${base}/`
   }
-  const storiesBoardSlug = 'recommendations-user-stories'
-  const storiesBoardHref = `${docBase}/${storiesBoardSlug}`
+  for (const board of STORIES_BOARDS) {
+    const storiesBoardHref = `${docBase}/${board.slug}`
 
-  const renderStoriesBoard = (req, res) => {
-    res.render(`documentation/${storiesBoardSlug}/index`, {
-      ...docLocals,
-      increments: INCREMENTS,
-      storiesBoardHref
-    })
-  }
-  router.get(storiesBoardHref, renderStoriesBoard)
-  router.get(`${storiesBoardHref}/`, renderStoriesBoard)
-
-  for (const storySlug of getStorySlugs()) {
-    const renderStory = (req, res) => {
-      const story = getStoryBySlug(storySlug)
-      if (!story) {
-        res.status(404).send('Story not found')
-        return
-      }
-      res.render(`documentation/${storiesBoardSlug}/story`, {
+    const renderStoriesBoard = (req, res) => {
+      res.render(`documentation/${board.slug}/index`, {
         ...docLocals,
-        story,
+        increments: board.INCREMENTS,
         storiesBoardHref
       })
     }
-    router.get(`${storiesBoardHref}/${storySlug}`, renderStory)
-    router.get(`${storiesBoardHref}/${storySlug}/`, renderStory)
+    router.get(storiesBoardHref, renderStoriesBoard)
+    router.get(`${storiesBoardHref}/`, renderStoriesBoard)
+
+    for (const storySlug of board.getStorySlugs()) {
+      const renderStory = (req, res) => {
+        const story = board.getStoryBySlug(storySlug)
+        if (!story) {
+          res.status(404).send('Story not found')
+          return
+        }
+        res.render(`documentation/${board.slug}/story`, {
+          ...docLocals,
+          story,
+          storiesBoardHref
+        })
+      }
+      router.get(`${storiesBoardHref}/${storySlug}`, renderStory)
+      router.get(`${storiesBoardHref}/${storySlug}/`, renderStory)
+    }
   }
 
   for (const slug of DOCUMENTATION_SLUGS) {
-    if (slug === storiesBoardSlug) {
+    if (STORIES_BOARD_SLUGS.includes(slug)) {
       continue
     }
     const renderDoc = (req, res) => {

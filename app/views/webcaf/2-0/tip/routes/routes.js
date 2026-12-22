@@ -749,7 +749,7 @@ router.get('/webcaf/2-0/tip/my-account', function (req, res) {
       finalReportDate: tip.system.finalReportDate,
       tipStatus: tipStatus,
       thirdActionText: 'View final IARR',
-      thirdActionHref: '/webcaf/2-0/tip/iar-report-v6',
+      thirdActionHref: '/webcaf/2-0/tip/iar-report-caf-1531',
       primaryActionText: primaryAction.text,
       primaryActionHref: primaryAction.href,
       secondaryActionText: 'Download TIP template (XLS)',

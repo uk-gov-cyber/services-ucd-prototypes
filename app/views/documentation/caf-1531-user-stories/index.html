@@ -1,0 +1,74 @@
+{% extends "layouts/main.html" %}
+{% include "documentation/_version-locals.njk" %}
+
+{% set pageName = "CAF-1531 IAR report user stories" %}
+{% set storiesBoardHref = storiesBoardHref | default(documentationBaseHref + '/caf-1531-user-stories') %}
+
+{% block pageTitle %}
+  {{ pageName }} - GOV.UK Prototype Kit
+{% endblock %}
+
+{% block content %}
+  <div class="app-docs-stories">
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        {{ govukBackLink({
+          text: "Back",
+          href: webcafVersionContentsHref
+        }) }}
+
+        <span class="govuk-caption-xl">Documentation</span>
+        <h1 class="govuk-heading-xl">CAF-1531 IAR report user stories</h1>
+        <p class="govuk-body-l">CAF-1531 user stories in 3 increments.</p>
+      </div>
+    </div>
+
+    <div id="board" class="docs-board-grid" role="region" aria-label="User story board">
+      {% for increment in increments %}
+        <section class="docs-board-increment" data-increment="{{ increment.id }}" aria-labelledby="{{ increment.id }}-heading">
+          <h2 class="govuk-heading-l docs-board-increment__title" id="{{ increment.id }}-heading">{{ increment.title }}</h2>
+          <p class="govuk-body-s docs-board-increment__count">
+            {{ increment.stories.length }} {% if increment.stories.length == 1 %}story{% else %}stories{% endif %}
+          </p>
+          <p class="govuk-body">{{ increment.goal }}</p>
+          {% if increment.dependsOn %}
+            <p class="govuk-body">Depends on: {{ increment.dependsOn }}</p>
+          {% endif %}
+          {% if increment.outOfScope %}
+            <p class="govuk-body">Out of scope: {{ increment.outOfScope }}</p>
+          {% endif %}
+          <div class="docs-board-increment__stories">
+            {% for story in increment.stories %}
+              <a class="docs-card" href="{{ storiesBoardHref }}/{{ story.slug }}" data-id="{{ story.id }}">
+                <h3 class="docs-card__heading">
+                  <span class="docs-card__heading-text">{{ story.id }} — {{ story.title }}</span>
+                </h3>
+                <p class="docs-card__description">{{ story.valueLine }}</p>
+                <footer class="docs-card__meta">
+                  <span class="docs-card__meta-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" focusable="false" fill="currentColor">
+                      <path d="M6 2a2 2 0 0 0-2 2v16l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V4a2 2 0 0 0-2-2H6zm0 2h12v13.382l-1 .5-2-1-2 1-2-1-2 1-2-1-2 1V4z"/>
+                    </svg>
+                  </span>
+                  <span class="docs-card__meta-text">User story · {{ increment.shortTitle }}</span>
+                </footer>
+              </a>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    </div>
+
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        <h2 class="govuk-heading-m">Related documentation</h2>
+        <ul class="govuk-list govuk-list--bullet">
+          <li><a class="govuk-link" href="{{ documentationBaseHref }}/CAF-1531">CAF-1531 IAR report format</a></li>
+          <li><a class="govuk-link" href="{{ documentationBaseHref }}/CAF-1321">CAF-1321 recommendations and actions</a></li>
+          <li><a class="govuk-link" href="{{ documentationBaseHref }}/CAF-1025">CAF-1025 recommendations, risks and IGPs</a></li>
+          <li><a class="govuk-link" href="{{ documentationBaseHref }}/recommendations-user-stories">Risks and recommendations user stories</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endblock %}

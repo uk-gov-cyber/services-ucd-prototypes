@@ -92,7 +92,7 @@ Given the A3.a page, when the reviewer chooses Play demo in the footer next to C
 
 CAF-1025 uses the same A3.a form, reorder page and check page, with IGP statement checkboxes on each risk.
 
-Open it at Add risks and recommendations (CAF-1025): `/webcaf/review/current/task/recommendations/recommendation-a3-a-v2`. The `?v2` query also turns the checkboxes on.
+Open it at Add risks and recommendations (CAF-1025): `/webcaf/2-0/review/task/recommendations/recommendation-a3-a-v2`. The `?v2` query also turns the checkboxes on.
 
 The introduction then includes “For each risk, select the IGP statements it addresses.” Each risk card has the legend “Which IGP statements does this risk address?” and the hint “Select all that apply.” The reviewer can tick the Achieved and Not achieved statements for that outcome. If there is no saved review data, that page also opens with the same mock risks and recommendations, and with the mock IGP statements already selected on each card.
 
@@ -122,12 +122,12 @@ Grouping one or more recommendations under a risk card lets a reviewer add anoth
 
 | Page | URL |
 | --- | --- |
-| Add risks and recommendations | `/webcaf/review/current/task/recommendations/recommendation-a3-a` |
-| Change the order of risks and recommendations | `/webcaf/review/current/task/recommendations/reorder-a3-a` |
-| Check those answers | `/webcaf/review/current/task/recommendations/check-a3-a` |
-| Add risks and recommendations (CAF-1025) | `/webcaf/review/current/task/recommendations/recommendation-a3-a-v2` |
-| Change the order of risks and recommendations (CAF-1025) | `/webcaf/review/current/task/recommendations/reorder-a3-a?v2` |
-| Check those answers (CAF-1025) | `/webcaf/review/current/task/recommendations/check-a3-a?v2` |
+| Add risks and recommendations | `/webcaf/2-0/review/task/recommendations/recommendation-a3-a` |
+| Change the order of risks and recommendations | `/webcaf/2-0/review/task/recommendations/reorder-a3-a` |
+| Check those answers | `/webcaf/2-0/review/task/recommendations/check-a3-a` |
+| Add risks and recommendations (CAF-1025) | `/webcaf/2-0/review/task/recommendations/recommendation-a3-a-v2` |
+| Change the order of risks and recommendations (CAF-1025) | `/webcaf/2-0/review/task/recommendations/reorder-a3-a?v2` |
+| Check those answers (CAF-1025) | `/webcaf/2-0/review/task/recommendations/check-a3-a?v2` |
 
 Files: `app/views/webcaf/2-0/review/task/recommendations/recommendation-a3-a.njk`, `reorder-a3-a.njk` and `check-a3-a.njk`. Posted fields for the reorder page are read in `app/views/webcaf/2-0/review/routes/routes.js`.
 
@@ -135,12 +135,12 @@ Open it from the current independent review: My account, the draft review, Objec
 
 If there is no saved review data, the page opens with the mock cards already filled in. **Play demo**, in the footer next to Clear data, starts from Risk 1, adds 2 recommendations to Risk 1, then adds Risk 2 with 3 recommendations and Risk 3 with 3 recommendations, and stops. The filled cards stay on the page. The page does not depend on Play demo to show the mock data.
 
-Peer review, review v1, review v2, the other contributing outcomes, and the IAR report sample are unchanged. Stage 5 TIP actions are unchanged. Those are the organisation’s actions, not the reviewer’s.
+Peer review, review v1, review v2, and the other contributing outcomes are unchanged. The original IAR report sample is unchanged. Separate CAF-1531 prototype reports show A3.a risks and recommendations in recorded order, including the Stage 5 IARR the organisation opens from View final IARR. Stage 5 TIP actions are unchanged. Those are the organisation’s actions, not the reviewer’s.
 
 The call to action rules above are the behaviour to test. Answers are stored in the browser for this prototype. They are not saved to a server.
 
 ## Still open
 
-- The published IAR report is still the sample. A GovAssure lead does not yet see the reviewer’s typed risks in that report.
+- Independent review confirmation still opens the sample IAR report from View report. That sample does not show the reviewer’s typed A3.a risks. The CAF-1531 prototype reports show those A3.a risks in this prototype. Stage 5 View final IARR now opens the CAF-1531 IARR.
 - Peer review has no risk field.
 - Only A3.a can be edited. The other Objective A outcomes still link nowhere useful.
