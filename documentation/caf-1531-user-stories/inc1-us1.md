@@ -30,7 +30,8 @@ Feature: Show A3.a risks and numbered recommendations on the IAR report
     Given A3.a risks and recommendations are saved in the browser
     When the reviewer opens the CAF-1531 IAR report
     Then the A3.a outcome heading is "Risks and recommendations for A3.a"
-    And each risk is titled Risk 1, Risk 2, and so on
+    And each risk is numbered Risk 1, Risk 2, and so on, from the recorded order
+    And the A3.a outcome says that number can be used to point to a risk
     And each risk shows the recorded risk text
     And the recommendations under that risk are a numbered list
     And several recommendations can sit under the same risk
@@ -52,11 +53,11 @@ Feature: Show A3.a risks and numbered recommendations on the IAR report
 
 ### As-is (IAR sample)
 
-![As-is IAR report sample full table of recommendations. Priority recommendations use sample REC numbers and a shared sample risk description.](../../app/assets/images/caf-1531-as-is-report.png)
+![As-is IAR report sample full table of recommendations. Priority recommendations use sample Rec numbers such as REC-21 and a shared sample risk description starting with R14.](../../app/assets/images/caf-1531-as-is-report.png)
 
 ### To-be (CAF-1531 prototype)
 
-![To-be CAF-1531 IAR report. The full table starts with A3.a risks and recommendations. Risk 1 is followed by a collapsed Recommendations summary. Risk 2 follows.](../../app/assets/images/caf-1531-to-be-report.png)
+![To-be CAF-1531 IAR report. The full table starts with A3.a risks and recommendations. The Risk number column shows Risk 1, then a collapsed Recommendations summary. Risk 2 follows.](../../app/assets/images/caf-1531-to-be-report.png)
 
 ## Documentation
 

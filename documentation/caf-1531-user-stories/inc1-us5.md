@@ -29,6 +29,8 @@ Feature: Keep the as-is IAR sample and confirmation View report
   Scenario: AC1 — The as-is IAR sample stays available
     Given the reviewer opens the as-is IAR sample
     Then the sample still lists sample recommendation IDs such as REC-15
+    And the sample still uses hardcoded Rec numbers such as REC-21
+    And the sample risk description still starts with sample copy such as R14
     And the sample does not show the typed A3.a risks
 
   Scenario: AC2 — Independent review confirmation still opens the sample
@@ -48,7 +50,7 @@ Feature: Keep the as-is IAR sample and confirmation View report
 
 ### As-is (IAR sample)
 
-![As-is IAR report sample full table of recommendations. Priority recommendations use sample REC numbers and a shared sample risk description.](../../app/assets/images/caf-1531-as-is-report.png)
+![As-is IAR report sample full table of recommendations. Priority recommendations use sample Rec numbers such as REC-21 and a shared sample risk description starting with R14.](../../app/assets/images/caf-1531-as-is-report.png)
 
 ## Documentation
 

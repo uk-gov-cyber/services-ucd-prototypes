@@ -30,6 +30,7 @@ Feature: Show IGP statements linked to each A3.a risk
     Given the reviewer saved A3.a risks with IGP statements selected on the CAF-1025 form
     When the reviewer opens the CAF-1531 IAR report with IGPs
     Then each risk still shows Risk 1, Risk 2, and so on with numbered recommendations
+    And those numbers are assigned on the report from the recorded order
     And each risk also lists the IGP statements ticked for that risk
     And in the full table, Recommendations for that risk are in a details component
     And in the full table, IGP statements for that risk are in a details component

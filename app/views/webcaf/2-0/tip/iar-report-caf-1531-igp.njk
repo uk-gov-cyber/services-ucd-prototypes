@@ -696,6 +696,7 @@ GovAssure Independent Assurance Review Report (IARR) - CAF-1531 format with IGPs
 
       {% if o.code == "A3.a" %}
         <h4 class="govuk-heading-s">Risks, recommendations and IGP statements for A3.a</h4>
+        <p class="govuk-body">Each risk is numbered Risk 1, Risk 2, and so on, from the recorded order. Use that number to point to a risk.</p>
         <div id="a3a-outcome-risks">
           <div class="govuk-!-margin-bottom-6">
             <h5 class="govuk-heading-s">Risk 1</h5>
@@ -788,12 +789,13 @@ GovAssure Independent Assurance Review Report (IARR) - CAF-1531 format with IGPs
 <h2 id="full-recommendations-table" class="govuk-heading-l">Full table of recommendations</h2>
 
 <h3 class="govuk-heading-m">A3.a risks, recommendations and IGP statements</h3>
-<p class="govuk-body">These risks and recommendations are shown in the order recorded for A3.a. Several recommendations can sit under the same risk. Recommendations and IGP statements for that risk are in details components under the risk.</p>
+<p class="govuk-body">These risks and recommendations are shown in the order recorded for A3.a. Each risk is numbered Risk 1, Risk 2, and so on, from that order. Use that number to point to a risk. The reviewer does not type these numbers.</p>
+<p class="govuk-body">Several recommendations can sit under the same risk. Recommendations and IGP statements for that risk are in details components under the risk.</p>
 <div id="a3a-table-risks">
   <table class="govuk-table">
     <thead class="govuk-table__head">
       <tr class="govuk-table__row">
-        <th class="govuk-table__header">Risk</th>
+        <th class="govuk-table__header">Risk number</th>
         <th class="govuk-table__header">Contributing outcome</th>
         <th class="govuk-table__header">Risk description</th>
       </tr>
@@ -1242,7 +1244,7 @@ GovAssure Independent Assurance Review Report (IARR) - CAF-1531 format with IGPs
 
   function renderTable(cards) {
     var html = '<table class="govuk-table"><thead class="govuk-table__head"><tr class="govuk-table__row">';
-    html += '<th class="govuk-table__header">Risk</th>';
+    html += '<th class="govuk-table__header">Risk number</th>';
     html += '<th class="govuk-table__header">Contributing outcome</th>';
     html += '<th class="govuk-table__header">Risk description</th>';
     html += "</tr></thead><tbody class=\"govuk-table__body\">";

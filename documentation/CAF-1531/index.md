@@ -16,7 +16,11 @@ The ticket depends on Dev and UXD work to implement multiple recommendations aga
 
 The current IAR sample is Version 4 of Variant B: `/webcaf/2-0/review/task/9/iar-report-v5`. Independent review confirmation still opens that sample from View report. The screenshot on the documentation page is the sample full table of recommendations.
 
-Each contributing outcome lists sample recommendation IDs such as REC-15. The full table of recommendations is a list of those sample IDs. The Risk description column is sample copy, not the risk the reviewer typed on A3.a. One recommendation sits on its own row. The report does not show several recommendations under one risk, and it does not follow the order set on Change the order of risks and recommendations.
+Each contributing outcome lists sample recommendation IDs such as REC-15. The full table of recommendations is a list of those sample IDs. Rec numbers such as REC-21 are hardcoded sample IDs in this prototype. They identify a recommendation row. They are not generated when the report opens, and the reviewer does not type them on A3.a.
+
+The Risk description column is sample copy, not the risk the reviewer typed on A3.a. On the independent review sample, that copy starts with a prefix such as R14. The Stage 5 sample uses prefixes such as RO1 and RP12. Those prefixes are part of the sample risk text on the report. The reviewer does not enter them on A3.a. A3.a saves the risk text, the recommendations, and any selected IGP statements. It does not save a risk ID.
+
+One recommendation sits on its own row. The report does not show several recommendations under one risk, and it does not follow the order set on Change the order of risks and recommendations.
 
 The original Stage 5 sample is still at `/webcaf/2-0/tip/iar-report-v6`. That page is kept as the as-is Stage 5 sample.
 
@@ -36,11 +40,15 @@ Stage 5 opens the same IGP format: `/webcaf/2-0/tip/iar-report-caf-1531-igp`.
 
 The rest of the IAR sample stays the same: header, outcomes, comments and the other recommendation rows.
 
-For A3.a the report shows each recorded risk in the order from the reorder page. Each risk is titled Risk 1, Risk 2, and so on. In the A3.a outcome section, the recommendations under that risk are a numbered list. If no A3.a cards are saved in the browser, the report uses the same mock cards as A3.a: 3 risks, with 4, 4 and 2 recommendations. The reviewer does not need Play demo to see that mock text.
+For A3.a the report shows each recorded risk in the order from the reorder page. Each risk is numbered Risk 1, Risk 2, and so on, from that recorded order. That number is assigned on the report. The reviewer does not type it on A3.a. People can use Risk 1 to point to a risk, in the same way the as-is sample uses a Rec number to point to a recommendation.
 
-In the full table, A3.a recommendations are grouped by risk. Several recommendations share one risk instead of repeating the risk as if each recommendation were a separate parent. Each A3.a risk row is followed by Recommendations in a details component. Expand it to see the numbered recommendations for that risk. Other outcomes stay as the sample REC rows.
+The A3.a outcome section and the full table use the same Risk 1, Risk 2 numbers. The risk description is the recorded risk text. This prototype does not add an R14-style prefix to that text, because A3.a does not save a risk ID and this kit does not generate one from the saved cards.
 
-The IGP variation uses the same risk grouping. In the A3.a outcome section it also lists the IGP statements ticked for that risk on the CAF-1025 A3.a page. In the full table, Recommendations and IGP statements for that risk are each in a details component. If no A3.a cards are saved, it uses the CAF-1025 mock cards, including the mock IGP selections. If saved cards have no IGP statements, the report says None selected.
+In the A3.a outcome section, the recommendations under that risk are a numbered list. If no A3.a cards are saved in the browser, the report uses the same mock cards as A3.a: 3 risks, with 4, 4 and 2 recommendations. The reviewer does not need Play demo to see that mock text.
+
+In the full table, the first A3.a column is Risk number. A3.a recommendations are grouped by risk. Several recommendations share one risk instead of repeating the risk as if each recommendation were a separate parent. Each A3.a risk row is followed by Recommendations in a details component. Expand it to see the numbered recommendations for that risk. Other outcomes stay as the sample REC rows.
+
+The IGP variation uses the same Risk 1, Risk 2 numbering and the same risk grouping. In the A3.a outcome section it also lists the IGP statements ticked for that risk on the CAF-1025 A3.a page. In the full table, the first A3.a column is Risk number. Recommendations and IGP statements for that risk are each in a details component. If no A3.a cards are saved, it uses the CAF-1025 mock cards, including the mock IGP selections. If saved cards have no IGP statements, the report says None selected.
 
 The peer review report is unchanged.
 

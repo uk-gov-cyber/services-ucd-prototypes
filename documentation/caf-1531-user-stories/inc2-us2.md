@@ -30,9 +30,10 @@ Feature: Show the same A3.a format on the Stage 5 IARR
     Given A3.a risks and recommendations are saved in the browser
     When the organisation lead opens the Stage 5 CAF-1531 IARR
     Then the A3.a outcome heading is "Risks and recommendations for A3.a"
-    And each risk is titled Risk 1, Risk 2, and so on
+    And each risk is numbered Risk 1, Risk 2, and so on, from the recorded order
     And the recommendations under that risk are a numbered list
     And the full table groups A3.a recommendations by risk
+    And the first A3.a column in the full table is "Risk number"
     And each A3.a risk row in the full table is followed by Recommendations in a details component
     And the order matches the saved A3.a order
 

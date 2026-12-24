@@ -30,6 +30,7 @@ Feature: Use mock A3.a cards when no review data is saved
     Given there is no saved A3.a data in the browser
     When the reviewer opens the CAF-1531 IAR report
     Then A3.a shows 3 mock risks
+    And those mock risks are numbered Risk 1, Risk 2 and Risk 3
     And Risk 1 has 4 numbered recommendations
     And Risk 2 has 4 numbered recommendations
     And Risk 3 has 2 numbered recommendations
@@ -51,7 +52,7 @@ Feature: Use mock A3.a cards when no review data is saved
 
 ### To-be (CAF-1531 prototype)
 
-![To-be CAF-1531 IAR report. The full table starts with A3.a risks and recommendations. Risk 1 is followed by a collapsed Recommendations summary. Risk 2 follows.](../../app/assets/images/caf-1531-to-be-report.png)
+![To-be CAF-1531 IAR report. The full table starts with A3.a risks and recommendations. The Risk number column shows Risk 1, then a collapsed Recommendations summary. Risk 2 follows.](../../app/assets/images/caf-1531-to-be-report.png)
 
 ## Documentation
 

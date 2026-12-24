@@ -30,11 +30,15 @@ Feature: Group A3.a recommendations by risk in the full table
     Given the reviewer opens the CAF-1531 IAR report
     Then the full table of recommendations has the heading "A3.a risks and recommendations"
     And the introduction says these risks and recommendations are shown in the order recorded for A3.a
+    And the introduction says each risk is numbered Risk 1, Risk 2, and so on, from that order
+    And the introduction says the reviewer does not type these numbers
     And the introduction says several recommendations can sit under the same risk
     And the introduction says Recommendations for each risk are in a details component
-    And each A3.a row is titled Risk 1, Risk 2, and so on
+    And the first A3.a column is "Risk number"
+    And each A3.a row is numbered Risk 1, Risk 2, and so on
     And the contributing outcome is "A3.a Asset management"
     And the Risk description is the recorded risk text
+    And the Risk description does not add an R14-style prefix
     And a following row shows Recommendations in a details component
     And that details component is collapsed by default
     And expanding it shows the recommendations as a numbered list
@@ -53,7 +57,7 @@ Feature: Group A3.a recommendations by risk in the full table
 
 ### To-be (CAF-1531 prototype)
 
-![To-be CAF-1531 IAR report. The full table starts with A3.a risks and recommendations. Risk 1 is followed by a collapsed Recommendations summary. Risk 2 follows.](../../app/assets/images/caf-1531-to-be-report.png)
+![To-be CAF-1531 IAR report. The full table starts with A3.a risks and recommendations. The Risk number column shows Risk 1, then a collapsed Recommendations summary. Risk 2 follows.](../../app/assets/images/caf-1531-to-be-report.png)
 
 ## Documentation
 

@@ -28,7 +28,8 @@ Feature: Open the Stage 5 IARR with IGPs as a separate variation
 
   Scenario: AC1 — Stage 5 IARR with IGPs uses the same IGP grouping
     Given the organisation lead opens the Stage 5 CAF-1531 IARR with IGPs
-    Then each A3.a risk shows numbered recommendations
+    Then each A3.a risk is numbered Risk 1, Risk 2, and so on
+    And each A3.a risk shows numbered recommendations
     And each risk lists the IGP statements ticked for that risk
     And in the full table, Recommendations and IGP statements for that risk are in details components
     And a risk with no IGP statements shows "None selected"

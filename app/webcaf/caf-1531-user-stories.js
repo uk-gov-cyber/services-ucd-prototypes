@@ -68,13 +68,13 @@ const INC3_IARR_IGP = {
 const INC1_AS_IS = {
   label: 'As-is (IAR sample)',
   src: '/public/images/caf-1531-as-is-report.png',
-  alt: 'As-is IAR report sample full table of recommendations. Priority recommendations use sample REC numbers and a shared sample risk description.'
+  alt: 'As-is IAR report sample full table of recommendations. Priority recommendations use sample Rec numbers such as REC-21 and a shared sample risk description starting with R14.'
 }
 
 const INC1_TO_BE = {
   label: 'To-be (CAF-1531 prototype)',
   src: '/public/images/caf-1531-to-be-report.png',
-  alt: 'To-be CAF-1531 IAR report. The full table starts with A3.a risks and recommendations. Risk 1 is followed by a collapsed Recommendations summary. Risk 2 follows.'
+  alt: 'To-be CAF-1531 IAR report. The full table starts with A3.a risks and recommendations. The Risk number column shows Risk 1, then a collapsed Recommendations summary. Risk 2 follows.'
 }
 
 const INCREMENTS = [
@@ -103,7 +103,8 @@ const INCREMENTS = [
     Given A3.a risks and recommendations are saved in the browser
     When the reviewer opens the CAF-1531 IAR report
     Then the A3.a outcome heading is "Risks and recommendations for A3.a"
-    And each risk is titled Risk 1, Risk 2, and so on
+    And each risk is numbered Risk 1, Risk 2, and so on, from the recorded order
+    And the A3.a outcome says that number can be used to point to a risk
     And each risk shows the recorded risk text
     And the recommendations under that risk are a numbered list
     And several recommendations can sit under the same risk
@@ -137,6 +138,7 @@ const INCREMENTS = [
     Given the reviewer saved A3.a risks in a chosen order on Change the order of risks and recommendations
     When the reviewer opens the CAF-1531 IAR report
     Then Risk 1, Risk 2, and so on follow that saved order
+    And those numbers are assigned on the report from that recorded order
     And the full table uses the same risk order
 
   Scenario: AC2 — Recommendations stay in the saved order under each risk
@@ -168,11 +170,15 @@ const INCREMENTS = [
     Given the reviewer opens the CAF-1531 IAR report
     Then the full table of recommendations has the heading "A3.a risks and recommendations"
     And the introduction says these risks and recommendations are shown in the order recorded for A3.a
+    And the introduction says each risk is numbered Risk 1, Risk 2, and so on, from that order
+    And the introduction says the reviewer does not type these numbers
     And the introduction says several recommendations can sit under the same risk
     And the introduction says Recommendations for each risk are in a details component
-    And each A3.a row is titled Risk 1, Risk 2, and so on
+    And the first A3.a column is "Risk number"
+    And each A3.a row is numbered Risk 1, Risk 2, and so on
     And the contributing outcome is "A3.a Asset management"
     And the Risk description is the recorded risk text
+    And the Risk description does not add an R14-style prefix
     And a following row shows Recommendations in a details component
     And that details component is collapsed by default
     And expanding it shows the recommendations as a numbered list
@@ -203,6 +209,7 @@ const INCREMENTS = [
     Given there is no saved A3.a data in the browser
     When the reviewer opens the CAF-1531 IAR report
     Then A3.a shows 3 mock risks
+    And those mock risks are numbered Risk 1, Risk 2 and Risk 3
     And Risk 1 has 4 numbered recommendations
     And Risk 2 has 4 numbered recommendations
     And Risk 3 has 2 numbered recommendations
@@ -236,6 +243,8 @@ const INCREMENTS = [
   Scenario: AC1 — The as-is IAR sample stays available
     Given the reviewer opens the as-is IAR sample
     Then the sample still lists sample recommendation IDs such as REC-15
+    And the sample still uses hardcoded Rec numbers such as REC-21
+    And the sample risk description still starts with sample copy such as R14
     And the sample does not show the typed A3.a risks
 
   Scenario: AC2 — Independent review confirmation still opens the sample
@@ -302,9 +311,10 @@ const INCREMENTS = [
     Given A3.a risks and recommendations are saved in the browser
     When the organisation lead opens the Stage 5 CAF-1531 IARR
     Then the A3.a outcome heading is "Risks and recommendations for A3.a"
-    And each risk is titled Risk 1, Risk 2, and so on
+    And each risk is numbered Risk 1, Risk 2, and so on, from the recorded order
     And the recommendations under that risk are a numbered list
     And the full table groups A3.a recommendations by risk
+    And the first A3.a column in the full table is "Risk number"
     And each A3.a risk row in the full table is followed by Recommendations in a details component
     And the order matches the saved A3.a order
 
@@ -382,6 +392,7 @@ const INCREMENTS = [
     Given the reviewer saved A3.a risks with IGP statements selected on the CAF-1025 form
     When the reviewer opens the CAF-1531 IAR report with IGPs
     Then each risk still shows Risk 1, Risk 2, and so on with numbered recommendations
+    And those numbers are assigned on the report from the recorded order
     And each risk also lists the IGP statements ticked for that risk
     And in the full table, Recommendations for that risk are in a details component
     And in the full table, IGP statements for that risk are in a details component
@@ -465,7 +476,8 @@ const INCREMENTS = [
 
   Scenario: AC1 — Stage 5 IARR with IGPs uses the same IGP grouping
     Given the organisation lead opens the Stage 5 CAF-1531 IARR with IGPs
-    Then each A3.a risk shows numbered recommendations
+    Then each A3.a risk is numbered Risk 1, Risk 2, and so on
+    And each A3.a risk shows numbered recommendations
     And each risk lists the IGP statements ticked for that risk
     And in the full table, Recommendations and IGP statements for that risk are in details components
     And a risk with no IGP statements shows "None selected"

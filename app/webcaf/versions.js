@@ -18,14 +18,14 @@ const VERSION_META = {
   '1-0': {
     label: 'Version 1.0',
     shortLabel: 'v1.0',
-    lastUpdated: '21 December 2026',
+    lastUpdated: '23 December 2026',
     status: 'Current',
     description: 'Previous version from before November 2026.'
   },
   '2-0': {
     label: 'Version 2.0',
     shortLabel: 'v2.0',
-    lastUpdated: '21 December 2026',
+    lastUpdated: '23 December 2026',
     status: 'Design',
     description: 'Latest version from December 2026 onwards.'
   }

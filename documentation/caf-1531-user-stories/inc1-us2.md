@@ -30,6 +30,7 @@ Feature: Follow the recorded reorder order on the IAR report
     Given the reviewer saved A3.a risks in a chosen order on Change the order of risks and recommendations
     When the reviewer opens the CAF-1531 IAR report
     Then Risk 1, Risk 2, and so on follow that saved order
+    And those numbers are assigned on the report from that recorded order
     And the full table uses the same risk order
 
   Scenario: AC2 — Recommendations stay in the saved order under each risk
