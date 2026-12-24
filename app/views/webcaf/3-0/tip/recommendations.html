@@ -1,0 +1,27 @@
+{% extends "layouts/webcaf.html" %}
+
+{% block pageTitle %}{{ "Other" if listType == "other" else "Priority" }} recommendations – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: journeyBase + "/" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">{{ "Other recommendations" if listType == "other" else "Priority recommendations" }}</h1>
+      <ul class="govuk-list">
+        {% for rec in list %}
+          <li>
+            <a class="govuk-link" href="{{ journeyBase }}/recommendation/{{ rec.id }}">{{ rec.id }}</a>
+            {% if rec.risk %} — Risk {{ rec.riskNumber }}: {{ rec.risk }}{% endif %}
+            <br>{{ rec.text }}
+            {% if tip.actions[rec.id] %}<br>Answered{% endif %}
+          </li>
+        {% else %}
+          <li>There are no recommendations in this list.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% endblock %}

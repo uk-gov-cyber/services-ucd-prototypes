@@ -1,0 +1,24 @@
+{% extends "layouts/review.html" %}
+
+{% block pageTitle %}Change the order of risks and recommendations – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: journeyBase + "/outcome/" + slug + "/recommendations" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Change the order of risks and recommendations</h1>
+      {% for risk in risks %}
+        <h2 class="govuk-heading-m">Risk {{ loop.index }}</h2>
+        <p class="govuk-body">{{ risk.risk }}</p>
+        <p class="govuk-body">
+          {% if not loop.first %}<a class="govuk-link" href="{{ journeyBase }}/outcome/{{ slug }}/reorder?move=up&amp;index={{ loop.index0 }}">Move up</a>{% endif %}
+          {% if not loop.last %} <a class="govuk-link" href="{{ journeyBase }}/outcome/{{ slug }}/reorder?move=down&amp;index={{ loop.index0 }}">Move down</a>{% endif %}
+        </p>
+      {% endfor %}
+      {{ govukButton({ text: "Save and continue", href: journeyBase + "/outcome/" + slug + "/check" }) }}
+    </div>
+  </div>
+{% endblock %}

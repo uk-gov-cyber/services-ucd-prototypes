@@ -1,0 +1,59 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}Select organisation type – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: versionBase + "/complete/organisation"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set organisationName = activePersonaOrganisationName or (activePersona.organisationName if activePersona else mock.organisationName) %}
+  {% set organisationType = (activePersona.orgType if activePersona else mock.orgType) or mock.orgType %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">
+        <span class="govuk-caption-l">{{ organisationName }}</span>
+        Select organisation type
+      </h1>
+
+      <form class="form" action="{{ versionBase }}/complete/org-contact" method="post" novalidate>
+        {{ govukRadios({
+          name: "orgType",
+          fieldset: {
+            legend: {
+              isPageHeading: false,
+              classes: "govuk-fieldset__legend--l"
+            }
+          },
+          hint: {
+            html: "If you're a department, agency or public body on the <a class=\"govuk-link\" href=\"https://www.gov.uk/government/organisations\" rel=\"noreferrer noopener\" target=\"_blank\">GOV.UK organisations list (opens in a new tab)</a>, select the type shown."
+          },
+          items: [
+            { value: "Ad-hoc advisory group", text: "Ad-hoc advisory group", checked: organisationType == "Ad-hoc advisory group" },
+            { value: "Advisory non-departmental public body", text: "Advisory non-departmental public body", checked: organisationType == "Advisory non-departmental public body" },
+            { value: "Agency or other public body", text: "Agency or other public body", checked: organisationType == "Agency or other public body" },
+            { value: "Devolved administration", text: "Devolved administration", checked: organisationType == "Devolved administration" },
+            { value: "Executive agency", text: "Executive agency", checked: organisationType == "Executive agency" },
+            { value: "Executive non-departmental public body", text: "Executive non-departmental public body", checked: organisationType == "Executive non-departmental public body" },
+            { value: "Executive office", text: "Executive office", checked: organisationType == "Executive office" },
+            { value: "High profile group", text: "High profile group", checked: organisationType == "High profile group" },
+            { value: "Ministerial department", text: "Ministerial department", checked: organisationType == "Ministerial department" },
+            { value: "Non-ministerial department", text: "Non-ministerial department", checked: organisationType == "Non-ministerial department" },
+            { value: "Public corporation", text: "Public corporation", checked: organisationType == "Public corporation" },
+            { value: "Tribunal", text: "Tribunal", checked: organisationType == "Tribunal" },
+            { value: "Other", text: "Other", checked: organisationType == "Other" }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

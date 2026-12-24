@@ -1,0 +1,91 @@
+{% extends "layouts/webcaf.html" %}
+
+{% set organisationName = activePersonaOrganisationName or 'Other - Support' %}
+{% set tips = [
+  {
+    name: "Domains 000098",
+    reference: "K3B7N",
+    reviewType: "Independent Assurance Review",
+    finalReportDate: "20 Dec 2026",
+    status: "To do",
+    tagClass: "govuk-tag--blue",
+    action: "Start TIP",
+    href: versionBase + "/tip/",
+    reportHref: versionBase + "/review/report",
+    reportLabel: "IAAR",
+    showTemplateDownloads: true,
+    showPdf: false
+  },
+  {
+    name: "Domains 000999",
+    reference: "Q8N4P",
+    reviewType: "Peer Review",
+    finalReportDate: "21 Dec 2026",
+    status: "In-progress",
+    tagClass: "govuk-tag--yellow",
+    action: "Continue TIP",
+    href: versionBase + "/tip-pr/",
+    reportHref: versionBase + "/peer-review/report",
+    reportLabel: "Peer Review Report",
+    showTemplateDownloads: true,
+    showPdf: false
+  }
+] %}
+
+{% block pageTitle %}TIP list – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: versionBase + "/complete/my-account-dept"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <h1 class="govuk-heading-l govuk-!-margin-top-4">{{ organisationName }}</h1>
+      <p class="govuk-body">
+        View and manage your Targeted Improvement Plans (TIPs).
+        You can open each system's final assessment report.
+      </p>
+
+      <table class="govuk-table">
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">System and self-assessment reference</th>
+            <th scope="col" class="govuk-table__header">Review type</th>
+            <th scope="col" class="govuk-table__header">Final report date</th>
+            <th scope="col" class="govuk-table__header">TIP status</th>
+            <th scope="col" class="govuk-table__header">Tasks</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for tip in tips %}
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell">{{ tip.name }}<br>{{ tip.reference }}</td>
+              <td class="govuk-table__cell">{{ tip.reviewType }}</td>
+              <td class="govuk-table__cell">{{ tip.finalReportDate }}</td>
+              <td class="govuk-table__cell">
+                <strong class="govuk-tag {{ tip.tagClass }}">{{ tip.status }}</strong>
+              </td>
+              <td class="govuk-table__cell">
+                <a href="{{ tip.href }}" class="govuk-link" title="{{ tip.action }}">{{ tip.action }}</a>
+                {% if tip.showPdf %}
+                  <br>
+                  <a href="{{ tip.href }}" class="govuk-link" title="Download PDF">Download TIP (PDF)</a>
+                {% endif %}
+                {% if tip.showTemplateDownloads %}
+                  <br>
+                  <a href="{{ tip.reportHref }}" class="govuk-link" title="Download TIP template">Download TIP template (XLS)</a>
+                  <br>
+                  <a href="{{ tip.reportHref }}" class="govuk-link" title="View final {% if tip.reportLabel == 'Peer Review Report' %}Peer Review report{% else %}IARR{% endif %} report">View final {{ tip.reportLabel }}</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

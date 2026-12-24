@@ -1,0 +1,21 @@
+{% extends "layouts/webcaf.html" %}
+
+{% block pageTitle %}Check your answers – GOV.UK Prototype Kit{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Check your answers</h1>
+      {% for rec in recommendations %}
+        <h2 class="govuk-heading-m">{{ rec.id }}</h2>
+        <p class="govuk-body">{{ rec.text }}</p>
+        {% if tip.actions[rec.id] %}
+          <p class="govuk-body">{{ tip.actions[rec.id].action or tip.actions[rec.id].reason }}</p>
+        {% else %}
+          <p class="govuk-body">Not answered</p>
+        {% endif %}
+      {% endfor %}
+      {{ govukButton({ text: "Continue", href: journeyBase + "/submit" }) }}
+    </div>
+  </div>
+{% endblock %}

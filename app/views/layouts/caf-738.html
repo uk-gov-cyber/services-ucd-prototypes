@@ -20,7 +20,7 @@ https://prototype-kit.service.gov.uk/docs/how-to-use-layouts
 {% endblock %}
 
 {% block beforeContent %}
-  {% set startSegment = startJourneySegment or ( 'start' if version == '2-0' else 'caf-738' ) %}
+  {% set startSegment = startJourneySegment or ( 'start' if version == '2-0' or version == '3-0' else 'caf-738' ) %}
   {% set feedbackHref = (versionBase or '/webcaf/1-0') + '/' + startSegment + '/feedback' %}
   {{ govukPhaseBanner({
     tag: {

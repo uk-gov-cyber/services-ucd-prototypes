@@ -1,0 +1,28 @@
+{% extends "layouts/review.html" %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block pageTitle %}Review period, method and evidence – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: journeyBase + "/task-list" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Review period, method and evidence</h1>
+      <form method="post" action="{{ journeyBase }}/review-details">
+        {{ govukInput({ id: "period", name: "period", label: { text: "Review period" }, value: review.period }) }}
+        {{ govukInput({ id: "company", name: "company", label: { text: "Company or organisation details" }, value: review.company }) }}
+        {{ govukTextarea({ id: "method", name: "method", label: { text: "Review method" }, value: review.method }) }}
+        {{ govukTextarea({ id: "evidence", name: "evidence", label: { text: "Quality of evidence" }, value: review.evidence }) }}
+        {% if isPeer %}
+          {{ govukTextarea({ id: "goodPractice", name: "goodPractice", label: { text: "Areas of good practice" }, value: review.objectives.overall and review.objectives.overall.goodPractice }) }}
+          {{ govukTextarea({ id: "improvement", name: "improvement", label: { text: "Areas for improvement" }, value: review.objectives.overall and review.objectives.overall.improvement }) }}
+        {% endif %}
+        {{ govukButton({ text: "Save and continue" }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

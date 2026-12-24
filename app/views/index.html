@@ -18,7 +18,7 @@ Design – GOV.UK Prototype Kit
               WebCAF Prototypes
             </p>
             <p class="govuk-body-s app-browse-hero__last-updated">
-              Last updated on: 23 December 2026
+              Last updated on: 24 December 2026
             </p>
           </div>
         </div>
@@ -31,35 +31,46 @@ Design – GOV.UK Prototype Kit
           <section class="app-browse-section" aria-labelledby="current-versions-heading">
             <h2 class="govuk-heading-m" id="current-versions-heading">Current versions</h2>
             <ul class="app-browse-card-grid">
-              {% if versions.length %}
-                {% set currentVersion = versions[0] %}
-                <li class="app-browse-card-grid__item">
-                  <a class="app-browse-card app-browse-card--current" href="/webcaf/{{ currentVersion }}/">
+              <li class="app-browse-card-grid__item">
+                <a class="app-browse-card app-browse-card--current" href="/webcaf/{{ currentVersion }}/">
+                  <span class="app-browse-card__content">
+                    <span class="app-browse-card__title">{{ versionMeta[currentVersion].label }}</span>
+                    <span class="app-browse-card__description">{{ versionMeta[currentVersion].description }}</span>
+                  </span>
+                  <span class="app-browse-card__chevron app-browse-card__chevron--current" aria-hidden="true"></span>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="app-browse-section" aria-labelledby="future-versions-heading">
+            <h2 class="govuk-heading-m" id="future-versions-heading">Future version</h2>
+            <ul class="app-browse-card-grid">
+              {% for version in futureVersions %}
+                <li class="app-browse-card-grid__item app-browse-card-grid__item--full">
+                  <a class="app-browse-card app-browse-card--other" href="/webcaf/{{ version }}/">
                     <span class="app-browse-card__content">
-                      <span class="app-browse-card__title">{{ versionMeta[currentVersion].label }}</span>
-                      <span class="app-browse-card__description">{{ versionMeta[currentVersion].description }}</span>
+                      <span class="app-browse-card__title">{{ versionMeta[version].label }}</span>
+                      <span class="app-browse-card__description">{{ versionMeta[version].description }}</span>
                     </span>
-                    <span class="app-browse-card__chevron app-browse-card__chevron--current" aria-hidden="true"></span>
                   </a>
                 </li>
-              {% endif %}
+              {% endfor %}
             </ul>
           </section>
 
           <section class="app-browse-section" aria-labelledby="other-versions-heading">
             <h2 class="govuk-heading-m" id="other-versions-heading">Other versions</h2>
             <ul class="app-browse-card-grid">
-              {% for version in versions %}
-                {% if not loop.first %}
-                  <li class="app-browse-card-grid__item">
-                    <a class="app-browse-card app-browse-card--other" href="/webcaf/{{ version }}/">
-                      <span class="app-browse-card__content">
-                        <span class="app-browse-card__title">{{ versionMeta[version].label }}</span>
-                        <span class="app-browse-card__description">{{ versionMeta[version].description }}</span>
-                      </span>
-                    </a>
-                  </li>
-                {% endif %}
+              {% for version in otherVersions %}
+                <li class="app-browse-card-grid__item">
+                  <a class="app-browse-card app-browse-card--other" href="/webcaf/{{ version }}/">
+                    <span class="app-browse-card__content">
+                      <span class="app-browse-card__title">{{ versionMeta[version].label }}</span>
+                      <span class="app-browse-card__description">{{ versionMeta[version].description }}</span>
+                    </span>
+                  </a>
+                </li>
               {% endfor %}
               <li class="app-browse-card-grid__item">
                 <a class="app-browse-card app-browse-card--other" href="/registration">

@@ -1,0 +1,88 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+
+{% set organisationName = activePersonaOrganisationName or 'Other - Support' %}
+{% set manageUsers = manageUsers or [] %}
+{% set usersHeading = organisationName + " has " + (manageUsers | length) + " users" %}
+
+{% block pageTitle %}{{ usersHeading }} – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: versionBase + "/complete/my-account-dept"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      {% if addNewUserError %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: [
+            {
+              text: "Select yes or no",
+              href: "#addNewUser"
+            }
+          ]
+        }) }}
+      {% endif %}
+
+      <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-table__caption--l">{{ usersHeading }}</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">Name</th>
+            <th scope="col" class="govuk-table__header">Registered email address</th>
+            <th scope="col" class="govuk-table__header">Action</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for user in manageUsers %}
+            <tr class="govuk-table__row">
+              <th scope="row" class="govuk-table__header">
+                <div class="tag-align-right">{{ user.name }}
+                  <strong class="govuk-tag {{ user.tagClass }} long_tag">{{ user.role }}</strong>
+                </div>
+              </th>
+              <td class="govuk-table__cell">{{ user.email }}</td>
+              <td class="govuk-table__cell">
+                {% if user.canChange %}
+                  <a href="{{ versionBase }}/complete/change-user?id={{ user.id }}" class="govuk-link govuk-link--no-visited-state">Change</a> |
+                  <a href="{{ versionBase }}/complete/remove-user?id={{ user.id }}" class="govuk-link govuk-link--no-visited-state">Remove</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <form class="form" action="{{ versionBase }}/complete/view-users" method="post" novalidate>
+        {{ govukRadios({
+          classes: "govuk-radios--inline",
+          name: "addNewUser",
+          idPrefix: "addNewUser",
+          errorMessage: addNewUserError and { text: "Select yes or no" },
+          fieldset: {
+            legend: {
+              text: "Add another user?",
+              isPageHeading: false,
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            { value: "yes", text: "Yes" },
+            { value: "no", text: "No" }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "layouts/webcaf.html" %}
+
+{% block pageTitle %}Self-assessment summary – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back to my account", href: headerAccountHref }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ assessment.system.name }}</span>
+      <h1 class="govuk-heading-l">Self-assessment summary</h1>
+      <p class="govuk-body">Submitted on {{ assessment.submittedAt }}. Review type: {{ reviewTypeLabel }}.</p>
+      {% for objective in objectives %}
+        <h2 class="govuk-heading-m">Objective {{ objective.code }}: {{ objective.title }}</h2>
+        <ul class="govuk-list">
+          {% for principle in objective.principles %}
+            {% for outcome in principle.outcomes %}
+              <li>{{ outcome.code }} {{ outcome.title }}: {{ decoratedOutcomes[outcome.code].status }}</li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

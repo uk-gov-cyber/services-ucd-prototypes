@@ -1,0 +1,55 @@
+{% extends "layouts/webcaf.html" %}
+
+{% set submittedAssessments = [
+  {
+    name: "Domains 000098",
+    reference: "K3B7N",
+    sentOn: "12 Dec 2026, 10:14 a.m.",
+    href: versionBase + "/complete/submitted"
+  },
+  {
+    name: "Domains 000999",
+    reference: "Q8N4P",
+    sentOn: "18 Dec 2026, 3:22 p.m.",
+    href: versionBase + "/complete/submitted"
+  }
+] %}
+
+{% block pageTitle %}Your self-assessments sent for review – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: versionBase + "/complete/my-account-dept"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Your self-assessments sent for review</h1>
+      <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-table__caption--m">View a sent self-assessment</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">System name</th>
+            <th scope="col" class="govuk-table__header">Sent on</th>
+            <th scope="col" class="govuk-table__header">Action</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for submitted in submittedAssessments %}
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell">{{ submitted.name }} ({{ submitted.reference }})</td>
+              <td class="govuk-table__cell">{{ submitted.sentOn }}</td>
+              <td class="govuk-table__cell">
+                <a class="govuk-link" href="{{ submitted.href }}" title="View submitted assessment for system {{ submitted.name }}">View</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

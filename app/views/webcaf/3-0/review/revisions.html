@@ -1,0 +1,23 @@
+{% extends "layouts/review.html" %}
+
+{% block pageTitle %}Report history – GOV.UK Prototype Kit{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Report history</h1>
+      <ul class="govuk-list">
+        {% for report in review.reports %}
+          <li><a class="govuk-link" href="{{ journeyBase }}/report">Version {{ report.version }} created {{ report.created }}</a></li>
+        {% else %}
+          <li>No reports have been created yet.</li>
+        {% endfor %}
+      </ul>
+      {% if review.reports.length and not review.finalised %}
+        <form method="post" action="{{ journeyBase }}/reopen">
+          {{ govukButton({ text: "Re-open review", classes: "govuk-button--secondary" }) }}
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

@@ -3,7 +3,7 @@
   Shown after 10 minutes idle; redirects after 15 minutes.
   Only mounted when the user is signed in.
 #}
-{% if version == '2-0' and not headerSignedOut %}
+{% if (version == '2-0' or version == '3-0') and not headerSignedOut %}
   <div
     class="app-webcaf-timeout"
     data-module="webcaf-session-timeout"

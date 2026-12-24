@@ -1,0 +1,38 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block pageTitle %}Respond to recommendation {{ recommendation.id }} – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: journeyBase + "/" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Respond to recommendation</h1>
+      <p class="govuk-body"><strong>Recommendation ID:</strong> {{ recommendation.id }}</p>
+      {% if recommendation.risk %}
+        <p class="govuk-body"><strong>Associated risk:</strong> Risk {{ recommendation.riskNumber }} — {{ recommendation.risk }}</p>
+      {% endif %}
+      <p class="govuk-body">{{ recommendation.text }}</p>
+      <form method="post" action="{{ journeyBase }}/recommendation/{{ recommendation.id }}">
+        {{ govukRadios({
+          name: "actioned",
+          fieldset: { legend: { text: "Will you add an action for this recommendation?" } },
+          items: [
+            { value: "yes", text: "Yes", checked: action.actioned == "yes" },
+            { value: "no", text: "No", checked: action.actioned == "no" }
+          ]
+        }) }}
+        {{ govukTextarea({ id: "action", name: "action", label: { text: "Action" }, value: action.action }) }}
+        {{ govukInput({ id: "owner", name: "owner", label: { text: "Owner" }, value: action.owner }) }}
+        {{ govukInput({ id: "targetDate", name: "targetDate", label: { text: "Target date" }, value: action.targetDate }) }}
+        {{ govukTextarea({ id: "reason", name: "reason", label: { text: "If you cannot add an action, explain why" }, value: action.reason }) }}
+        {{ govukButton({ text: "Save and continue" }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

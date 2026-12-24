@@ -1,0 +1,99 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% set organisationName = activePersonaOrganisationName or 'Other - Support' %}
+{% set viewSystems = [
+  {
+    name: "Urban Traffic Control System",
+    status: "No self-assessment started",
+    href: versionBase + "/complete/start-draft-assessment"
+  },
+  {
+    name: "Universal Credit",
+    status: "No self-assessment started",
+    href: versionBase + "/complete/start-draft-assessment"
+  },
+  {
+    name: "Domains 000098",
+    status: "Submitted",
+    href: versionBase + "/complete/submitted"
+  },
+  {
+    name: "Clare test",
+    status: "Draft",
+    href: versionBase + "/complete/draft-assessment"
+  },
+  {
+    name: "Peer review system",
+    status: "Draft",
+    href: versionBase + "/complete/draft-assessment"
+  }
+] %}
+{% set systemsHeading = organisationName + " has " + (viewSystems | length) + " systems" %}
+
+{% block pageTitle %}{{ systemsHeading }} – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: versionBase + "/complete/my-account-dept"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-table__caption--l">{{ systemsHeading }}</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">System name</th>
+            <th scope="col" class="govuk-table__header">Self-assessment status</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for system in viewSystems %}
+            <tr class="govuk-table__row">
+              <th scope="row" class="govuk-table__header">
+                <span class="govuk-body">
+                  <a class="govuk-link" href="{{ system.href }}">{{ system.name }}</a>
+                </span>
+              </th>
+              <td class="govuk-table__cell">{{ system.status }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <form class="form" action="{{ versionBase }}/complete/view-systems" method="post" novalidate>
+        {{ govukRadios({
+          classes: "govuk-radios--inline",
+          name: "addAnotherSystem",
+          fieldset: {
+            legend: {
+              text: "Add another system?",
+              isPageHeading: false,
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "yes",
+              text: "Yes",
+              checked: true
+            },
+            {
+              value: "no",
+              text: "No"
+            }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

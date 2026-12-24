@@ -1,0 +1,304 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% set organisationName = activePersonaOrganisationName or 'Other - Support' %}
+{% set systemForm = systemForm or {} %}
+{% set selectedServices = systemForm.corporateServices or [] %}
+
+{% block pageTitle %}Add a new government system – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: versionBase + "/complete/my-account-dept" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ organisationName }}</span>
+      <h1 class="govuk-heading-l">Add a new government system</h1>
+
+      <form class="form" method="post" action="{{ versionBase }}/complete/system-details" novalidate>
+        {{ govukInput({
+          label: {
+            html: '<span class="govuk-heading-m">System name</span>'
+          },
+          hint: {
+            text: "Add a new system name"
+          },
+          classes: "govuk-input--width-30",
+          id: "id_name",
+          name: "name",
+          spellcheck: false,
+          value: systemForm.name
+        }) }}
+
+        <h2 class="govuk-heading-m">System description</h2>
+        {{ govukRadios({
+          idPrefix: "system-description",
+          name: "system_type",
+          formGroup: {
+            attributes: {
+              id: "id_system_type"
+            }
+          },
+          fieldset: {
+            legend: {
+              text: "What does this system do?",
+              isPageHeading: false,
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: {
+            text: "Select one option"
+          },
+          items: [
+            {
+              value: "directly_delivers_public_services",
+              text: "It directly delivers public services",
+              checked: systemForm.systemType == "directly_delivers_public_services"
+            },
+            {
+              value: "supports_other_critical_systems",
+              text: "It provides core infrastructure essential for other critical systems to function",
+              checked: systemForm.systemType == "supports_other_critical_systems"
+            },
+            {
+              value: "is_critical_for_day_to_day_operations",
+              text: "It provides corporate services or functions required for day-to-day operations for example, payroll",
+              checked: systemForm.systemType == "is_critical_for_day_to_day_operations"
+            }
+          ]
+        }) }}
+
+        <h2 class="govuk-heading-m">Year when system was last GovAssure assessed</h2>
+        {{ govukRadios({
+          idPrefix: "system-last-assessed",
+          name: "last_assessed",
+          formGroup: {
+            attributes: {
+              id: "id_last_assessed"
+            }
+          },
+          fieldset: {
+            legend: {
+              text: "Has this system been assessed before 2026/27?",
+              isPageHeading: false,
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: {
+            text: "Select one option"
+          },
+          items: [
+            {
+              value: "assessed_in_2324",
+              text: "Yes, in 2023/24",
+              checked: systemForm.lastAssessed == "assessed_in_2324"
+            },
+            {
+              value: "assessed_in_2425",
+              text: "Yes, in 2024/25",
+              checked: systemForm.lastAssessed == "assessed_in_2425"
+            },
+            {
+              value: "assessed_in_2324_and_2425",
+              text: "Yes, in both 2023/24 and 2024/25",
+              checked: systemForm.lastAssessed == "assessed_in_2324_and_2425"
+            },
+            {
+              divider: "or"
+            },
+            {
+              value: "assessed_not_done",
+              text: "No, it has not been assessed before",
+              checked: systemForm.lastAssessed == "assessed_not_done"
+            }
+          ]
+        }) }}
+
+        <h2 class="govuk-heading-m">System owner</h2>
+        {{ govukRadios({
+          idPrefix: "system-owner",
+          name: "system_owner",
+          formGroup: {
+            attributes: {
+              id: "id_system_owner"
+            }
+          },
+          fieldset: {
+            legend: {
+              text: "Who owns this system?",
+              isPageHeading: false,
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: {
+            text: "Select one option"
+          },
+          items: [
+            {
+              value: "owned_by_organisation_being_assessed",
+              text: "The organisation being assessed",
+              checked: systemForm.systemOwner == "owned_by_organisation_being_assessed"
+            },
+            {
+              value: "owned_by_another_government_organisation",
+              text: "Another government organisation",
+              checked: systemForm.systemOwner == "owned_by_another_government_organisation"
+            },
+            {
+              value: "owned_by_third_party_company",
+              text: "Third-party company",
+              checked: systemForm.systemOwner == "owned_by_third_party_company"
+            }
+          ]
+        }) }}
+
+        <h2 class="govuk-heading-m">System hosting and connectivity</h2>
+        {{ govukRadios({
+          idPrefix: "system-hosting",
+          name: "hosting_type",
+          formGroup: {
+            attributes: {
+              id: "id_hosting_type"
+            }
+          },
+          fieldset: {
+            legend: {
+              text: "How is the system hosted?",
+              isPageHeading: false,
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: {
+            text: "Select one option"
+          },
+          items: [
+            {
+              value: "hosted_on_premises",
+              text: "On-premises",
+              checked: systemForm.hostingType == "hosted_on_premises"
+            },
+            {
+              value: "hosted_on_cloud",
+              text: "Cloud hosted",
+              checked: systemForm.hostingType == "hosted_on_cloud"
+            },
+            {
+              value: "hosted_hybrid",
+              text: "Hybrid",
+              checked: systemForm.hostingType == "hosted_hybrid"
+            }
+          ]
+        }) }}
+
+        <h2 class="govuk-heading-m">Corporate services</h2>
+        {% set otherCorporateService %}
+          {{ govukInput({
+            id: "id_corporate_services_other",
+            name: "corporate_services_other",
+            spellcheck: false,
+            classes: "govuk-!-width-full",
+            label: {
+              text: "Add corporate service"
+            },
+            value: systemForm.corporateServicesOther
+          }) }}
+        {% endset %}
+
+        {{ govukCheckboxes({
+          idPrefix: "system-corporate-services",
+          name: "corporate_services",
+          formGroup: {
+            attributes: {
+              id: "id_corporate_services"
+            }
+          },
+          fieldset: {
+            legend: {
+              text: "What corporate or internal end-user services does this system provide?",
+              isPageHeading: false,
+              classes: "govuk-fieldset__legend--s"
+            }
+          },
+          hint: {
+            text: "Select all that apply"
+          },
+          items: [
+            {
+              value: "email_and_communication",
+              text: "Email and communication",
+              checked: "email_and_communication" in selectedServices
+            },
+            {
+              value: "office_productivity",
+              text: "Office productivity",
+              checked: "office_productivity" in selectedServices
+            },
+            {
+              value: "document_storage_and_management",
+              text: "Document storage and management",
+              checked: "document_storage_and_management" in selectedServices
+            },
+            {
+              value: "hr",
+              text: "HR",
+              checked: "hr" in selectedServices
+            },
+            {
+              value: "payroll",
+              text: "Payroll",
+              checked: "payroll" in selectedServices
+            },
+            {
+              value: "financial_and_accounting",
+              text: "Financial and accounting",
+              checked: "financial_and_accounting" in selectedServices
+            },
+            {
+              value: "procurement_and_contract_management",
+              text: "Procurement and contract management",
+              checked: "procurement_and_contract_management" in selectedServices
+            },
+            {
+              value: "customer_relationship_management",
+              text: "Customer relationship management",
+              checked: "customer_relationship_management" in selectedServices
+            },
+            {
+              value: "help_desk_it_support",
+              text: "Help desk / IT support",
+              checked: "help_desk_it_support" in selectedServices
+            },
+            {
+              value: "data_management_analytics",
+              text: "Data management / analytics",
+              checked: "data_management_analytics" in selectedServices
+            },
+            {
+              divider: "or"
+            },
+            {
+              value: "other",
+              text: "Other (please specify)",
+              checked: "other" in selectedServices,
+              behaviour: "exclusive",
+              conditional: {
+                html: otherCorporateService
+              }
+            }
+          ]
+        }) }}
+
+        <div class="govuk-button-group">
+          {{ govukButton({
+            text: "Save and continue"
+          }) }}
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

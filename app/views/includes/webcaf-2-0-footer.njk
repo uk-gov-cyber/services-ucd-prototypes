@@ -2,6 +2,13 @@
 {% set orgChangeHref = (versionBase or "/webcaf/2-0") + "/complete/org-change" %}
 {% set manageUsersBase = (versionBase or "/webcaf/2-0") + "/complete" %}
 {% set manageUsersToggleItem = null %}
+{% set fillSampleFooterItem = null %}
+{% if version == "3-0" and showWebcafFillSampleFooterLink %}
+  {% set fillSampleFooterItem = {
+    href: (versionBase or "/webcaf/3-0") + "/complete/fill-sample",
+    text: "Fill remaining outcomes with sample answers"
+  } %}
+{% endif %}
 {% if slaManageUsersVariant == "v1" %}
   {% set manageUsersToggleItem = {
     href: manageUsersBase + "/sla-view-users-v2",
@@ -30,9 +37,12 @@
         attributes: {
           "data-webcaf-persona-switcher-open": "true"
         }
-      },
-      manageUsersToggleItem
+      }
     ] %}
+    {% if fillSampleFooterItem %}
+      {% set footerItems = footerItems.concat([fillSampleFooterItem]) %}
+    {% endif %}
+    {% set footerItems = footerItems.concat([manageUsersToggleItem]) %}
   {% else %}
     {% set footerItems = [
       {
@@ -51,6 +61,9 @@
         }
       }
     ] %}
+    {% if fillSampleFooterItem %}
+      {% set footerItems = footerItems.concat([fillSampleFooterItem]) %}
+    {% endif %}
   {% endif %}
 {% else %}
   {% if manageUsersToggleItem %}
@@ -65,9 +78,12 @@
         attributes: {
           "data-webcaf-persona-switcher-open": "true"
         }
-      },
-      manageUsersToggleItem
+      }
     ] %}
+    {% if fillSampleFooterItem %}
+      {% set footerItems = footerItems.concat([fillSampleFooterItem]) %}
+    {% endif %}
+    {% set footerItems = footerItems.concat([manageUsersToggleItem]) %}
   {% else %}
     {% set footerItems = [
       {
@@ -82,6 +98,9 @@
         }
       }
     ] %}
+    {% if fillSampleFooterItem %}
+      {% set footerItems = footerItems.concat([fillSampleFooterItem]) %}
+    {% endif %}
   {% endif %}
 {% endif %}
 {{ govukFooter({

@@ -1,0 +1,95 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+
+{% block pageTitle %}{{ outcome.code }} {{ outcome.displayTitle }} summary – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBreadcrumbs({
+    items: [
+      {
+        text: "My account",
+        href: headerAccountHref
+      },
+      {
+        text: "Objective " + outcome.code + " - " + outcome.displayTitle,
+        href: versionBase + "/complete/outcome/" + slug
+      },
+      {
+        text: "Objective " + outcome.code + " - " + outcome.displayTitle + " summary"
+      }
+    ]
+  }) }}
+  {% include "webcaf/3-0/complete/_progress.html" %}
+{% endblock %}
+
+{% block content %}
+  <span class="govuk-caption-l">{{ assessment.system.name }}</span>
+  <h1 class="govuk-heading-l">{{ outcome.code }} {{ outcome.displayTitle }} summary</h1>
+  <p class="govuk-body">{{ outcome.description }}</p>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <div class="govuk-inset-text">
+        <p class="govuk-body govuk-!-font-weight-bold">{{ profileLabel }} CAF Profile requirement</p>
+        {% if decorated.profileRequired == "Achieved" %}
+          {{ govukTag({ text: decorated.profileRequired, classes: "govuk-tag--green" }) }}
+        {% elif decorated.profileRequired == "Partially achieved" %}
+          {{ govukTag({ text: decorated.profileRequired, classes: "govuk-tag--yellow" }) }}
+        {% else %}
+          {{ govukTag({ text: decorated.profileRequired, classes: "govuk-tag--grey" }) }}
+        {% endif %}
+        <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-top-4">Self-assessment status</p>
+        {% if decorated.status == "Achieved" %}
+          {{ govukTag({ text: decorated.status, classes: "govuk-tag--green" }) }}
+        {% elif decorated.status == "Partially achieved" %}
+          {{ govukTag({ text: decorated.status, classes: "govuk-tag--yellow" }) }}
+        {% else %}
+          {{ govukTag({ text: decorated.status, classes: "govuk-tag--red" }) }}
+        {% endif %}
+        <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-top-4">{{ profileLabel }} CAF Profile</p>
+        {% if decorated.profileMet == "Yes" %}
+          {{ govukTag({ text: "Met", classes: "govuk-tag--green" }) }}
+        {% else %}
+          {{ govukTag({ text: "Not met", classes: "govuk-tag--red" }) }}
+        {% endif %}
+        <p class="govuk-hint govuk-!-margin-top-4 govuk-!-margin-bottom-0">{{ decorated.statusMessage }}</p>
+      </div>
+      <p class="govuk-body">Confirm you agree with this status, or go back and change your response to the <abbr title="indicator of good practice">IGP</abbr> statements.</p>
+      {% set summaryHtml %}
+        {{ govukDetails({
+          summaryText: "How to write a contributing outcome summary",
+          html: "In GovAssure stage 4 self-assessments are reviewed at the contributing outcome levels.<br><br>You must explain the achievement status by writing a contributing outcome summary.<br><br><p class=\"govuk-body\">This summary must reference the indicators of good practice (<abbr title=\"indicator of good practice\">IGP</abbr>s) and include:</p><ul class=\"govuk-list govuk-list--bullet\"><li>an explanation of how key controls and processes support the contributing outcome</li><li>a brief description of how these are implemented</li><li>details of exemptions or alternative controls that have been provided in your <abbr title=\"indicator of good practice\">IGP</abbr> selections</li><li>clear references to supporting evidence</li></ul><p>If your status is 'not achieved', you should still explain how you are working towards the contributing outcome and reference the relevant <abbr title=\"indicator of good practice\">IGPs</abbr>. This outcome will still be assessed. <br><br>For more detailed guidance, read the <a href=\"https://www.security.gov.uk/policy-and-guidance/govassure/stage-3-self-assessment/\" class=\"govuk-link govuk-link--no-visited-state\" target=\"_blank\" rel=\"noreferrer noopener\">Contributing outcome summary guidance (opens in new tab)</a>.</p>"
+        }) }}
+        {{ govukTextarea({
+          id: "summary",
+          name: "summary",
+          label: { html: "<span class=\"govuk-visually-hidden\">Confirm outcome summary</span>" },
+          value: answer.summary,
+          rows: 20
+        }) }}
+        <div class="govuk-hint">You can enter up to 1500 words</div>
+      {% endset %}
+      <form method="post" action="{{ versionBase }}/complete/outcome/{{ slug }}/confirm">
+        {{ govukRadios({
+          name: "confirmOutcome",
+          items: [
+            {
+              value: "confirm",
+              text: "Confirm, and write a contributing outcome summary",
+              checked: true,
+              conditional: { html: summaryHtml }
+            },
+            {
+              value: "back_to_achieved",
+              text: "Change your response"
+            }
+          ]
+        }) }}
+        {{ govukButton({ text: "Save and continue" }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

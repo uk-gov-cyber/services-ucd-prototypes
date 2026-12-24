@@ -1,0 +1,53 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+{% block pageTitle %}Choose a system – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBreadcrumbs({
+    items: [
+      {
+        text: "My account",
+        href: headerAccountHref
+      },
+      {
+        text: "Edit draft self-assessment",
+        href: versionBase + "/complete/draft-assessment"
+      },
+      {
+        text: "Choose system"
+      }
+    ]
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Select a new government system</h1>
+      <form method="post" action="{{ versionBase }}/complete/select-system">
+        <h2 class="govuk-heading-m">System name</h2>
+        {% set systemItems = [] %}
+        {% for name in selectableSystems %}
+          {% set systemItems = (systemItems.push({
+            value: name,
+            text: name,
+            selected: assessment.system.name == name
+          }), systemItems) %}
+        {% endfor %}
+        {{ govukSelect({
+          id: "system",
+          name: "system",
+          label: { text: "Select your organisation's system from the list." },
+          items: systemItems
+        }) }}
+        {{ govukWarningText({
+          html: "If you cannot see your system in this list, or there is a problem, email <code>webcaf@dsit.gov.uk</code>."
+        }) }}
+        {{ govukButton({ text: "Save and continue" }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

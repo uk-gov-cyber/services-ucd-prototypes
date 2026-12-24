@@ -1,0 +1,114 @@
+{% extends "layouts/webcaf-home.html" %}
+
+{% block pageTitle %}
+  My Cyber adviser account – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+{% endblock %}
+
+{% block content %}
+  {% set organisationName = activePersonaOrganisationName or 'Other - Support' %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">My Cyber adviser account</h1>
+      <div>
+        <p class="govuk-hint">On this page you can:</p>
+        <ul class="govuk-list govuk-list--bullet govuk-hint">
+          <li>add new systems</li>
+          <li>modify existing systems</li>
+          <li>manage users</li>
+          <li>view self-assessments</li>
+          <li>view stage 4 reviews</li>
+        </ul>
+      </div>
+
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: "Add a new system",
+          href: versionBase + "/complete/system-details"
+        }) }}
+        <a class="govuk-link govuk-link--no-visited-state" href="{{ versionBase }}/complete/view-systems">View systems</a>
+      </div>
+
+      <h2 class="govuk-heading-m govuk-!-margin-bottom-2">Continue a draft self-assessment</h2>
+      <p class="govuk-body govuk-!-margin-bottom-2 govuk-hint">You have 1 draft self-assessment ready to send</p>
+      <p class="govuk-body">
+        <a class="govuk-link govuk-link--no-visited-state" href="{{ versionBase }}/complete/draft-assessments">View 9 draft self-assessments</a>
+      </p>
+
+      {% set submittedCount = 2 %}
+      {% set reviewCount = 2 %}
+      {% set tipCount = 2 %}
+
+      <h3 class="govuk-heading-m govuk-!-margin-bottom-2">Self-assessments sent for review</h3>
+      {% if not submittedCount %}
+        <p class="govuk-body govuk-!-margin-bottom-2 govuk-hint">You don't have any submitted assessments.</p>
+      {% else %}
+        <p class="govuk-body govuk-!-margin-bottom-2 govuk-hint">
+          You have sent {{ submittedCount }} self-assessment{% if submittedCount != 1 %}s{% endif %} for review.
+        </p>
+        <p class="govuk-body" title="View {{ submittedCount }} submitted assessment(s)">
+          <a href="{{ versionBase }}/complete/submitted-assessments" class="govuk-link govuk-link--no-visited-state">
+            View self-assessments sent for review
+          </a>
+        </p>
+      {% endif %}
+
+      <h2 class="govuk-heading-m govuk-!-margin-bottom-2">Stage 4 reviews</h2>
+      {% if reviewCount %}
+        <p class="govuk-body" title="View {{ reviewCount }} review{% if reviewCount != 1 %}s{% endif %}">
+          <a href="{{ versionBase }}/complete/review-list" class="govuk-link govuk-link--no-visited-state">
+            You have {{ reviewCount }} stage 4 review{% if reviewCount != 1 %}s{% endif %}
+          </a>
+        </p>
+      {% else %}
+        <p class="govuk-body">You do not have any stage 4 reviews</p>
+      {% endif %}
+
+      <h2 class="govuk-heading-m govuk-!-margin-bottom-2">Stage 5 Targeted Improvement Plan (TIP)</h2>
+      {% if tipCount %}
+        <p class="govuk-body" title="View {{ tipCount }} TIP{% if tipCount != 1 %}s{% endif %}">
+          <a href="{{ versionBase }}/complete/tip-list" class="govuk-link govuk-link--no-visited-state">
+            View and manage your {{ tipCount }} TIP{% if tipCount != 1 %}s{% endif %}
+          </a>
+        </p>
+      {% else %}
+        <p class="govuk-body">You do not have any stage 5 TIPs</p>
+      {% endif %}
+    </div>
+
+    <div class="govuk-grid-column-one-third">
+      <h2 class="govuk-body" id="subsection-title">
+        Logged in as (
+        <a id="change_organisation" href="{{ versionBase }}/complete/org-change" class="govuk-link govuk-link--no-visited-state">change</a>)
+        <span class="govuk-heading-m" id="logged-in-as-org-name">{{ organisationName }}</span>
+      </h2>
+      <nav role="navigation" aria-labelledby="update_organisation-details">
+        <h2 id="update_organisation-details" class="govuk-visually-hidden">Update your organisation details</h2>
+        <ul class="govuk-list">
+          <li>
+            <a class="govuk-link govuk-link--no-visited-state" href="{{ versionBase }}/complete/organisation">Your organisation details</a>
+          </li>
+        </ul>
+      </nav>
+      <nav role="navigation" aria-labelledby="manage_users">
+        <h2 id="manage_users" class="govuk-visually-hidden">Manage users</h2>
+        <ul class="govuk-list">
+          <li>
+            <a class="govuk-link govuk-link--no-visited-state" href="{{ versionBase }}/complete/view-users">Manage users</a>
+          </li>
+        </ul>
+      </nav>
+      <nav role="navigation" aria-labelledby="previous_assessments">
+        <h2 id="previous_assessments" class="govuk-visually-hidden">View previous GovAssure submissions</h2>
+        <ul class="govuk-list">
+          <li>
+            <a class="govuk-link govuk-link--no-visited-state" href="{{ versionBase }}/complete/previous-govassure-submissions">View previous GovAssure submissions</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+{% endblock %}

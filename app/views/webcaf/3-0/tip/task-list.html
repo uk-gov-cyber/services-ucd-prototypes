@@ -1,0 +1,27 @@
+{% extends "layouts/webcaf.html" %}
+
+{% block pageTitle %}Create a Targeted Improvement Plan – GOV.UK Prototype Kit{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ assessment.system.name }}</span>
+      <h1 class="govuk-heading-l">Create a Targeted Improvement Plan</h1>
+      <ul class="govuk-task-list">
+        <li class="govuk-task-list__item govuk-task-list__item--with-link">
+          <div class="govuk-task-list__name-and-hint"><a class="govuk-link govuk-task-list__link" href="{{ journeyBase }}/recommendations/priority">Priority recommendations</a></div>
+          <div class="govuk-task-list__status">{{ priority.length }} recommendations</div>
+        </li>
+        <li class="govuk-task-list__item govuk-task-list__item--with-link">
+          <div class="govuk-task-list__name-and-hint"><a class="govuk-link govuk-task-list__link" href="{{ journeyBase }}/recommendations/other">Other recommendations</a></div>
+          <div class="govuk-task-list__status">{{ other.length }} recommendations</div>
+        </li>
+        <li class="govuk-task-list__item govuk-task-list__item--with-link">
+          <div class="govuk-task-list__name-and-hint"><a class="govuk-link govuk-task-list__link" href="{{ journeyBase }}/review-answers">Check your answers</a></div>
+          <div class="govuk-task-list__status">{{ tip.status }}</div>
+        </li>
+      </ul>
+      <p class="govuk-body"><a class="govuk-link" href="{{ journeyBase }}/iar-report-caf-1531">View final IARR</a></p>
+    </div>
+  </div>
+{% endblock %}

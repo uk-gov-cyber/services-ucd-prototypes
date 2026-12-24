@@ -1,0 +1,58 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}Edit user – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: versionBase + "/complete/view-users"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ activePersonaOrganisationName or 'Other - Support' }}</span>
+      <h1 class="govuk-heading-l">Edit user</h1>
+      <form class="form" method="post" action="{{ versionBase }}/complete/change-user?id={{ manageUser.id }}" novalidate>
+        {{ govukInput({
+          id: "firstName",
+          name: "firstName",
+          label: { text: "First name" },
+          classes: "govuk-input--width-20",
+          value: manageUser.firstName
+        }) }}
+        {{ govukInput({
+          id: "lastName",
+          name: "lastName",
+          label: { text: "Last name" },
+          classes: "govuk-input--width-20",
+          value: manageUser.lastName
+        }) }}
+        {{ govukInput({
+          id: "email",
+          name: "email",
+          label: { text: "Email address" },
+          classes: "govuk-input--width-20",
+          type: "email",
+          value: manageUser.email
+        }) }}
+        {{ govukRadios({
+          name: "role",
+          fieldset: {
+            legend: { text: "Select a user role" }
+          },
+          hint: { text: "Select one that applies" },
+          items: [
+            { value: "organisation_lead", text: "GovAssure lead", checked: manageUser.roleValue == "organisation_lead" },
+            { value: "organisation_user", text: "Organisation user", checked: manageUser.roleValue == "organisation_user" }
+          ]
+        }) }}
+        {{ govukButton({ text: "Save and continue" }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

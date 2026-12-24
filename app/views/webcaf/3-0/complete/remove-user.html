@@ -1,0 +1,40 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}Remove user – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: versionBase + "/complete/view-users"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <form class="form" action="{{ versionBase }}/complete/remove-user?id={{ manageUser.id }}" method="post" novalidate>
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-two-thirds">
+        {{ govukRadios({
+          classes: "govuk-radios--inline",
+          name: "action",
+          fieldset: {
+            legend: {
+              text: "Do you want to remove " + manageUser.name + "?",
+              isPageHeading: true,
+              classes: "govuk-fieldset__legend--l"
+            }
+          },
+          items: [
+            { value: "confirm", text: "Yes" },
+            { value: "skip", text: "No", checked: true }
+          ]
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+      </div>
+    </div>
+  </form>
+{% endblock %}

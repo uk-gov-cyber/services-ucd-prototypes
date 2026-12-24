@@ -1,0 +1,71 @@
+{% extends "layouts/webcaf-home.html" %}
+
+{% block pageTitle %}
+  My GovAssure lead account – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+{% endblock %}
+
+{% block content %}
+  {% set organisationName = activePersonaOrganisationName or 'HMRC' %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">My GovAssure lead account</h1>
+      <p class="govuk-body">On this page you can:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>manage users for {{ organisationName }}</li>
+        <li>start a new self-assessment</li>
+        <li>continue a draft self-assessment</li>
+        <li>view self-assessments already sent for review</li>
+        <li>view stage 4 reviews</li>
+        <li>view stage 5 Targeted Improvement Plans (TIPs)</li>
+      </ul>
+
+      {{ govukButton({ text: "Start a self-assessment", href: versionBase + "/complete/start-draft-assessment" }) }}
+
+      <h2 class="govuk-heading-m">Continue a draft self-assessment</h2>
+      {% if assessment and assessment.status == 'draft' %}
+        <p class="govuk-body"><a class="govuk-link" href="{{ versionBase }}/complete/draft-assessment">{{ assessment.system.name }}</a></p>
+      {% else %}
+        <p class="govuk-body">You do not have any draft self-assessments.</p>
+      {% endif %}
+
+      <h2 class="govuk-heading-m">Self-assessments sent for review</h2>
+      {% if assessment and assessment.status == 'submitted' %}
+        <p class="govuk-body"><a class="govuk-link" href="{{ versionBase }}/complete/submitted">{{ assessment.system.name }}</a></p>
+      {% else %}
+        <p class="govuk-body">You do not have any submitted assessments.</p>
+      {% endif %}
+
+      <h2 class="govuk-heading-m">Stage 4 reviews</h2>
+      {% if assessment and assessment.status == 'submitted' %}
+        <p class="govuk-body"><a class="govuk-link" href="{{ versionBase }}/complete/submitted">View submitted self-assessment</a></p>
+      {% else %}
+        <p class="govuk-body">You do not have any stage 4 reviews.</p>
+      {% endif %}
+
+      <h2 class="govuk-heading-m">Stage 5 Targeted Improvement Plan (TIP)</h2>
+      {% if review and review.finalised %}
+        <p class="govuk-body"><a class="govuk-link" href="{{ versionBase }}/tip/">Create a Targeted Improvement Plan</a></p>
+      {% else %}
+        <p class="govuk-body">You do not have any stage 5 TIPs.</p>
+      {% endif %}
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <aside class="app-step-nav-related app-step-nav-related--singular app-account-related" aria-labelledby="account-related-heading">
+        <h2 class="app-step-nav-related__heading" id="account-related-heading">
+          <span class="app-step-nav-related__pretitle govuk-caption-m">Logged in as</span>
+          {{ organisationName }}
+        </h2>
+        <nav aria-labelledby="account-related-heading">
+          <ul class="app-step-nav-related__links">
+            <li class="app-step-nav-related__link-item"><a class="govuk-link govuk-link--no-visited-state" href="{{ versionBase }}/complete/organisation">Your organisation details</a></li>
+            <li class="app-step-nav-related__link-item"><a class="govuk-link govuk-link--no-visited-state" href="{{ versionBase }}/complete/view-users">Manage users</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>
+  </div>
+{% endblock %}

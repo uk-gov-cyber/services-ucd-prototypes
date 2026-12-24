@@ -1,0 +1,92 @@
+{% extends "layouts/webcaf.html" %}
+
+{% set draftAssessments = [
+  {
+    name: "Khidr Sys-01",
+    profile: "Enhanced",
+    lastUpdated: "15 Dec 2026, 9:35 a.m. GMT"
+  },
+  {
+    name: "Ellie test",
+    profile: "Enhanced",
+    lastUpdated: "10 Dec 2026, 1:24 p.m. GMT"
+  },
+  {
+    name: "Lucy test",
+    profile: "Enhanced",
+    lastUpdated: "09 Dec 2026, 4:42 p.m. GMT"
+  },
+  {
+    name: "Peer review system",
+    profile: "Enhanced",
+    lastUpdated: "08 Dec 2026, 4:51 p.m. GMT"
+  },
+  {
+    name: "Clare test",
+    profile: "Enhanced",
+    lastUpdated: "07 Dec 2026, 1:25 p.m. GMT"
+  },
+  {
+    name: "Matt test",
+    profile: "Basic",
+    lastUpdated: "03 Dec 2026, 4 p.m. GMT"
+  },
+  {
+    name: "TestAsana",
+    profile: "Basic",
+    lastUpdated: "24 Nov 2026, 2:06 p.m. GMT"
+  },
+  {
+    name: "Adam test",
+    profile: "Enhanced",
+    lastUpdated: "18 Nov 2026, 2:23 p.m. GMT"
+  },
+  {
+    name: "Ash Test",
+    profile: "Enhanced",
+    lastUpdated: "17 Nov 2026, 10:45 a.m. GMT"
+  }
+] %}
+{% set draftHref = versionBase + "/complete/draft-assessment" %}
+
+{% block pageTitle %}Your draft self-assessments – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: versionBase + "/complete/my-account-dept"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-three-quarters">
+      <h1 class="govuk-heading-l">Your draft self-assessments</h1>
+      <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-table__caption--m">Continue a draft self-assessment</caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header">System name</th>
+            <th scope="col" class="govuk-table__header">Profile</th>
+            <th scope="col" class="govuk-table__header">Last updated on</th>
+            <th scope="col" class="govuk-table__header">Action</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for draft in draftAssessments %}
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell">{{ draft.name }}</td>
+              <td class="govuk-table__cell">{{ draft.profile }}</td>
+              <td class="govuk-table__cell">{{ draft.lastUpdated }}</td>
+              <td class="govuk-table__cell">
+                <a class="govuk-link" href="{{ draftHref }}" title="Continue editing the assessment">View</a>
+                <br>
+                <a class="govuk-link" href="{{ draftHref }}" title="Download assessment data in excel format">Download data (XLSX)</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

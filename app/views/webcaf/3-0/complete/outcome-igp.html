@@ -1,0 +1,64 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+
+{% block pageTitle %}{{ outcome.code }} {{ outcome.displayTitle }} – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBreadcrumbs({
+    items: [
+      {
+        text: "My account",
+        href: headerAccountHref
+      },
+      {
+        text: "Objective " + outcome.code + " - " + outcome.displayTitle
+      }
+    ]
+  }) }}
+  {% include "webcaf/3-0/complete/_progress.html" %}
+{% endblock %}
+
+{% block content %}
+  <span class="govuk-caption-l">{{ assessment.system.name }}</span>
+  <h1 class="govuk-heading-l">{{ outcome.code }} {{ outcome.displayTitle }}</h1>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukDetails({ summaryText: "Read the contributing outcome wording", text: outcome.description }) }}
+      <p class="govuk-body">You must read each indicator of good practice (IGP). Select the statements that apply to your systems. If you have alternative controls or exemptions you must still select the statements and add your comments to explain this.</p>
+      <form method="post" action="{{ versionBase }}/complete/outcome/{{ slug }}">
+        {% for group in groups %}
+          <div class="govuk-form-group">
+            <fieldset class="govuk-fieldset">
+              <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">{{ group.legend }}</legend>
+              <div class="govuk-hint">{{ group.hint }}</div>
+              <div class="govuk-checkboxes">
+                {% for item in group.items %}
+                  <div class="govuk-checkboxes__item">
+                    <input class="govuk-checkboxes__input" id="{{ item.code }}" name="indicators" type="checkbox" value="{{ item.code }}" {% if answer.selected[item.code] %}checked{% endif %}>
+                    <label class="govuk-label govuk-checkboxes__label" for="{{ item.code }}">{{ loop.index }}. {{ item.description }}</label>
+                  </div>
+                  {% if group.showComments %}
+                    <div class="govuk-checkboxes__conditional" id="conditional-{{ item.code }}">
+                      {{ govukTextarea({
+                        id: item.code + "-comment",
+                        name: "comment-" + item.code,
+                        label: { text: "You only need to add a comment if you are using alternative controls or exemptions (optional)" },
+                        value: answer.comments[item.code]
+                      }) }}
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </fieldset>
+          </div>
+        {% endfor %}
+        <div class="govuk-button-group">
+          {{ govukButton({ text: "Save and continue" }) }}
+          <a class="govuk-link" href="{{ versionBase }}/complete/objective/{{ objective.code | lower }}">Back to Objective {{ objective.code }}: {{ objective.displayTitle }}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

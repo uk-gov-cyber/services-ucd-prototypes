@@ -1,0 +1,13 @@
+{% extends "layouts/review.html" if not isPeer else "layouts/peer-review.html" %}
+
+{% block pageTitle %}{% if isPeer %}My peer reviewer account{% else %}My independent assurance reviewer account{% endif %} – GOV.UK Prototype Kit{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">{% if isPeer %}My peer reviewer account{% else %}My independent assurance reviewer account{% endif %}</h1>
+      <p class="govuk-body">Review a submitted CAF 4.0 self-assessment.</p>
+      <p class="govuk-body"><a class="govuk-link" href="{{ journeyBase }}/task-list">{{ assessment.system.name }}</a></p>
+    </div>
+  </div>
+{% endblock %}

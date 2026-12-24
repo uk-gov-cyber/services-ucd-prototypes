@@ -1,0 +1,13 @@
+{% extends "layouts/review.html" %}
+{% from "govuk/components/panel/macro.njk" import govukPanel %}
+
+{% block pageTitle %}Review finalised – GOV.UK Prototype Kit{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukPanel({ titleText: "Review finalised" }) }}
+      <p class="govuk-body"><a class="govuk-link" href="{{ journeyBase }}/report">View report</a></p>
+    </div>
+  </div>
+{% endblock %}

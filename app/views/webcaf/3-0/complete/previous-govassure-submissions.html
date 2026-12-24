@@ -1,0 +1,149 @@
+{% extends "layouts/webcaf-home.html" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+
+{% block pageTitle %}
+Previous GovAssure submissions – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+  {{ govukBreadcrumbs({
+    items: [
+      {
+        text: "My account",
+        href: versionBase + "/complete/my-account-dept"
+      },
+      {
+        text: "Previous GovAssure submissions"
+      }
+    ]
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set iarrHref = versionBase + "/review/report" %}
+  {% set peerReviewHref = versionBase + "/peer-review/report" %}
+  {% set tipHref = versionBase + "/tip" %}
+  {% set peerTipHref = versionBase + "/tip-pr" %}
+
+  {% macro submissionLinks(label, href) %}
+    <p class="govuk-body govuk-!-margin-bottom-0">
+      <a href="{{ href }}" class="govuk-link">View HTML<span class="govuk-visually-hidden"> {{ label }}</span></a>
+      |
+      <a href="{{ href }}" class="govuk-link">Download PDF<span class="govuk-visually-hidden"> {{ label }}</span></a>
+      |
+      <a href="{{ href }}" class="govuk-link">Download XLSX<span class="govuk-visually-hidden"> {{ label }}</span></a>
+    </p>
+  {% endmacro %}
+
+  {% macro selfAssessment(hasFollowOn) %}
+    <div class="{% if hasFollowOn %}govuk-!-margin-bottom-3{% endif %}">
+      <p class="govuk-body govuk-!-margin-bottom-0">
+        <strong>Self-assessment</strong>
+      </p>
+      {{ submissionLinks("Self-assessment", versionBase + "/complete/submitted") }}
+    </div>
+  {% endmacro %}
+
+  {% macro reviewLinks(label, href, hasTip) %}
+    <div class="{% if hasTip %}govuk-!-margin-bottom-3{% endif %}">
+      <p class="govuk-body govuk-!-margin-bottom-0">
+        <strong>{{ label }}</strong>
+      </p>
+      {{ submissionLinks(label, href) }}
+    </div>
+  {% endmacro %}
+
+  {% macro continueTip(href) %}
+    <div>
+      <p class="govuk-body govuk-!-margin-bottom-0">
+        <a href="{{ href }}" class="govuk-link">Continue TIP</a>
+      </p>
+    </div>
+  {% endmacro %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Previous GovAssure submissions</h1>
+      <p class="govuk-body">View completed GovAssure submissions from previous years by selecting a:</p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>stage 3 self-assessment</li>
+        <li>stage 4 Peer Review Report or Independent Assurance Review Report (IARR)</li>
+        <li>stage 5 Targeted Improvement Plan (TIP)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <table class="govuk-table">
+        <caption class="govuk-table__caption govuk-table__caption--m">
+          GovAssure 2025 to 2026
+        </caption>
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            <th scope="col" class="govuk-table__header govuk-!-width-one-quarter">System</th>
+            <th scope="col" class="govuk-table__header govuk-!-width-one-quarter">Profile</th>
+            <th scope="col" class="govuk-table__header govuk-!-width-one-half">Submission</th>
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          <tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header">Kieran test</th>
+            <td class="govuk-table__cell">Enhanced</td>
+            <td class="govuk-table__cell">
+              {{ selfAssessment(false) }}
+            </td>
+          </tr>
+          <tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header">Clare test</th>
+            <td class="govuk-table__cell">Basic</td>
+            <td class="govuk-table__cell">
+              {{ selfAssessment(true) }}
+              {{ reviewLinks("IARR", iarrHref, false) }}
+            </td>
+          </tr>
+          <tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header">Khidr Sys-01</th>
+            <td class="govuk-table__cell">Basic</td>
+            <td class="govuk-table__cell">
+              {{ selfAssessment(true) }}
+              {{ reviewLinks("Peer Review Report", peerReviewHref, true) }}
+              {{ continueTip(peerTipHref) }}
+            </td>
+          </tr>
+          <tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header">Peer review system</th>
+            <td class="govuk-table__cell">Basic</td>
+            <td class="govuk-table__cell">
+              {{ selfAssessment(false) }}
+            </td>
+          </tr>
+          <tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header">Domains 000999</th>
+            <td class="govuk-table__cell">Basic</td>
+            <td class="govuk-table__cell">
+              {{ selfAssessment(true) }}
+              {{ reviewLinks("IARR", iarrHref, true) }}
+              {{ continueTip(tipHref) }}
+            </td>
+          </tr>
+          <tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header">Domains 000098</th>
+            <td class="govuk-table__cell">Enhanced</td>
+            <td class="govuk-table__cell">
+              {{ selfAssessment(false) }}
+            </td>
+          </tr>
+          <tr class="govuk-table__row">
+            <th scope="row" class="govuk-table__header">Chidi Test System 1</th>
+            <td class="govuk-table__cell">Basic</td>
+            <td class="govuk-table__cell">
+              {{ selfAssessment(false) }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "layouts/review.html" %}
+
+{% block pageTitle %}Finalise review – GOV.UK Prototype Kit{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Finalise review</h1>
+      <p class="govuk-body">Finalising locks the report and creates the stage 5 Targeted Improvement Plan.</p>
+      <form method="post" action="{{ journeyBase }}/finalise">
+        {{ govukButton({ text: "Finalise review" }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -6,7 +6,8 @@ const {
   startJourneySegment,
   startJourneyBase,
   documentationBase,
-  DOCUMENTATION_SLUGS
+  DOCUMENTATION_SLUGS,
+  usesCurrentChrome
 } = require('./versions')
 const recommendationsStories = require('./recommendations-user-stories')
 const caf1531Stories = require('./caf-1531-user-stories')
@@ -137,7 +138,7 @@ function loadMock (version) {
 }
 
 function loadPersonas (version) {
-  if (version !== '2-0') {
+  if (!usesCurrentChrome(version)) {
     return null
   }
   return require(path.join(__dirname, '..', 'views', 'webcaf', version, 'personas.js'))
@@ -170,14 +171,19 @@ function versionLocalsMiddleware (version) {
     res.locals.versionBase = base
     res.locals.mock = mock
     res.locals.headerSignedOut = !getVersionEmail(req, version)
+    // Prototype helper: 3-0 self-assessment task list only. Other journeys keep their own fill-sample links.
+    res.locals.showWebcafFillSampleFooterLink = version === '3-0' && (
+      req.path === `${base}/complete/draft-assessment` ||
+      req.path === `${base}/complete/start-draft-assessment`
+    )
     res.locals.headerServiceHref = `${startJourneyBase(version)}/`
     res.locals.startJourneySegment = startJourneySegment(version)
     res.locals.headerAccountHref = `${base}/complete/my-account-dept`
     res.locals.headerSignOutHref = `${base}/complete/sign-out`
-    // Service navigation on 2-0 already separates chrome from content;
+    // Service navigation on current chrome versions already separates chrome from content;
     // body class scopes the main padding override in application.scss.
-    if (version === '2-0') {
-      res.locals.bodyClasses = 'app-webcaf-2-0'
+    if (usesCurrentChrome(version)) {
+      res.locals.bodyClasses = version === '3-0' ? 'app-webcaf-3-0' : 'app-webcaf-2-0'
       if (personasApi) {
         const { persona, orgId, organisationName, accountPath } = getActivePersonaState(req, version, personasApi)
         res.locals.activePersona = persona
@@ -193,7 +199,7 @@ function versionLocalsMiddleware (version) {
 }
 
 function mountPersonaRoutes (router, version) {
-  if (version !== '2-0') {
+  if (!usesCurrentChrome(version)) {
     return
   }
   const base = versionBase(version)
@@ -247,18 +253,20 @@ function mountPersonaRoutes (router, version) {
     return res.redirect(applyPersonaSwitch(req, personaId, orgId))
   })
 
-  // Soft-guard SLA admin URLs for non–GA-lead personas
-  router.use(base, (req, res, next) => {
-    const slaAdminPath = /\/complete\/(access-and-control|manage-portfolio|sla-)/
-    if (!slaAdminPath.test(req.path)) {
-      return next()
-    }
-    const { persona, accountPath } = getActivePersonaState(req, version, personasApi)
-    if (persona.id === 'ga-lead') {
-      return next()
-    }
-    return res.redirect(accountPath)
-  })
+  // Soft-guard SLA admin URLs for non–GA-lead personas. Version 3-0 has no SLA.
+  if (version === '2-0') {
+    router.use(base, (req, res, next) => {
+      const slaAdminPath = /\/complete\/(access-and-control|manage-portfolio|sla-)/
+      if (!slaAdminPath.test(req.path)) {
+        return next()
+      }
+      const { persona, accountPath } = getActivePersonaState(req, version, personasApi)
+      if (persona.id === 'ga-lead') {
+        return next()
+      }
+      return res.redirect(accountPath)
+    })
+  }
 }
 
 function mountJourneyRouters (router, version) {
@@ -282,7 +290,7 @@ function mountAuthRoutes (router, version) {
     res.redirect(`${base}/complete/sign-in`)
   })
 
-  if (version === '2-0') {
+  if (usesCurrentChrome(version)) {
     router.get(`${base}/complete/session-ended`, (req, res) => {
       clearVersionAccountSession(req, version)
       res.locals.headerSignedOut = true
@@ -403,7 +411,7 @@ function getPostAuthRedirect (req, version, base) {
 }
 
 function mountStartJourneyRedirects (router, version) {
-  if (version !== '2-0') {
+  if (!usesCurrentChrome(version)) {
     return
   }
   const base = versionBase(version)
@@ -413,7 +421,7 @@ function mountStartJourneyRedirects (router, version) {
 }
 
 function mountLandingRoutes (router, version) {
-  if (version !== '2-0') {
+  if (!usesCurrentChrome(version)) {
     return
   }
   const base = versionBase(version)
@@ -468,6 +476,9 @@ function mountDocumentationRoutes (router, version) {
 
   for (const slug of DOCUMENTATION_SLUGS) {
     if (STORIES_BOARD_SLUGS.includes(slug)) {
+      continue
+    }
+    if (version === '3-0' && slug === 'SLA') {
       continue
     }
     const renderDoc = (req, res) => {

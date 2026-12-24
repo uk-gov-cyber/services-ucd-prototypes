@@ -1,0 +1,46 @@
+{% extends "layouts/review.html" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+
+{% block pageTitle %}Review {{ outcome.code }} – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: journeyBase + "/objective/" + outcome.objectiveCode }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">{{ outcome.code }} {{ outcome.title }}</h1>
+      <p class="govuk-body">Self-assessment status: {{ selfAnswer.status }}</p>
+      <p class="govuk-body">{{ selfAnswer.summary }}</p>
+      <form method="post" action="{{ journeyBase }}/outcome/{{ slug }}">
+        {% for group in groups %}
+          <h2 class="govuk-heading-m">{{ group.legend }}</h2>
+          {% for item in group.items %}
+            {{ govukRadios({
+              name: "igp-" + item.code,
+              classes: "govuk-radios--inline",
+              fieldset: { legend: { text: item.description } },
+              items: [
+                { value: "yes", text: "Yes", checked: reviewAnswer.igpAnswers[item.code] == "yes" },
+                { value: "no", text: "No", checked: reviewAnswer.igpAnswers[item.code] == "no" }
+              ]
+            }) }}
+          {% endfor %}
+        {% endfor %}
+        {{ govukRadios({
+          name: "decision",
+          fieldset: { legend: { text: "Review status", classes: "govuk-fieldset__legend--m" } },
+          items: [
+            { value: "Achieved", text: "Achieved", checked: reviewAnswer.decision == "Achieved" },
+            { value: "Partially achieved", text: "Partially achieved", checked: reviewAnswer.decision == "Partially achieved" },
+            { value: "Not achieved", text: "Not achieved", checked: reviewAnswer.decision == "Not achieved" }
+          ]
+        }) }}
+        {{ govukTextarea({ id: "summary", name: "summary", label: { text: "Review summary" }, value: reviewAnswer.summary }) }}
+        {{ govukButton({ text: "Save and continue" }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% block pageTitle %}Choose your Government CAF profile – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBreadcrumbs({
+    items: [
+      {
+        text: "My account",
+        href: headerAccountHref
+      },
+      {
+        text: "Edit draft self-assessment",
+        href: versionBase + "/complete/draft-assessment"
+      },
+      {
+        text: "Choose Profile"
+      }
+    ]
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if assessment.system.name %}
+        <span class="govuk-caption-l">{{ assessment.system.name }}</span>
+      {% endif %}
+      <h1 class="govuk-heading-l">Choose your Government CAF profile</h1>
+      <p class="govuk-body">Every system going through GovAssure must be assigned a Government CAF Profile. The two profiles are Basic and Enhanced. You should already have agreed the profile for your system during stage 2.</p>
+      <p class="govuk-body">You can read more in the <a class="govuk-link" href="https://www.security.gov.uk/policy-and-guidance/govassure/stage-2-in-scope-systems-and-assigning-target-caf-profile/#section_5_assign-government-caf-profiles-to-critical-systems" target="_blank" rel="noreferrer noopener">assign CAF profiles to your systems guidance (opens in new tab)</a>.</p>
+      <form method="post" action="{{ versionBase }}/complete/caf-profile">
+        {{ govukRadios({
+          name: "cafProfile",
+          fieldset: { legend: { text: "Choose a profile for this system", classes: "govuk-fieldset__legend--m" } },
+          hint: { text: "Select one option" },
+          items: [
+            { value: "baseline", text: "Basic", checked: assessment.cafProfile == "baseline" },
+            { value: "enhanced", text: "Enhanced", checked: assessment.cafProfile == "enhanced" }
+          ]
+        }) }}
+        {{ govukButton({ text: "Save and continue" }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

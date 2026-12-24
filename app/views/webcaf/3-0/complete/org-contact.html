@@ -1,0 +1,72 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageTitle %}Add contact details – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: versionBase + "/complete/organisation"
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set organisationName = activePersonaOrganisationName or (activePersona.organisationName if activePersona else mock.organisationName) %}
+  {% set contactName = activePersona.contactName if activePersona and activePersona.contactName else (activePersona.name if activePersona else mock.orgfullName) %}
+  {% set contactRole = activePersona.contactRole if activePersona and activePersona.contactRole else (activePersona.role if activePersona else mock.orgRole) %}
+  {% set contactEmail = activePersona.contactEmail if activePersona and activePersona.contactEmail else (activePersona.email if activePersona else mock.orgEmail) %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">
+        <span class="govuk-caption-l">{{ organisationName }}</span>
+        Add contact details
+      </h1>
+
+      <form class="form" action="{{ versionBase }}/complete/organisation" method="post" novalidate>
+        <p class="govuk-body">We are collecting your contact details, so that the GovAssure team can get in touch with you.</p>
+
+        {{ govukInput({
+          label: {
+            text: "Full name"
+          },
+          id: "orgfullName",
+          name: "orgfullName",
+          autocomplete: "name",
+          spellcheck: false,
+          classes: "govuk-input--width-20",
+          value: contactName
+        }) }}
+
+        {{ govukInput({
+          label: {
+            text: "Organisation role"
+          },
+          id: "orgRole",
+          name: "orgRole",
+          classes: "govuk-input--width-20",
+          value: contactRole
+        }) }}
+
+        {{ govukInput({
+          label: {
+            text: "Email address"
+          },
+          hint: {
+            text: "Use a current work email address"
+          },
+          id: "orgEmail",
+          name: "orgEmail",
+          type: "email",
+          autocomplete: "email",
+          spellcheck: false,
+          value: contactEmail
+        }) }}
+
+        {{ govukButton({
+          text: "Continue"
+        }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

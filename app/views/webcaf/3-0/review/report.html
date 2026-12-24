@@ -1,0 +1,116 @@
+{% extends "layouts/review.html" %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+
+{% block pageTitle %}{% if isPeer %}GovAssure Peer Review Report{% else %}GovAssure Independent Assurance Review Report (IARR){% endif %} – GOV.UK Prototype Kit{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <h1 class="govuk-heading-xl">{% if isPeer %}GovAssure Peer Review Report{% else %}GovAssure Independent Assurance Review Report (IARR){% endif %}</h1>
+      <p class="govuk-body">{{ assessment.system.name }}. CAF 4.0. {{ reviewTypeLabel }}.</p>
+      {% if showIgp %}
+        <p class="govuk-body">This report includes the IGP statements linked to each risk.</p>
+      {% endif %}
+
+      <h2 class="govuk-heading-l">System overview</h2>
+      <p class="govuk-body">{{ assessment.system.description }}</p>
+      <h2 class="govuk-heading-l">Period of review</h2>
+      <p class="govuk-body">{{ review.period }}</p>
+      <h2 class="govuk-heading-l">Review method</h2>
+      <p class="govuk-body">{{ review.method }}</p>
+      <h2 class="govuk-heading-l">Quality of evidence</h2>
+      <p class="govuk-body">{{ review.evidence }}</p>
+
+      {% for objective in objectives %}
+        <h2 class="govuk-heading-l">Objective {{ objective.code }}: {{ objective.title }}</h2>
+        {% if review.objectives[objective.code] %}
+          <p class="govuk-body"><strong>Areas of good practice:</strong> {{ review.objectives[objective.code].goodPractice }}</p>
+          <p class="govuk-body"><strong>Areas for improvement:</strong> {{ review.objectives[objective.code].improvement }}</p>
+        {% endif %}
+        {% for principle in objective.principles %}
+          {% for outcome in principle.outcomes %}
+            {% set recorded = review.outcomes[outcome.code] %}
+            <h3 class="govuk-heading-m">{{ outcome.code }} {{ outcome.title }}</h3>
+            <p class="govuk-body">Self-assessment: {{ decoratedOutcomes[outcome.code].status }}. Review: {{ recorded.decision if recorded else "Not recorded" }}.</p>
+            <p class="govuk-body">{{ recorded.summary if recorded }}</p>
+            {% if recorded and recorded.risks.length %}
+              {% for risk in recorded.risks %}
+                {% if not isPeer %}
+                  <h4 class="govuk-heading-s">Risk {{ loop.index }}</h4>
+                  <p class="govuk-body">{{ risk.risk }}</p>
+                {% endif %}
+                {% set recs %}
+                  <ul class="govuk-list govuk-list--bullet">
+                    {% for detail in risk.details %}<li>{{ detail }}</li>{% endfor %}
+                  </ul>
+                {% endset %}
+                {{ govukDetails({ summaryText: "Recommendations", html: recs }) }}
+                {% if showIgp and risk.igps.length %}
+                  {% set igpHtml %}
+                    <ul class="govuk-list govuk-list--bullet">
+                      {% for code in risk.igps %}<li>{{ code }}</li>{% endfor %}
+                    </ul>
+                  {% endset %}
+                  {{ govukDetails({ summaryText: "IGP statements", html: igpHtml }) }}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      {% endfor %}
+
+      {% if not isPeer %}
+        <h2 class="govuk-heading-l">Full table of risks and recommendations</h2>
+        <p class="govuk-body">Each risk is numbered Risk 1, Risk 2, and so on, from the order recorded for that contributing outcome.</p>
+        <table class="govuk-table" id="a3a-table-risks">
+          <thead class="govuk-table__head">
+            <tr class="govuk-table__row">
+              <th class="govuk-table__header">Risk number</th>
+              <th class="govuk-table__header">Contributing outcome</th>
+              <th class="govuk-table__header">Risk description</th>
+            </tr>
+          </thead>
+          <tbody class="govuk-table__body">
+            {% for group in riskGroups %}
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">{{ group.label }}</td>
+                <td class="govuk-table__cell">{{ group.outcomeCode }} {{ group.outcomeTitle }}</td>
+                <td class="govuk-table__cell">{{ group.risk }}</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell" colspan="3">
+                  {% set recs %}
+                    <ul class="govuk-list govuk-list--bullet">
+                      {% for detail in group.recommendations %}<li>{{ detail }}</li>{% endfor %}
+                    </ul>
+                  {% endset %}
+                  {{ govukDetails({ summaryText: "Recommendations", html: recs }) }}
+                  {% if showIgp %}
+                    {% set igpHtml %}
+                      <ul class="govuk-list govuk-list--bullet">
+                        {% for item in group.igps %}<li>{{ item }}</li>{% endfor %}
+                      </ul>
+                    {% endset %}
+                    {{ govukDetails({ summaryText: "IGP statements", html: igpHtml }) }}
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <h2 class="govuk-heading-l">Full table of recommendations</h2>
+        <ul class="govuk-list govuk-list--bullet">
+          {% for rec in recommendations %}
+            <li>{{ rec.id }}: {{ rec.text }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <p class="govuk-body"><a class="govuk-link" href="{{ journeyBase }}/revisions">Report history</a></p>
+      {% if not review.finalised %}
+        {{ govukButton({ text: "Finalise review", href: journeyBase + "/finalise" }) }}
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

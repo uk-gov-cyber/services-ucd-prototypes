@@ -1,7 +1,9 @@
 'use strict'
 
-const VERSIONS = ['1-0', '2-0']
+const VERSIONS = ['1-0', '2-0', '3-0']
 const DEFAULT_VERSION = '1-0'
+const CURRENT_VERSION = '2-0'
+const FUTURE_VERSIONS = ['3-0']
 
 const DOCUMENTATION_SLUGS = ['recommendations-user-stories', 'caf-1531-user-stories', 'CAF-738', 'CAF-655', 'CAF-1253', 'CAF-1025', 'CAF-1321', 'CAF-1531', 'SLA']
 
@@ -18,16 +20,23 @@ const VERSION_META = {
   '1-0': {
     label: 'Version 1.0',
     shortLabel: 'v1.0',
-    lastUpdated: '23 December 2026',
+    lastUpdated: '24 December 2026',
     status: 'Current',
     description: 'Previous version from before November 2026.'
   },
   '2-0': {
     label: 'Version 2.0',
     shortLabel: 'v2.0',
-    lastUpdated: '23 December 2026',
-    status: 'Design',
+    lastUpdated: '24 December 2026',
+    status: 'Current',
     description: 'Latest version from December 2026 onwards.'
+  },
+  '3-0': {
+    label: 'Version 3.0',
+    shortLabel: 'v3.0',
+    lastUpdated: '24 December 2026',
+    status: 'Future',
+    description: 'Clean to-be version aligned with live WebCAF journeys, CAF 4.0, and the merged CAF tickets.'
   }
 }
 
@@ -39,8 +48,12 @@ function versionBase (version) {
   return `/webcaf/${version}`
 }
 
+function usesCurrentChrome (version) {
+  return version === '2-0' || version === '3-0'
+}
+
 function startJourneySegment (version) {
-  return version === '2-0' ? 'start' : 'caf-738'
+  return usesCurrentChrome(version) ? 'start' : 'caf-738'
 }
 
 function startJourneyBase (version) {
@@ -78,6 +91,10 @@ function versionContents (version) {
     },
     signInPage: {
       href: `${base}/complete/sign-in`
+    },
+    // Direct entry to the Cyber adviser account page, which exists for every versioned prototype.
+    cyberAdviserAccountPage: {
+      href: `${base}/complete/my-account-dept`
     },
     quickLinks: [
       {
@@ -203,11 +220,30 @@ function versionContents (version) {
     ]
   }
 
-  // Landing page exists for 2-0 only; keep Access WebCAF off 1-0 popular links.
-  if (version === '2-0') {
+  // Landing page exists for current chrome versions; keep Access WebCAF off 1-0 popular links.
+  if (usesCurrentChrome(version)) {
     contents.accessPage = {
       href: `${base}/landing`
     }
+  }
+
+  if (version === '3-0') {
+    contents.workInProgress = contents.workInProgress.filter(item => item.title !== 'System Level Access (SLA)')
+    contents.documentation = contents.documentation.map(item => {
+      if (item.title === 'CAF-1025 recommendations, risks and IGPs') {
+        return {
+          ...item,
+          description: 'IGP checkboxes on each risk, merged into the independent review journey.'
+        }
+      }
+      if (item.title === 'CAF-1321 recommendations and actions') {
+        return {
+          ...item,
+          description: 'Risk parent cards with numbered recommendations, then reorder before check.'
+        }
+      }
+      return item
+    })
   }
 
   return contents
@@ -217,9 +253,15 @@ function listVersionsNewestFirst () {
   return [...VERSIONS].reverse()
 }
 
+function listOtherVersionsNewestFirst () {
+  return listVersionsNewestFirst().filter(version => version !== CURRENT_VERSION && !FUTURE_VERSIONS.includes(version))
+}
+
 module.exports = {
   VERSIONS,
   DEFAULT_VERSION,
+  CURRENT_VERSION,
+  FUTURE_VERSIONS,
   DOCUMENTATION_SLUGS,
   JOURNEYS,
   VERSION_META,
@@ -229,7 +271,9 @@ module.exports = {
   displayLabel,
   versionContents,
   listVersionsNewestFirst,
+  listOtherVersionsNewestFirst,
   startJourneySegment,
   startJourneyBase,
-  documentationBase
+  documentationBase,
+  usesCurrentChrome
 }

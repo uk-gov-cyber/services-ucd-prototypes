@@ -3,7 +3,7 @@
   Opened from the footer "Switch user type" link. Falls back to
   /complete/org-change when JavaScript is unavailable.
 #}
-{% if version == '2-0' and personaSwitcherRows %}
+{% if (version == '2-0' or version == '3-0') and personaSwitcherRows %}
   {% from "govuk/components/button/macro.njk" import govukButton %}
 
   <div

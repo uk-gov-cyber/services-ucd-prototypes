@@ -4,7 +4,7 @@
 #}
 {% set docVersion = version | default('1-0') %}
 {% set webcafVersionBase = webcafVersionBase | default(versionBase | default('/webcaf/' + docVersion)) %}
-{% if docVersion == '2-0' %}
+{% if docVersion == '2-0' or docVersion == '3-0' %}
   {% set webcafStartBase = webcafStartBase | default(startBase | default(webcafVersionBase + '/start')) %}
 {% else %}
   {% set webcafStartBase = webcafStartBase | default(startBase | default(webcafVersionBase + '/caf-738')) %}

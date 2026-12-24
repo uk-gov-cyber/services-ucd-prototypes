@@ -1,0 +1,97 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+
+{% block pageTitle %}Objective {{ objective.code }}: {{ objective.displayTitle }} – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBreadcrumbs({
+    items: [
+      {
+        text: "My account",
+        href: headerAccountHref
+      },
+      {
+        text: "Objective " + objective.code + " - " + objective.displayTitle
+      }
+    ]
+  }) }}
+  {% include "webcaf/3-0/complete/_progress.html" %}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ assessment.system.name }}</span>
+      <h1 class="govuk-heading-l">Objective {{ objective.code }}: {{ objective.displayTitle }}</h1>
+      <p class="govuk-hint">{{ objective.description }}</p>
+
+      {% for principle in objective.principles %}
+        <h2 class="govuk-heading-m">Principle: {{ principle.code }} {{ principle.displayTitle }}</h2>
+        {{ govukDetails({
+          summaryText: "Read the principle wording",
+          html: principle.description + ' <a class="govuk-link" href="' + principle.ncscHref + '" target="_blank" rel="noreferrer noopener">Read more about this principle (opens in new tab)</a>'
+        }) }}
+        {% if loop.first %}
+          <p class="govuk-body">Provide your answers for each principle. You can review the status of individual outcomes below each principle and change your answers if you need to.</p>
+        {% endif %}
+        <dl class="govuk-summary-list">
+          {% for outcome in principle.outcomes %}
+            {% set answer = decoratedOutcomes[outcome.code] %}
+            <div class="govuk-summary-list__row">
+              {% if answer and answer.confirmed %}
+                <dt class="govuk-summary-list__key">{{ outcome.code }} {{ outcome.displayTitle }}</dt>
+                <dd class="govuk-summary-list__value">
+                  {% if answer.status == "Achieved" %}
+                    {{ govukTag({ text: answer.status, classes: "govuk-tag--green" }) }}
+                  {% elif answer.status == "Partially achieved" %}
+                    {{ govukTag({ text: answer.status, classes: "govuk-tag--yellow" }) }}
+                  {% else %}
+                    {{ govukTag({ text: answer.status, classes: "govuk-tag--red" }) }}
+                  {% endif %}
+                  {% if answer.profileMet == "Not met" or answer.profileMet == "No" %}
+                    <br><br>
+                    <strong>{{ profileLabel }} profile</strong>
+                    {{ govukTag({ text: "Not met", classes: "govuk-tag--grey" }) }}
+                  {% endif %}
+                </dd>
+                <dd class="govuk-summary-list__actions">
+                  <a class="govuk-link" href="{{ versionBase }}/complete/outcome/{{ outcome.slug }}">Change<span class="govuk-visually-hidden"> Edit {{ outcome.code }} {{ outcome.displayTitle }}</span></a>
+                </dd>
+              {% else %}
+                <dt class="govuk-summary-list__key">{{ outcome.code }} {{ outcome.displayTitle }}</dt>
+                <dd class="govuk-summary-list__value"></dd>
+                <dd class="govuk-summary-list__actions">
+                  <a class="govuk-link" href="{{ versionBase }}/complete/outcome/{{ outcome.slug }}">Add your answers<span class="govuk-visually-hidden"> Add answers to {{ outcome.code }} {{ outcome.displayTitle }}</span></a>
+                </dd>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </dl>
+      {% endfor %}
+
+      {% if not isFinalObjective %}
+        <form method="post" action="{{ versionBase }}/complete/objective/{{ objective.code | lower }}">
+          {{ govukRadios({
+            name: "action",
+            fieldset: { legend: { text: "Do you want to go to the next objective?", classes: "govuk-fieldset__legend--m" } },
+            items: [
+              { value: "confirm", text: "Yes", checked: true },
+              { value: "skip", text: "No" }
+            ],
+            classes: "govuk-radios--inline"
+          }) }}
+          {{ govukButton({ text: "Save and continue" }) }}
+        </form>
+      {% else %}
+        {{ govukButton({
+          text: "Back to draft self-assessment",
+          href: versionBase + "/complete/draft-assessment",
+          classes: "govuk-button--secondary"
+        }) }}
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

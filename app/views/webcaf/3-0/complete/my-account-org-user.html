@@ -1,0 +1,28 @@
+{% extends "layouts/webcaf-home.html" %}
+
+{% block pageTitle %}
+  My organisation user account – GOV.UK Prototype Kit
+{% endblock %}
+
+{% block beforeContent %}
+  {% include "includes/webcaf-account-before-content.njk" %}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">My organisation user account</h1>
+      <p class="govuk-body">On this page you can continue a draft self-assessment and view submitted assessments.</p>
+      {% if assessment and assessment.status == 'draft' %}
+        <p class="govuk-body"><a class="govuk-link" href="{{ versionBase }}/complete/draft-assessment">Continue {{ assessment.system.name }}</a></p>
+      {% elif assessment and assessment.status == 'submitted' %}
+        <p class="govuk-body"><a class="govuk-link" href="{{ versionBase }}/complete/submitted">{{ assessment.system.name }}</a></p>
+      {% else %}
+        <p class="govuk-body">You do not have any draft self-assessments.</p>
+      {% endif %}
+      {% if review and review.finalised %}
+        <p class="govuk-body"><a class="govuk-link" href="{{ versionBase }}/tip/">View stage 5 TIP</a></p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

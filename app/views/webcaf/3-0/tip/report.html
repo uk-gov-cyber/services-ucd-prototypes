@@ -1,0 +1,20 @@
+{% extends "layouts/webcaf.html" %}
+
+{% block pageTitle %}Targeted Improvement Plan report – GOV.UK Prototype Kit{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Targeted Improvement Plan report</h1>
+      <p class="govuk-body">{{ assessment.system.name }}</p>
+      {% for rec in recommendations %}
+        <h2 class="govuk-heading-m">{{ rec.id }}</h2>
+        {% if rec.risk %}<p class="govuk-body">Risk {{ rec.riskNumber }}: {{ rec.risk }}</p>{% endif %}
+        <p class="govuk-body">{{ rec.text }}</p>
+        {% if tip.actions[rec.id] %}
+          <p class="govuk-body">{{ tip.actions[rec.id].action or tip.actions[rec.id].reason }}</p>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

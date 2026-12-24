@@ -1,0 +1,33 @@
+{% extends "layouts/review.html" %}
+
+{% block pageTitle %}{% if isPeer %}Peer review a WebCAF self-assessment{% else %}Review a WebCAF self-assessment{% endif %} – GOV.UK Prototype Kit{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ assessment.system.name }}</span>
+      <h1 class="govuk-heading-l">{% if isPeer %}Peer review a WebCAF self-assessment{% else %}Review a WebCAF self-assessment{% endif %}</h1>
+      <ul class="govuk-task-list">
+        <li class="govuk-task-list__item govuk-task-list__item--with-link">
+          <div class="govuk-task-list__name-and-hint"><a class="govuk-link govuk-task-list__link" href="{{ journeyBase }}/system-and-scope">Confirm system and scope</a></div>
+          <div class="govuk-task-list__status">{{ "Completed" if review.systemConfirmed else "Not started" }}</div>
+        </li>
+        {% for objective in objectives %}
+          <li class="govuk-task-list__item govuk-task-list__item--with-link">
+            <div class="govuk-task-list__name-and-hint"><a class="govuk-link govuk-task-list__link" href="{{ journeyBase }}/objective/{{ objective.code }}">Objective {{ objective.code }}: {{ objective.title }}</a></div>
+            <div class="govuk-task-list__status">{% if review.objectives[objective.code] %}Completed{% else %}Not started{% endif %}</div>
+          </li>
+        {% endfor %}
+        <li class="govuk-task-list__item govuk-task-list__item--with-link">
+          <div class="govuk-task-list__name-and-hint"><a class="govuk-link govuk-task-list__link" href="{{ journeyBase }}/review-details">Review period, method and evidence</a></div>
+          <div class="govuk-task-list__status">{{ "Completed" if review.period else "Not started" }}</div>
+        </li>
+        <li class="govuk-task-list__item govuk-task-list__item--with-link">
+          <div class="govuk-task-list__name-and-hint"><a class="govuk-link govuk-task-list__link" href="{{ journeyBase }}/create-report">Create report</a></div>
+          <div class="govuk-task-list__status">{{ "Completed" if review.reports.length else "Not started" }}</div>
+        </li>
+      </ul>
+      <p class="govuk-body"><a class="govuk-link" href="{{ journeyBase }}/fill-sample">Fill remaining review answers with sample data</a></p>
+    </div>
+  </div>
+{% endblock %}

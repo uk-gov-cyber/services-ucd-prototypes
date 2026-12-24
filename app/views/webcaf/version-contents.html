@@ -29,7 +29,7 @@
         <div class="govuk-grid-row">
           <div class="govuk-grid-column-full">
             <h2 class="govuk-heading-m" id="quick-links-heading">Quick links</h2>
-            <ul class="app-version-contents__popular-list">
+            <ul class="app-version-contents__popular-list{% if contents.accessPage and contents.cyberAdviserAccountPage %} app-version-contents__popular-list--2x2{% endif %}">
               {% if contents.accessPage %}
               <li class="app-version-contents__popular-list-item">
                 <a class="app-version-contents__popular-list-link" href="{{ contents.accessPage.href }}">
@@ -50,6 +50,14 @@
                   <span class="app-version-contents__popular-list-text">Sign-in page</span>
                 </a>
               </li>
+              {% if contents.cyberAdviserAccountPage %}
+              <li class="app-version-contents__popular-list-item">
+                <a class="app-version-contents__popular-list-link" href="{{ contents.cyberAdviserAccountPage.href }}">
+                  <span class="app-version-contents__popular-list-icon" aria-hidden="true"></span>
+                  <span class="app-version-contents__popular-list-text">My Cyber adviser account</span>
+                </a>
+              </li>
+              {% endif %}
             </ul>
           </div>
         </div>

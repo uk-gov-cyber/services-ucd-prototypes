@@ -1,0 +1,59 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+{% block pageTitle %}Choose a review type for your self-assessment – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBreadcrumbs({
+    items: [
+      {
+        text: "My account",
+        href: headerAccountHref
+      },
+      {
+        text: "Edit draft self-assessment",
+        href: versionBase + "/complete/draft-assessment"
+      },
+      {
+        text: "Choose review type"
+      }
+    ]
+  }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if assessment.system.name %}
+        <span class="govuk-caption-l">{{ assessment.system.name }}</span>
+      {% endif %}
+      {% if assessment.cafProfile == "enhanced" %}
+        <h1 class="govuk-heading-l">You have chosen an Enhanced CAF Profile for this system</h1>
+        <p class="govuk-body">This means your self-assessment must have an Independent Assurance Review.</p>
+        {{ govukButton({ text: "Continue", href: versionBase + "/complete/draft-assessment" }) }}
+      {% else %}
+        <h1 class="govuk-heading-l">Choose a review type for your self-assessment</h1>
+        <p class="govuk-body">During the scoping phases, you agreed how your self-assessment will be reviewed in stage 4</p>
+        <form method="post" action="{{ versionBase }}/complete/review-type">
+          {{ govukRadios({
+            name: "reviewType",
+            fieldset: { legend: { text: "Describe the type of review", classes: "govuk-fieldset__legend--m" } },
+            hint: { text: "Select one option" },
+            items: [
+              { value: "independent", text: "Independent Assurance Review", checked: assessment.reviewType == "independent" },
+              { value: "peer_review", text: "Peer Review", checked: assessment.reviewType == "peer_review" },
+              { value: "self", text: "No review, self-assessment only", checked: assessment.reviewType == "self" },
+              { value: "not_decided", text: "Not decided", checked: assessment.reviewType == "not_decided" }
+            ]
+          }) }}
+          {{ govukWarningText({
+            text: "If you select No review, self-assessment only or Not decided, you must have already agreed this with the GovAssure team."
+          }) }}
+          {{ govukButton({ text: "Save and continue" }) }}
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

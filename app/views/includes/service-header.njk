@@ -1,4 +1,4 @@
-{% if version == '2-0' %}
+{% if version == '2-0' or version == '3-0' %}
   {% include "includes/webcaf-2-0-site-header.njk" %}
 {% else %}
 {% set serviceHome = headerServiceHref or (versionBase + '/caf-738/' if versionBase else '/webcaf/1-0/caf-738/') %}

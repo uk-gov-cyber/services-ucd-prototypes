@@ -1048,6 +1048,11 @@ body {
   &:has(.app-browse-card--current) {
     grid-column: 1 / -1;
   }
+
+  // Full-width layout without current-card styling (e.g. future version)
+  &--full {
+    grid-column: 1 / -1;
+  }
 }
 
 .app-browse-card {
@@ -1238,18 +1243,21 @@ $generic-header-link-underline-thickness: 3px;
 
 @import "service-navigation";
 
-/* WebCAF 2-0: align page chrome and content to a 1024px template width */
-.app-webcaf-2-0 .govuk-width-container {
+/* WebCAF 2-0 and 3-0: align page chrome and content to a 1024px template width */
+.app-webcaf-2-0 .govuk-width-container,
+.app-webcaf-3-0 .govuk-width-container {
   max-width: 1024px;
 }
 
-/* WebCAF 2-0: service navigation already separates chrome from content */
-.app-webcaf-2-0 .govuk-main-wrapper {
+/* WebCAF 2-0 and 3-0: service navigation already separates chrome from content */
+.app-webcaf-2-0 .govuk-main-wrapper,
+.app-webcaf-3-0 .govuk-main-wrapper {
   padding-top: 0;
 }
 
 /* Page-scoped restore of GOV.UK default main-wrapper top spacing (no custom margin) */
-.app-webcaf-2-0.app-webcaf-reset-main-pad .govuk-main-wrapper {
+.app-webcaf-2-0.app-webcaf-reset-main-pad .govuk-main-wrapper,
+.app-webcaf-3-0.app-webcaf-reset-main-pad .govuk-main-wrapper {
   margin-top: 0;
   padding-top: govuk-spacing(4); // 20px — govuk-frontend _main-wrapper.scss
 
@@ -1259,34 +1267,47 @@ $generic-header-link-underline-thickness: 3px;
 }
 
 /* Account landing pages: restore space under 2-0 header/nav */
-.app-webcaf-2-0 .app-account-grid {
+.app-webcaf-2-0 .app-account-grid,
+.app-webcaf-3-0 .app-account-grid {
   margin-top: govuk-spacing(6); // 30px
 }
 
+/* Version 3-0: 20px gap when the main grid sits flush under service navigation.
+   Skip reset-main-pad pages, account grids (30px), and pages whose breadcrumbs,
+   back link, phase banner or progress already separate nav from main. */
+.app-webcaf-3-0:not(.app-webcaf-reset-main-pad) .govuk-width-container > #main-content:first-child > .govuk-grid-row:first-child:not(.app-account-grid) {
+  margin-top: govuk-spacing(4); // 20px
+}
+
 /* Manage account related sidebar: subtle rule under org heading; links at 19px (step-nav-related default is 16) */
-.app-webcaf-2-0 .app-account-related .app-step-nav-related__heading {
+.app-webcaf-2-0 .app-account-related .app-step-nav-related__heading,
+.app-webcaf-3-0 .app-account-related .app-step-nav-related__heading {
   padding-bottom: govuk-spacing(2); // 10px
   margin-bottom: govuk-spacing(2); // 10px
   border-bottom: 1px solid $govuk-border-colour;
 }
 
-.app-webcaf-2-0 .app-account-related .app-step-nav-related__links {
+.app-webcaf-2-0 .app-account-related .app-step-nav-related__links,
+.app-webcaf-3-0 .app-account-related .app-step-nav-related__links {
   @include govuk-font(19);
 }
 
 /* User details: card title is enough — collapse duplicate visually-hidden keys */
-.app-webcaf-2-0 .govuk-summary-list__key.govuk-visually-hidden {
+.app-webcaf-2-0 .govuk-summary-list__key.govuk-visually-hidden,
+.app-webcaf-3-0 .govuk-summary-list__key.govuk-visually-hidden {
   display: none;
 }
 
-.app-webcaf-2-0 .govuk-summary-list__row:has(> .govuk-summary-list__key.govuk-visually-hidden) {
+.app-webcaf-2-0 .govuk-summary-list__row:has(> .govuk-summary-list__key.govuk-visually-hidden),
+.app-webcaf-3-0 .govuk-summary-list__row:has(> .govuk-summary-list__key.govuk-visually-hidden) {
   .govuk-summary-list__value {
     width: 100%;
   }
 }
 
 /* WebCAF 2-0 reviewer My account: MoJ filter column 30% narrower than default (385px → 270px) */
-.app-webcaf-2-0 .moj-filter-layout__filter {
+.app-webcaf-2-0 .moj-filter-layout__filter,
+.app-webcaf-3-0 .moj-filter-layout__filter {
   @include govuk-media-query(desktop) {
     max-width: 270px; // 385px × 0.7
     min-width: 182px; // 260px × 0.7
@@ -1717,6 +1738,12 @@ $generic-header-link-underline-thickness: 3px;
 
   @include govuk-media-query($from: desktop) {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  &--2x2 {
+    @include govuk-media-query($from: tablet) {
+      grid-template-columns: repeat(2, 1fr);
+    }
   }
 }
 
@@ -2631,5 +2658,17 @@ $govuk-modal-dialogue-z-index: 1000;
   display: none !important;
 }
 
+/* Apply to long tags so they do not wrap around when there are spaces in the label */
+.long_tag {
+  max-width: 100%;
+  margin-left: 10%;
+  white-space: nowrap;
+}
 
+.tag-align-right {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  white-space: nowrap;
+}
 

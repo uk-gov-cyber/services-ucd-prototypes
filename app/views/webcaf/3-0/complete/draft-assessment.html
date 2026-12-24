@@ -1,0 +1,129 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+
+{% set showWebcafFillSampleFooterLink = true %}
+
+{% block pageTitle %}Complete a WebCAF self-assessment – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBreadcrumbs({
+    items: [
+      {
+        text: "My account",
+        href: headerAccountHref
+      },
+      {
+        text: draftJourneyLabel or "Edit draft self-assessment"
+      }
+    ]
+  }) }}
+  {% include "webcaf/3-0/complete/_progress.html" %}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% if assessment.system.name %}
+        <span class="govuk-caption-l">{{ assessment.system.name }}</span>
+      {% endif %}
+      <h1 class="govuk-heading-l">Complete a WebCAF self-assessment</h1>
+      <p class="govuk-body"><strong>Draft self-assessment</strong></p>
+      {{ govukInsetText({
+        html: "To be assessed in the " + cutoffPeriodStart + " to " + cutoffPeriodEnd + " GovAssure year, your stage 4 review must be completed by <strong>" + cutoffTime + "</strong> on <strong>" + cutoffDate + "</strong>."
+      }) }}
+
+      <h2 class="govuk-heading-m">1. Give system details and profile to be assessed</h2>
+      <ul class="govuk-task-list">
+        <li class="govuk-task-list__item govuk-task-list__item--with-link">
+          <div class="govuk-task-list__name-and-hint">
+            <a class="govuk-link govuk-task-list__link" href="{{ versionBase }}/complete/select-system" aria-describedby="first-section-1-status">Provide system details</a>
+          </div>
+          <div class="govuk-task-list__status" id="first-section-1-status">
+            {% if not assessment.system.name %}
+              <strong class="govuk-tag govuk-tag--blue">Incomplete</strong>
+            {% else %}
+              Completed
+            {% endif %}
+          </div>
+        </li>
+        <li class="govuk-task-list__item govuk-task-list__item--with-link govuk-link--no-visited-state">
+          <div class="govuk-task-list__name-and-hint">
+            <a class="govuk-link govuk-task-list__link" href="{{ versionBase }}/complete/caf-profile" aria-describedby="first-section-2-status">Choose your government CAF profile</a>
+          </div>
+          <div class="govuk-task-list__status" id="first-section-2-status">
+            {% if not assessment.cafProfile %}
+              <strong class="govuk-tag govuk-tag--blue">Incomplete</strong>
+            {% else %}
+              Completed
+            {% endif %}
+          </div>
+        </li>
+        <li class="govuk-task-list__item govuk-task-list__item--with-link">
+          <div class="govuk-task-list__name-and-hint">
+            <a class="govuk-link govuk-task-list__link" href="{{ versionBase }}/complete/review-type" aria-describedby="first-section-3-status">Choose a review type</a>
+          </div>
+          <div class="govuk-task-list__status" id="first-section-3-status">
+            {% if not assessment.reviewType %}
+              <strong class="govuk-tag govuk-tag--blue">Incomplete</strong>
+            {% else %}
+              Completed
+            {% endif %}
+          </div>
+        </li>
+      </ul>
+
+      <h2 class="govuk-heading-m govuk-!-margin-top-5">2. Create your self-assessment</h2>
+      <p class="govuk-body">Select the <abbr title="Indicator of Good Practice">IGP</abbr> statements that apply to your system or organisation and write a summary for each contributing outcome.</p>
+      {{ govukInsetText({
+        text: "You should keep any sensitive information and evidence used to support assessments within your organisation’s own systems. Share it directly with your stage 4 reviewer through appropriate channels with suitable access controls and visibility. Do not detail specific vulnerabilities relating to individual systems in WebCAF."
+      }) }}
+      <ul class="govuk-task-list">
+        {% for objective in objectives %}
+          <li class="govuk-task-list__item{% if canStartObjectives %} govuk-task-list__item--with-link{% endif %}">
+            <div class="govuk-task-list__name-and-hint">
+              {% if canStartObjectives %}
+                <a class="govuk-link govuk-task-list__link" href="{{ versionBase }}/complete/objective/{{ objective.code | lower }}" aria-describedby="second-section-{{ objective.code }}-status">Objective {{ objective.code }}: {{ objective.displayTitle }}</a>
+              {% else %}
+                <div>Objective {{ objective.code }}: {{ objective.title }}</div>
+              {% endif %}
+            </div>
+            <div class="govuk-task-list__status{% if not canStartObjectives %} govuk-task-list__status--cannot-start-yet{% endif %}" id="second-section-{{ objective.code }}-status">
+              {% if canStartObjectives %}
+                {% if objectiveStatuses[objective.code] %}
+                  Completed
+                {% else %}
+                  <strong class="govuk-tag govuk-tag--blue">Incomplete</strong>
+                {% endif %}
+              {% else %}
+                Cannot start yet
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <h2 class="govuk-heading-m govuk-!-margin-top-5">3. Complete your self-assessment</h2>
+      <ul class="govuk-task-list">
+        <li class="govuk-task-list__item{% if allObjectivesComplete %} govuk-task-list__item--with-link{% endif %}">
+          <div class="govuk-task-list__name-and-hint">
+            <div>
+              {% if allObjectivesComplete %}
+                <a class="govuk-link govuk-task-list__link" href="{{ versionBase }}/complete/submit">Complete the full self-assessment</a>
+              {% else %}
+                Complete the full self-assessment
+              {% endif %}
+            </div>
+          </div>
+          <div class="govuk-task-list__status{% if not allObjectivesComplete %} govuk-task-list__status--cannot-start-yet{% endif %}">
+            {% if allObjectivesComplete %}
+              <strong class="govuk-tag govuk-tag--blue">Incomplete</strong>
+            {% else %}
+              Cannot start yet
+            {% endif %}
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+{% endblock %}

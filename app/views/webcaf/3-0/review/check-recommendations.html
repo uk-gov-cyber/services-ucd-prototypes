@@ -1,0 +1,23 @@
+{% extends "layouts/review.html" %}
+
+{% block pageTitle %}Check your answers – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: journeyBase + "/outcome/" + slug + "/recommendations" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Check your answers</h1>
+      {% for risk in risks %}
+        <h2 class="govuk-heading-m">{% if isPeer %}Recommendation {{ loop.index }}{% else %}Risk {{ loop.index }}{% endif %}</h2>
+        {% if not isPeer %}<p class="govuk-body">{{ risk.risk }}</p>{% endif %}
+        <ul class="govuk-list govuk-list--bullet">
+          {% for detail in risk.details %}<li>{{ detail }}</li>{% endfor %}
+        </ul>
+      {% endfor %}
+      {{ govukButton({ text: "Confirm and continue", href: journeyBase + "/objective/" + outcome.objectiveCode }) }}
+    </div>
+  </div>
+{% endblock %}

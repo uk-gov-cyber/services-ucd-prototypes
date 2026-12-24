@@ -1,0 +1,12 @@
+{% extends "layouts/peer-review.html" %}
+
+{% block pageTitle %}My peer reviewer account – GOV.UK Prototype Kit{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">My peer reviewer account</h1>
+      <p class="govuk-body"><a class="govuk-link" href="{{ versionBase }}/peer-review/task-list">{{ assessment.system.name }}</a></p>
+    </div>
+  </div>
+{% endblock %}

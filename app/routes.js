@@ -16,7 +16,10 @@ const {
   DEFAULT_VERSION,
   versionBase,
   versionContents,
-  listVersionsNewestFirst
+  listVersionsNewestFirst,
+  listOtherVersionsNewestFirst,
+  CURRENT_VERSION,
+  FUTURE_VERSIONS
 } = require('./webcaf/versions')
 const { mountWebcafVersion, mountLegacyRedirects, getVersionEmail } = require('./webcaf/mount-version')
 
@@ -39,6 +42,9 @@ router.use((req, res, next) => {
 router.get('/', (req, res) => {
   res.render('index', {
     versions: listVersionsNewestFirst(),
+    currentVersion: CURRENT_VERSION,
+    futureVersions: FUTURE_VERSIONS,
+    otherVersions: listOtherVersionsNewestFirst(),
     versionMeta: VERSION_META
   })
 })

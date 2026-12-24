@@ -1,0 +1,13 @@
+{% extends "layouts/review.html" %}
+
+{% block pageTitle %}My independent assurance reviewer account – GOV.UK Prototype Kit{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row app-account-grid">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">My independent assurance reviewer account</h1>
+      <p class="govuk-body">{{ activePersonaOrganisationName }}</p>
+      <p class="govuk-body"><a class="govuk-link" href="{{ versionBase }}/review/task-list">{{ assessment.system.name }}</a></p>
+    </div>
+  </div>
+{% endblock %}

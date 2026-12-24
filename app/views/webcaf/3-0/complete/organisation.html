@@ -1,0 +1,111 @@
+{% extends "layouts/webcaf.html" %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block pageTitle %}My organisation details – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({
+    text: "Back",
+    href: headerAccountHref
+  }) }}
+{% endblock %}
+
+{% block content %}
+  {% set organisationName = activePersonaOrganisationName or (activePersona.organisationName if activePersona else mock.organisationName) %}
+  {% set organisationType = (activePersona.orgType if activePersona else mock.orgType) or mock.orgType %}
+  {% set contactName = activePersona.contactName if activePersona and activePersona.contactName else (activePersona.name if activePersona else mock.orgfullName) %}
+  {% set contactRole = activePersona.contactRole if activePersona and activePersona.contactRole else (activePersona.role if activePersona else mock.orgRole) %}
+  {% set contactEmail = activePersona.contactEmail if activePersona and activePersona.contactEmail else (activePersona.email if activePersona else mock.orgEmail) %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">My organisation details</h1>
+
+      {{ govukSummaryList({
+        card: {
+          title: {
+            text: "About the organisation"
+          }
+        },
+        rows: [
+          {
+            key: {
+              text: "Name"
+            },
+            value: {
+              text: organisationName
+            }
+          },
+          {
+            key: {
+              text: "Type"
+            },
+            value: {
+              text: organisationType
+            },
+            actions: {
+              items: [
+                {
+                  href: versionBase + "/complete/org-type",
+                  text: "Change",
+                  visuallyHiddenText: "organisation type",
+                  classes: "govuk-link--no-visited-state"
+                }
+              ]
+            }
+          },
+          {
+            key: {
+              text: "Parent organisation"
+            },
+            value: {
+              text: "-"
+            }
+          }
+        ]
+      }) }}
+
+      {{ govukSummaryList({
+        card: {
+          title: {
+            text: "Additional contact information"
+          },
+          actions: {
+            items: [
+              {
+                href: versionBase + "/complete/org-contact",
+                text: "Change details",
+                classes: "govuk-link--no-visited-state"
+              }
+            ]
+          }
+        },
+        rows: [
+          {
+            key: {
+              text: "Name"
+            },
+            value: {
+              text: contactName
+            }
+          },
+          {
+            key: {
+              text: "Role"
+            },
+            value: {
+              text: contactRole
+            }
+          },
+          {
+            key: {
+              text: "Email address"
+            },
+            value: {
+              text: contactEmail
+            }
+          }
+        ]
+      }) }}
+    </div>
+  </div>
+{% endblock %}

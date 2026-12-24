@@ -1,0 +1,35 @@
+{% extends "layouts/review.html" %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+
+{% block pageTitle %}Objective {{ objective.code }} – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: journeyBase + "/task-list" }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">Objective {{ objective.code }}: {{ objective.title }}</h1>
+      <ul class="govuk-task-list">
+        {% for principle in objective.principles %}
+          {% for outcome in principle.outcomes %}
+            <li class="govuk-task-list__item govuk-task-list__item--with-link">
+              <div class="govuk-task-list__name-and-hint">
+                <a class="govuk-link govuk-task-list__link" href="{{ journeyBase }}/outcome/{{ outcome.code | replace('.', '') | lower }}">{{ outcome.code }} {{ outcome.title }}</a>
+              </div>
+              <div class="govuk-task-list__status">{% if review.outcomes[outcome.code] and review.outcomes[outcome.code].decision %}Completed{% else %}Not started{% endif %}</div>
+            </li>
+          {% endfor %}
+        {% endfor %}
+      </ul>
+      {% if not isPeer %}
+        <form method="post" action="{{ journeyBase }}/objective/{{ objective.code }}">
+          {{ govukTextarea({ id: "goodPractice", name: "goodPractice", label: { text: "Areas of good practice" }, value: notes.goodPractice }) }}
+          {{ govukTextarea({ id: "improvement", name: "improvement", label: { text: "Areas for improvement" }, value: notes.improvement }) }}
+          {{ govukButton({ text: "Save and continue" }) }}
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

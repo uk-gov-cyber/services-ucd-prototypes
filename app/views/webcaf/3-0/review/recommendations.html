@@ -1,0 +1,60 @@
+{% extends "layouts/review.html" %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+
+{% block pageTitle %}{% if isPeer %}Add recommendations{% else %}Add risks and recommendations{% endif %} – GOV.UK Prototype Kit{% endblock %}
+
+{% block beforeContent %}
+  {{ govukBackLink({ text: "Back", href: journeyBase + "/outcome/" + slug }) }}
+{% endblock %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <h1 class="govuk-heading-l">{% if isPeer %}Add recommendations{% else %}Add risks and recommendations{% endif %}</h1>
+      {% if isPeer %}
+        <p class="govuk-body">Each recommendation must be recorded separately. Where appropriate, you should use language from the relevant IGP statements.</p>
+      {% else %}
+        <p class="govuk-body">Each risk is a parent card. Add one or more recommendations under that risk. For each risk, select the IGP statements it addresses.</p>
+      {% endif %}
+      <form method="post" action="{{ journeyBase }}/outcome/{{ slug }}/recommendations">
+        {% for risk in risks %}
+          <div class="govuk-!-margin-bottom-6">
+            <h2 class="govuk-heading-m">{% if isPeer %}Recommendation {{ loop.index }}{% else %}Risk {{ loop.index }}{% endif %}</h2>
+            {% if not isPeer %}
+              {{ govukTextarea({ id: "risk-" + loop.index, name: "risk-" + loop.index, label: { text: "Risk" }, value: risk.risk }) }}
+              <fieldset class="govuk-fieldset">
+                <legend class="govuk-fieldset__legend">Which IGP statements does this risk address?</legend>
+                <div class="govuk-checkboxes govuk-checkboxes--small">
+                  {% for item in igpItems %}
+                    <div class="govuk-checkboxes__item">
+                      <input class="govuk-checkboxes__input" id="igp-{{ loop.parent.loop.index }}-{{ item.code }}" name="igp-{{ loop.parent.loop.index }}" type="checkbox" value="{{ item.code }}" {% if item.code in risk.igps %}checked{% endif %}>
+                      <label class="govuk-label govuk-checkboxes__label" for="igp-{{ loop.parent.loop.index }}-{{ item.code }}">{{ item.code }} {{ item.description }}</label>
+                    </div>
+                  {% endfor %}
+                </div>
+              </fieldset>
+            {% endif %}
+            {% for detail in risk.details %}
+              {{ govukTextarea({ id: "rec-" + loop.parent.loop.index + "-" + loop.index, name: "rec-" + loop.parent.loop.index + "-" + loop.index, label: { text: "Recommendation " + loop.index }, value: detail }) }}
+            {% endfor %}
+            {{ govukTextarea({ id: "rec-" + loop.index + "-new", name: "rec-" + loop.index + "-new", label: { text: "Add another recommendation" } }) }}
+          </div>
+        {% endfor %}
+        {% if not isPeer %}
+          <h2 class="govuk-heading-m">Add another risk</h2>
+          {{ govukTextarea({ id: "risk-new", name: "risk-new", label: { text: "Risk" } }) }}
+          {{ govukTextarea({ id: "rec-new-1", name: "rec-new-1", label: { text: "Recommendation 1" } }) }}
+        {% else %}
+          {{ govukTextarea({ id: "rec-new-1", name: "peer-new", label: { text: "Add another recommendation" } }) }}
+        {% endif %}
+        <div class="govuk-button-group">
+          {{ govukButton({ text: "Save and continue" }) }}
+          {% if not isPeer %}
+            {{ govukButton({ text: "Change the order", href: journeyBase + "/outcome/" + slug + "/reorder", classes: "govuk-button--secondary" }) }}
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
